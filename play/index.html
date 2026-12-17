@@ -5455,7 +5455,7 @@ const ROOMS=[
 {b:[-10.4,11.6,-4.6,11],bench:[-7.4,-2.3],desk:[-3.6,-2.8],g:g8(-6.6,4.2,1.4),ship:[.8,-1.6],H:4.4,bg:'#07080d',sun:['#fff6e6',3,12,13,10],hemi:['#b9c8e6','#4a4a55',.8],lamp:[-5,3,-2,14],lamp2:[7,3,-2.6,14]}];
 const RM=()=>ROOMS[S.loc];
 /* a spot holds one big rack, or two small ones side by side (s.sub 0 or 1) */
-const srvP=s=>{const p=slotP(s.i);if(s.sub==null)return p;const a=YAW-.5;return p.add(V(Math.cos(a),0,-Math.sin(a)).multiplyScalar(s.sub?.42:-.42))};
+const srvP=s=>{const p=slotP(s.i);if(s.sub==null)return p;const a=YAW-.5;return p.add(V(Math.cos(a),0,-Math.sin(a)).multiplyScalar(s.sub?.55:-.55))};
 const slotP=i=>{const g=RM().g[i>>2];return V(g[0]-.4+(i%4)*1.95,.17,g[1])};
 const maxX=()=>RM().b[1],maxZ=()=>RM().b[3];
 const unitAt=id=>{const u=id>>2,n=RM().g.length;return[RM().g[u%n],u/n|0]};
@@ -5712,7 +5712,7 @@ function endRope(h){const d=drag;drag=null;ropes.get('drag')?.end();ropes.delete
 const targOf=d=>targets(d.s?d:d.x?d:{t:d.ty,end:d.end});
 const hitBox=(x,y,c,s)=>{cast(x,y);const b=new T.Box3().setFromCenterAndSize(c,s),o=ray.ray.intersectBox(b,V(0,0,0));return o?o.distanceTo(cam.position):0};
 const deskHit=(x,y)=>hitBox(x,y,V(DX,1.05,DZ),V(2.8,2.1,1.2)),benchHit=(x,y)=>hitBox(x,y,V(BX,1.3,BZ),V(3.7,2.6,2.2));
-const pickSrv=(x,y)=>{let h=null;for(const s of S.srv){const p=srvP(s),d=hitBox(x,y,V(p.x+(s.rack?.3:0),p.y+(s.rack?rackH(rackU(s))/2:.61),p.z+(s.rack?-.1:0)),V(s.rack?.9:1.15,s.rack?rackH(rackU(s)):1.22,s.rack?1:.72));if(d&&(!h||d<h.d))h={d,s}}return h};
+const pickSrv=(x,y)=>{let h=null;for(const s of S.srv){const p=srvP(s),d=hitBox(x,y,V(p.x+(s.rack?.3:0),p.y+(s.rack?rackH(rackU(s))*RKS/2:.61),p.z+(s.rack?-.1:0)),V(s.rack?.9*RKS:1.15,s.rack?rackH(rackU(s))*RKS:1.22,s.rack?RKS:.72));if(d&&(!h||d<h.d))h={d,s}}return h};
 const tip=(t,x,y)=>{const e=$('tip');e.hidden=!t;if(t){e.textContent=t;e.style.transform=`translate(${Math.round(Math.min(x+14,cv.clientWidth-e.offsetWidth-6))}px,${Math.round(Math.max(6,y-38))}px)`}};
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=xy(e);ptr.set(e.pointerId,[x,y]);tip();if(ptr.size===2){if(drag?.t==='rope')endRope(null);drag=null;const a=[...ptr.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);return}
  const bug=near(bugs.map(b=>({v:b.m.position,b})),x,y,42);if(bug&&mode==='room'){zap(bug.b);drag={t:'none',m:9};return}
@@ -5950,7 +5950,7 @@ function drawScreen(b,s,tp){const L=linked();if(!S.ext.usb)return drawTest([['NO
  drawTest([['READY','#ffffff',32],...conns(b).filter(c=>c.q&&!wired(b,c.k)).slice(0,4).map(c=>['Loose: '+c.n,'#f2a33a']),...(benchNo()?[]:[['Press Power on']])])}
 /* ---------- room overlay ---------- */
 function hud(){const f=now.w/powCap();$('hyr').textContent=yearNow();$('cash').textContent=fmt(Math.floor(S.cash));$('rate').textContent=(S.rate<0?'-':'+')+fmt(Math.abs(S.rate))+'/s';$('pwt').textContent=`${num(Math.round(now.w))}/${num(powCap())} W`;const c=(e,v,b)=>{e.style.width=clamp(v*100,0,100)+'%';e.style.background=b?'#d9480f':'#12784f'};c($('pwb'),f,f>.88);$('htt').textContent=`Room ${Math.round(now.amb)}°`;c($('htb'),(now.amb-15)/35,now.amb>32);$('lvt').textContent='Level '+S.lvl;c($('lvb'),S.xp/need());
- setHtml($('nav'),mode==='room'?(sel?'':`<button class="go" data-a="pc">Office PC${newO()?`<em>${newO()}</em>`:''}</button><button data-a="bench">Workbench</button><button data-a="home">Whole room</button>${S.srv.length?`<button class="${st.heat?'go':''}" data-a="heatv">Heat view</button>`:''}`):mode==='bench'?`<button data-a="leave">Leave</button><button class="go" data-a="asm rk">Build a rack</button><button data-a="asm con">Build console</button>${S.bench.case?`<button data-a="turn front">Open side</button><button data-a="turn back">Back</button><button data-a="turn face">Front</button><button data-a="glass">${closed?'Glass off':'Glass on'}</button>`:''}`:'')}
+ setHtml($('nav'),mode==='room'?(sel?'':`<button class="go" data-a="pc">Office PC${newO()?`<em>${newO()}</em>`:''}</button><button data-a="bench">Workbench</button><button data-a="home">Whole room</button>${S.srv.length?`<button class="${st.heat?'go':''}" data-a="heatv">Heat view</button>`:''}`):mode==='bench'?`<button data-a="leave">Leave</button><button class="go" data-a="asm sl">Build a sled</button><button data-a="asm rk">Build a rack</button><button data-a="asm con">Build console</button>${S.bench.case?`<button data-a="turn front">Open side</button><button data-a="turn back">Back</button><button data-a="turn face">Front</button><button data-a="glass">${closed?'Glass off':'Glass on'}</button>`:''}`:'')}
 function insp(){const s=get(sel),el=$('insp');if(!s||mode!=='room'||trip){el.hidden=true;return}el.hidden=false;if(s.rack){setHtml(el,rackPanel(s));return}const c=cap(s),l=left(s);setHtml(el,`<div class="row"><h3 class="sp">${esc(s.b.look?.name||'Server '+s.id)}</h3><button data-a="desel" aria-label="Close">✕</button></div><b class="${live(s)?'okt':'badt'}">${stateOf(s)}</b><br><small>${Math.round(s.temp)}°C, ${Math.round(s.dw||0)} W, ${Math.round(c.db)} dB, dust ${Math.round(s.dust*100)}%</small><br><small>Free: ${num(Math.max(0,l.cpu))}/${num(c.cpu)} compute, ${c.gpu?num(Math.max(0,l.gpu))+'/'+num(c.gpu)+' graphics, ':''}${Math.max(0,l.ram)}/${c.ram} GB, ${num(Math.max(0,l.tb))}/${num(c.tb)} TB</small>${s.jobs.map(j=>`<div><small>${j.n}: ${fmt(jp(s,j))}/s</small><div class="bar"><u style="width:${Math.round((1-j.left/j.len)*100)}%"></u></div></div>`).join('')}<div class="row" style="margin-top:10px">${s.down?`<button class="go" data-a="boot ${s.id}">Reboot</button>`:''}${s.dust>.05?`<button data-a="dust ${s.id}">Clean dust</button>`:''}<button data-a="take ${s.id}">Move to bench</button>${S.bp&&S.staff.asm?`<button data-a="swap ${s.id}">Swap for blueprint</button>`:''}<button data-a="scrap ${s.id}">Take apart</button></div>`)}
 function ui(){hud();insp();bench();os()}
 
@@ -6207,10 +6207,10 @@ for(const p of SPL){const b=spBr[p.k],t=p.k==='cn'||p.k==='gn'||p.k==='sn'?p.t:p
 const spOk=p=>has(p.res)&&has('racks')&&yearNow()>=p.yr;
 const spLock=p=>!has('racks')?'Research Rack basics':!has(p.res)?`Research ${RTI[p.res]?.n||p.res}`:yearNow()<p.yr?`Available in ${p.yr}`:'';
 const spSpec=p=>({cab:()=>`${p.u}U of space, ${p.cool}% less heat`,ctl:()=>`Runs ${p.nodes} nodes, +${Math.round(p.nic*100)}% hosting pay, power and network ports`,cn:()=>`${num(p.cpu*G())} compute, ${p.ram} GB, ${p.u}U`,gn:()=>`${num(p.gpu*G())} graphics, ${num(p.cpu*G())} compute, ${p.ram} GB, ${p.u}U`,
- sn:()=>`${num(p.tb)} TB, ${p.ram} GB cache, ${p.u}U`,cl:()=>`${p.cool}% less heat, ${p.u}U`,ups:()=>`Keeps the rack running ${p.sec} s when power trips, ${p.u}U`}[p.k]()+(p.w?`, ${p.w} W`:''));
+ sn:()=>`${num(p.tb)} TB, ${p.ram} GB cache, ${p.u}U`,sl:()=>`Empty ${p.u}U sled: ${p.cpuS} CPU, ${p.dimS} memory, ${p.bayS} drive${p.gpuS?`, ${p.gpuS} GPU`:''}, ${p.fanS} fan slots`,scpu:()=>`${num(p.cpu*G())} compute per chip`,sram:()=>`${p.ram} GB per stick`,sdrv:()=>`${num(p.tb)} TB per drive`,sgpu:()=>`${num(p.gpu*G())} graphics per card`,sfan:()=>`${p.cool}% less heat per fan`,sbat:()=>`Keeps the rack up ${p.sec} s in a power cut`,cl:()=>`${p.cool}% less heat, ${p.u}U`,ups:()=>`Keeps the rack running ${p.sec} s when power trips, ${p.u}U`}[p.k]()+(p.w?`, ${p.w} W`:''));
 const spPrice=p=>Math.round(p.$*aiMul(p.k)*(1-.02*S.up.deal)*(EV()?.k==='sale'?.85:1));
 /* part icons: small SVGs, so the 200 parts don't need 200 renders */
-const SPC={cab:'#3a4249',ctl:'#1c6fd1',cn:'#394a6b',gn:'#8a2a1e',sn:'#2a6a5a',cl:'#2a86e8',ups:'#b07b12'};
+const SPC={cab:'#3a4249',ctl:'#1c6fd1',cn:'#394a6b',gn:'#8a2a1e',sn:'#2a6a5a',cl:'#2a86e8',ups:'#b07b12',sl:'#4a535b',scpu:'#8b9698',sram:'#1a3a6a',sdrv:'#3a4249',sgpu:'#2b2f35',sfan:'#0e1113',sbat:'#2a2416'};
 const spIcon=p=>{const c=SPC[p.k],u=p.k==='cab'?0:p.u,h=p.k==='cab'?70:Math.min(60,14+u*11),y=(80-h)/2;let d='';
  if(p.k==='cab'){d=`<rect x="34" y="6" width="52" height="68" rx="3" fill="${c}"/><rect x="38" y="10" width="44" height="60" fill="#14181b"/>${Array.from({length:7},(_,i)=>`<rect x="40" y="${13+i*8}" width="40" height="5" fill="#2a3036"/><circle cx="76" cy="${15.5+i*8}" r="1.3" fill="#3ce08f"/>`).join('')}`}
  else{d=`<rect x="8" y="${y}" width="104" height="${h}" rx="3" fill="${c}"/><rect x="12" y="${y+3}" width="96" height="${h-6}" rx="2" fill="#0003"/>`;
@@ -6226,11 +6226,11 @@ const rackU=s=>SP[s.rack.cab]?.u||0,rackUsed=s=>rkMods(s).reduce((a,p)=>a+p.u,0)
 const rackCtl=s=>rkMods(s).filter(p=>p.k==='ctl');
 const rackOk=s=>rackCtl(s).length>0;
 function rackStat(s){const m=rkMods(s),cab=SP[s.rack.cab],slots=rackCtl(s).reduce((a,p)=>a+p.nodes,0);let n=0,cpu=0,gpu=0,ram=0,tb=0,w=0,cool=cab?.cool||0,sec=0,nic=0,idle=0;
- for(const p of m){w+=p.w||0;if(p.k==='cn'||p.k==='gn'||p.k==='sn'){if(n<slots){n++;cpu+=(p.cpu||0)*G();gpu+=(p.gpu||0)*G();ram+=p.ram||0;tb+=p.tb||0}else idle++}if(p.k==='cl')cool+=p.cool;if(p.k==='ups')sec+=p.sec;if(p.k==='ctl')nic=Math.max(nic,p.nic)}
+ for(const p of m){w+=p.w||0;if(p.k==='cn'||p.k==='gn'||p.k==='sn'){if(n<slots){n++;cpu+=(p.cpu||0)*G();gpu+=(p.gpu||0)*G();ram+=p.ram||0;tb+=p.tb||0}else idle++}if(p.k==='cl'||p.sled)cool+=p.cool||0;if(p.k==='ups'||p.sled)sec+=p.sec||0;if(p.k==='ctl')nic=Math.max(nic,p.nic)}
  cool+=rackCool();return{cpu,gpu,ram,tb,w,cool:Math.min(85,cool),sec,nic,idle,nodes:n,slots,st:0,db:40+m.length*.8,air:0,gw:0,neck:false,rack:1}}
 const rackTemp=(c,u,amb,dust)=>amb+8+c.w/1000*13*(.35+.65*u)*(1-c.cool/100)+dust*10;
 /* ---------- rack mesh: cabinet plus one shape per module, cached by contents ---------- */
-const RK2=new Map(),RW=.62,RD=.95,RUH=.044;
+const RK2=new Map(),RW=.62,RD=.95,RUH=.044,RKS=1.3;
 const rackH=u=>u*RUH+.14;
 const rackSig=s=>s.rack.cab+'|'+s.rack.mods.join(',')+'|'+(s.rack.col||0);
 const RCOL=[['Black','#1b2024','#262c31'],['Graphite','#3a4148','#4a535b'],['Arctic white','#d9dee0','#e9edef'],['Silver','#8f989d','#a9b1b5'],['Navy','#1d2f52','#27406b'],['Racing red','#7a1c1c','#9a2626'],['Teal','#0f4f4f','#16696a'],['Orange','#b4530f','#d06a1c']];
@@ -6249,6 +6249,7 @@ function rackBuild(b,s){const cab=SP[s.rack.cab],U=cab?.u||42,H=rackH(U),W=RW,D=
 function modFront(b,p,y0,h,col){const W=RW,D=RD,fz=D*.43;b.box(W-.1,h-.004,.02,shade(col,.18),0,y0+.002,fz+.02);
 
   for(const x of[-1,1]){b.box(.016,h*.85,.026,'#c3cbcc',x*(W/2-.075),y0+h*.08,fz+.04,'m');b.rod(.004,.004,'#8b9698',x*(W/2-.075),y0+h*.5,fz+.055,'z','m')}
+  if(p.sled){sledFront(b,p,y0,h,col);return}
   if(h>.05&&(p.k==='gn'||p.k==='ups'))b.box(.07,.012,.004,'#d8dde0',W/2-.17,y0+h-.022,fz+.032);
   const fy=y0+h/2,f=fz+.032;
   if(p.k==='ctl'){for(let i=0;i<8;i++){b.box(.026,Math.min(.022,h*.5),.01,'#0b0d10',-.2+i*.032,fy-.011,f);b.box(.005,.005,.005,i%3?'#3ce08f':'#ffb02e',-.2+i*.032+.009,fy+.014,f+.004,'g')}
@@ -6260,11 +6261,11 @@ function modFront(b,p,y0,h,col){const W=RW,D=RD,fz=D*.43;b.box(W-.1,h-.004,.02,s
 
 function rackGeo2(s){const k=rackSig(s);let g=RK2.get(k);if(g)return g;const b=new Bld();rackBuild(b,s);g=b.merge();for(const q in g)g[q].keep=1;RK2.set(k,g);if(RK2.size>40){const f=RK2.keys().next().value;RK2.delete(f)}return g}
 const RROT=YAW-.5,ROFF=V(.35,0,-.15);
-function rackMesh2(s){const G=fromGeo(rackGeo2(s));G.rotation.y=RROT;G.position.copy(ROFF);const o=new T.Group();o.add(G);const H=rackH(rackU(s)),lb=new Bld();lb.box(.2,.012,.006,'#ffffff',0,H-.035,RD/2+.003,'g');
- const led=new T.Mesh(lb.merge().g,new T.MeshBasicMaterial({color:'#555',toneMapped:false}));led.rotation.y=RROT;led.position.copy(ROFF);o.add(led);o.position.copy(srvP(s));o.userData={led,y:o.position.y,drop:1.8,f:[]};scene.add(o);return o}
+function rackMesh2(s){const G=fromGeo(rackGeo2(s));G.rotation.y=RROT;G.position.copy(ROFF);G.scale.setScalar(RKS);const o=new T.Group();o.add(G);const H=rackH(rackU(s)),lb=new Bld();lb.box(.2,.012,.006,'#ffffff',0,H-.035,RD/2+.003,'g');
+ const led=new T.Mesh(lb.merge().g,new T.MeshBasicMaterial({color:'#555',toneMapped:false}));led.rotation.y=RROT;led.position.copy(ROFF);led.scale.setScalar(RKS);o.add(led);o.position.copy(srvP(s));o.userData={led,y:o.position.y,drop:1.8,f:[]};scene.add(o);return o}
 /* power and network ports sit on the front of the first control module */
 function rackPortL(k,s){let y=.08;for(const t of s.rack.mods){const p=SP[t];if(!p)continue;if(p.k==='ctl'){const fy=y+(p.u*RUH)/2;return k==='pw'?V(.2,fy,RD*.43+.05):V(.12,fy,RD*.43+.05)}y+=p.u*RUH}return V(0,.3,RD/2)}
-const rackPort=(k,s)=>rackPortL(k,s).applyAxisAngle(V(0,1,0),RROT).add(ROFF).add(srvP(s));
+const rackPort=(k,s)=>rackPortL(k,s).multiplyScalar(RKS).applyAxisAngle(V(0,1,0),RROT).add(ROFF).add(srvP(s));
 const rackFront=()=>V(0,0,1).applyAxisAngle(V(0,1,0),RROT);
 const portS=(k,s)=>s.rack?rackPort(k,s):portP(k,s.i);
 /* ---------- buying, installing, filling ---------- */
@@ -6530,7 +6531,7 @@ function cartUI(){const c=st.cart||[];if(!c.length)return'<p>Your cart is empty.
  <div class="row"><button class="go" data-a="cbuy">Check out · ${fmt(cartTot())}</button><button data-a="cclear">Empty cart</button></div>`}
 
 /* ---------- store sections: a header band per tab, spares and listings together ---------- */
-{const sb=BODY.store,SEC={new:['PC parts','Everything for building PCs. Add parts to the cart, then check out.'],srv:['Server parts','Cabinets, control modules, nodes, cooling and batteries for your racks.'],cpt:['Console parts','Chips, memory, shells and more for your own consoles.'],used:['Used market','Cheap and untested parts.'],gear:['Room gear','Power strips and network switches.'],own:['My stuff','Your spare parts and what you have listed for sale.'],cart:['Cart','Review your parts before you pay.']};
+{const sb=BODY.store,SEC={new:['PC parts','Everything for building PCs. Add parts to the cart, then check out.'],srv:['Server parts','Cabinets, control units, empty sleds and the CPUs, memory, drives, GPUs, fans and batteries that go inside them.'],cpt:['Console parts','Chips, memory, shells and more for your own consoles.'],used:['Used market','Cheap and untested parts.'],gear:['Room gear','Power strips and network switches.'],own:['My stuff','Your spare parts and what you have listed for sale.'],cart:['Cart','Review your parts before you pay.']};
  BODY.store=w=>{const s=SEC[w.tab]||['Store',''],c=st.cart||[];
   const head=`<div class="shead"><div><b>${s[0]}</b><small>${s[1]}</small></div><span class="sc">${fmt(Math.floor(S.cash))}</span>${w.tab!=='cart'?`<button class="go" data-a="wt store cart">Cart${c.length?` · ${c.length} · ${fmt(cartTot())}`:''}</button>`:''}</div>`;
   const body=w.tab==='own'?sb(w)+spMine()+cpMine()+`<h2 style="margin-top:18px">Listed for sale</h2>`+sb({...w,tab:'sale'}):sb(w);
@@ -6591,10 +6592,10 @@ function drawPost(b,s){const t=(Date.now()-(window.bootT0||Date.now()))/3200,g=t
  g.fillStyle='#ffffff18';g.fillRect(14,H-28,W-28,10);g.fillStyle='#3ce08f';g.fillRect(14,H-28,(W-28)*Math.min(1,t),10);testTex.t.needsUpdate=true}
 
 function spMine(){const l=SPL.filter(p=>spOwn(p.id));if(!l.length)return'<h2 style="margin-top:18px">Server parts</h2><p>No spare server parts. Buy them under Servers.</p>';
- return`<h2 style="margin-top:18px">Server parts</h2><div class="grid">${l.map(p=>`<div class="pc">${img(p.id)}<div><b>${p.n}</b><small>${spSpec(p)}</small><small class="okt">You have ${spOwn(p.id)}${p.k!=='cab'?`, ${asmN(p.id)} built`:''}</small><div class="row" style="gap:6px;padding-top:4px">${p.k==='cab'?`<button class="go" data-a="asm rk ${p.id}">Build a rack at the workbench</button>`:`<button class="go" data-a="asm mod ${p.id}">Build at bench</button>`}<button data-a="spsell ${p.id}">Sell one</button></div></div></div>`).join('')}</div>`}
+ return`<h2 style="margin-top:18px">Server parts</h2><div class="grid">${l.map(p=>`<div class="pc">${img(p.id)}<div><b>${p.n}</b><small>${spSpec(p)}</small><small class="okt">You have ${spOwn(p.id)}${p.k!=='cab'?`, ${asmN(p.id)} built`:''}</small><div class="row" style="gap:6px;padding-top:4px">${p.k==='cab'?`<button class="go" data-a="asm rk ${p.id}">Build a rack at the workbench</button>`:`<button class="go" data-a="asm ${p.k==='sl'||['scpu','sram','sdrv','sgpu','sfan','sbat'].includes(p.k)?'sl':'rk'} ${p.id}">${p.sled?'Put in a rack':'Use at workbench'}</button>`}<button data-a="spsell ${p.id}">Sell one</button></div></div></div>`).join('')}</div>`}
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.6.1';
+const NAT=window.rackNative||null,VERSION='1.7.0';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
@@ -6858,7 +6859,7 @@ window.rackup.modAll=(b,id)=>{const p=SP[id],h=p.u*RUH-.003;for(const k of MORD)
 A.heatv=()=>{st.heat=!st.heat;heatDraw();ui()};
 function heatDraw(){let e=$('heatv');if(!e){e=document.createElement('div');e.id='heatv';$('tags').parentElement.appendChild(e)}if(!st.heat||mode!=='room'){e.innerHTML='';return}
  const cv=document.querySelector('#view canvas').getBoundingClientRect();
- e.innerHTML=S.srv.map(s=>{const[x,y]=scr(srvP(s).clone().add(s.rack?ROFF:V(0,0,0)).add(V(0,s.rack?rackH(rackU(s))+.2:1.0,0))),t=Math.round(s.temp),hot=t>=75?'hot':t>=60?'warm':'cool';return`<div class="hv ${hot}" style="left:${Math.round(x-cv.left+cv.left)}px;top:${Math.round(y)}px"><b>${t}°C</b><small>${num(Math.round(s.dw||0))} W</small></div>`}).join('')+`<div class="hvl">Room ${Math.round(now.amb)}°C · ${num(Math.round(now.w))}/${num(powCap())} W · cooling ${num(acCap())} W</div>`}
+ e.innerHTML=S.srv.map(s=>{const[x,y]=scr(srvP(s).clone().add(s.rack?ROFF:V(0,0,0)).add(V(0,s.rack?rackH(rackU(s))*RKS+.2:1.0,0))),t=Math.round(s.temp),hot=t>=75?'hot':t>=60?'warm':'cool';return`<div class="hv ${hot}" style="left:${Math.round(x-cv.left+cv.left)}px;top:${Math.round(y)}px"><b>${t}°C</b><small>${num(Math.round(s.dw||0))} W</small></div>`}).join('')+`<div class="hvl">Room ${Math.round(now.amb)}°C · ${num(Math.round(now.w))}/${num(powCap())} W · cooling ${num(acCap())} W</div>`}
 setInterval(heatDraw,400);
 
 /* cabinets: set one up in the room right from the bench */
@@ -6884,10 +6885,10 @@ function rkbDraw(slide){asClear();if(!S.rkb)return;const s={rack:{...S.rkb,mods:
  const ci=rkbCtl();if(ci>=0&&slide!==ci){const yC=rkbY(ci)+RUH/2,np=rkbPorts();for(let n=0;n<np;n++)b.box(.03,.008,.006,'#0e1113',-.24+(n%12)*.042,yC+(n>=12?.008:-.006)-.004,-RD*.43-.016)}
  const wl=rkbWires();for(let i=0;i<Math.min(S.rkb.w||0,wl.length);i++){const c=wl[i];b.tube([c.a,c.m,c.b],.005,c.c)}
  const m=b.mesh();asRoot.add(m);
- if(slide!=null){let p=SP[S.rkb.mods[slide]];if(p.k==='cl'&&S.rkb.fan&&S.rkb.fan[slide]!=null)p={...p,nf:S.rkb.fan[slide]};const h=p.u*RUH-.003,mb=new Bld();for(const k of MORD)MSTEP[k][1](mb,p,h);const g=mb.mesh();g.position.set(0,rkbY(slide),0);g.userData.to=g.position.clone();g.position.z=.75;asRoot.add(g);AS.anim.push({m:g,t:0,done:()=>rkbDraw()})}}
+ if(slide!=null){let p=SP[S.rkb.mods[slide]];if(p.k==='cl'&&S.rkb.fan&&S.rkb.fan[slide]!=null)p={...p,nf:S.rkb.fan[slide]};const h=p.u*RUH-.003,mb=new Bld();if(p.sled)sledDraw(mb,p.o,{front:1});else for(const k of MORD)MSTEP[k][1](mb,p,h);const g=mb.mesh();g.position.set(0,rkbY(slide),0);g.userData.to=g.position.clone();g.position.z=.75;asRoot.add(g);AS.anim.push({m:g,t:0,done:()=>rkbDraw()})}}
 {const lp=asLoop;asLoop=function(t){const w=AS.anim.filter(a=>a.done);const r=lp(t);for(const a of w)if(!AS.anim.includes(a)&&a.done){const d=a.done;a.done=null;setTimeout(d,120)}return r}}
 A.rkbnew=id=>{const p=SP[id];if(!p||p.k!=='cab'||!spOwn(id))return;if(S.rkb){toast('Finish or take apart the rack on the bench first.','bad');return}S.sp[id]--;S.rkb={cab:id,mods:[],col:0,w:0};AS.wires=null;AS.wi=0;AS.wsel=0;beep('snap');rkbDraw();asmUI()};
-A.rkbadd=id=>{const p=SP[id];if(!S.rkb||!p||p.k==='cab'||!spOwn(id))return;if(rkbUsed()+p.u>rkbU()){toast('Not enough free U in this cabinet.','bad');return}if(p.k==='ctl'&&rkbCtl()>=0){toast('This rack already has a control module.','bad');return}if(p.k!=='ctl'&&rkbCtl()>=0&&rkbNeed()>=rkbPorts()){toast(`The control module only has ${rkbPorts()} ports. Use a bigger one.`,'bad');return}
+A.rkbadd=id=>{const p=SP[id];if(!S.rkb||!p||p.k==='cab'||!(p.u>0)||p.k==='sl'||SLK.includes(p.k)||!spOwn(id))return;if(rkbUsed()+p.u>rkbU()){toast('Not enough free U in this cabinet.','bad');return}if(p.k==='ctl'&&rkbCtl()>=0){toast('This rack already has a control module.','bad');return}if(p.k!=='ctl'&&rkbCtl()>=0&&rkbNeed()>=rkbPorts()){toast(`The control module only has ${rkbPorts()} ports. Use a bigger one.`,'bad');return}
  S.sp[id]--;const m=S.rkb.mods;let i=m.length;if(p.k==='ctl'){const j=m.findIndex(t=>SP[t]?.k!=='ctl');i=j<0?m.length:j}m.splice(i,0,id);S.rkb.w=0;AS.wires=null;AS.wi=0;AS.wsel=0;beep('snap');rkbDraw(i);asmUI()};
 A.rkbrem=i=>{if(!S.rkb)return;const t=S.rkb.mods[+i];if(!t)return;S.rkb.mods.splice(+i,1);S.sp[t]=spOwn(t)+1;S.rkb.w=0;AS.wires=null;AS.wi=0;beep('off');rkbDraw();asmUI()};
 A.rkbcol=i=>{if(!S.rkb)return;S.rkb.col=+i;rkbDraw();asmUI()};
@@ -6909,7 +6910,7 @@ A.rkplace=(k,near)=>{const r=(S.rkDone||[])[+k];if(!r)return;const big=(SP[r.cab
  const r=cv.getBoundingClientRect(),c=w[AS.wi],k=AS.wsel?'b':'a',q=scr(asRoot.localToWorld(c[k].clone()));let d=box.firstChild;if(!d){d=document.createElement('button');d.className='asd';box.appendChild(d)}
  const key='r'+AS.wi+k;if(d.dataset.k!==key){d.dataset.k=key;d.dataset.a='aswire '+k;d.title=k==='a'?'Pick up the cable':'Plug it in here';d.style.setProperty('--c',c.c)}d.style.left=(r.left+q[0])+'px';d.style.top=(r.top+q[1])+'px'}}
 /* the bench panel for racks */
-function rkbUI(){const own=SPL.filter(p=>p.k!=='cab'&&spOwn(p.id)),cabs=SPL.filter(p=>p.k==='cab'&&spOwn(p.id)),done=S.rkDone||[];let h='';
+function rkbUI(){const own=SPL.filter(p=>p.k!=='cab'&&p.u>0&&p.k!=='sl'&&!SLK.includes(p.k)&&spOwn(p.id)),cabs=SPL.filter(p=>p.k==='cab'&&spOwn(p.id)),done=S.rkDone||[];let h='';
  if(done.length)h+=`<div class="asmf"><span class="okt">Built racks ready to place:</span>${done.map((r,i)=>`<button class="go" data-a="rkplace ${i}">${SP[r.cab].n} · ${r.mods.length} modules · Place in room</button>`).join('')}</div>`;
  if(!S.rkb){h+=`<div class="asst"><span class="cur">1. Pick a cabinet</span><span>2. Slide in modules</span><span>3. Plug them in</span><span>4. Place in room</span></div>`;
   h+=cabs.length?`<div class="asms">${cabs.map(p=>`<button class="asi" data-a="rkbnew ${p.id}">${img(p.id)}<span><b>${p.n}</b><small>${p.u}U · ${spOwn(p.id)} owned${p.u>=42?' · takes a whole spot':' · 2 fit in one spot'}</small></span></button>`).join('')}</div>`:'<p class="asl">You need a cabinet. Buy one in Store, Servers.</p>';return h}
@@ -6920,7 +6921,7 @@ function rkbUI(){const own=SPL.filter(p=>p.k!=='cab'&&spOwn(p.id)),cabs=SPL.filt
  h+=`<div class="rkcols">${RCOL.map((q,i)=>`<button class="${(S.rkb.col||0)===i?'on':''}" data-a="rkbcol ${i}" title="${q[0]}" style="background:linear-gradient(135deg,${q[2]},${q[1]})"></button>`).join('')}</div>`;
  if(n)h+=`<p class="asl"><b>In this rack</b></p><div class="asms">${S.rkb.mods.map((t,i)=>`<button class="asi" data-a="rkbrem ${i}" title="Take it out">${img(t)}<span><b>${SP[t].n}</b><small>${SP[t].u}U · click to take out</small></span></button>`).join('')}</div>`;
  if(rkbCtl()<0)h+='<p class="asl">Start with a <b>control module</b>. It takes one power and one network cable from the room and gives every server in the rack a port.</p>';
- h+=`<p class="asl"><b>Modules you own</b></p><div class="asms">${own.length?own.map(p=>`<button class="asi" data-a="rkbadd ${p.id}" ${p.u>free?'disabled':''}>${img(p.id)}<span><b>${p.n}</b><small>${p.u}U · x${spOwn(p.id)} · ${esc(spSpec(p))}</small></span></button>`).join(''):'<p>No modules. Buy them in Store, Servers.</p>'}</div>`;return h}
+ h+=`<p class="asl"><b>Sleds and units you own</b></p><div class="asms">${own.length?own.map(p=>`<button class="asi" data-a="rkbadd ${p.id}" ${p.u>free?'disabled':''}>${img(p.id)}<span><b>${p.n}</b><small>${p.u}U · x${spOwn(p.id)} · ${esc(spSpec(p))}</small></span></button>`).join(''):'<p>Nothing to slide in. Build sleds in the Build a sled tab, and buy control units in Store, Servers.</p>'}</div>`;return h}
 {const au=asmUI;asmUI=function(){const e=$('asm');if(!e||e.hidden)return;if(AS.mode!=='rk')return au();
  const tabs=`<div class="asmt"><button class="on" data-a="asmode rk">Build a rack</button><button data-a="asmode con">Console prototype</button></div>`;
  setHtml(e,`<div class="asmh"><b>Workbench</b><span class="sp"></span><button data-a="asx">Done</button></div>${tabs}${rkbUI()}<small class="ashint">Drag the bench to turn it, scroll to zoom.</small>`)}}
@@ -7072,6 +7073,130 @@ A.bpcart=i=>{const k=S.bps[+i];if(!k)return;const pl=bpPlan(k);if(!pl.buy.length
 /* rack paint */
 A.rkcol=(sid,i)=>{const s=get(+sid);if(!s?.rack)return;s.rack.col=+i;syncSrv();beep('snap');ui()};
 {const rp=rackPanel;rackPanel=s=>rp(s)+`<p style="margin:8px 0 4px"><small>Cabinet color</small></p><div class="sw">${RCOL.map((c,i)=>`<button data-a="rkcol ${s.id} ${i}" aria-label="${c[0]}" data-tip="${c[0]}" class="${(s.rack.col||0)===i?'on':''}" style="background:linear-gradient(135deg,${c[2]},${c[1]})"></button>`).join('')}</div>`}
+
+/* ---------- server sleds: an empty tray per rack slot, filled part by part on the workbench ---------- */
+/* chassis: 4 generations x 1U, 2U, 4U. parts: CPUs, memory sticks, drives, GPUs, fans, batteries */
+const SLT={1:{cpuS:1,dimS:8,bayS:4,gpuS:0,fanS:4},2:{cpuS:2,dimS:16,bayS:8,gpuS:2,fanS:4},4:{cpuS:2,dimS:24,bayS:12,gpuS:8,fanS:5}};
+const SLK=['scpu','sram','sdrv','sgpu','sfan','sbat'],SLN={scpu:'CPU',sram:'Memory',sdrv:'Drive',sgpu:'GPU',sfan:'Fan',sbat:'Battery'},SLS={scpu:'cpuS',sram:'dimS',sdrv:'bayS',sgpu:'gpuS',sfan:'fanS',sbat:'batS'};
+{const nm=(a,t)=>a[t%a.length],add=(o,br,tr)=>{o.res=resOf(br,Math.min(tr,BR[br][2]*BR[br][3]-1));o.yr=yrOf(br,tr);o.cat='srv';o.u??=0;spAdd(o)};
+ const gens=['Basic','Pro','Ultra','Hyper'];
+ for(let g=0;g<4;g++)[1,2,4].forEach((u,j)=>add({id:`sl${g}${u}`,k:'sl',n:`${gens[g]} ${u}U sled`,t:g*3+j,u,...SLT[u],batS:1,cool:g*2,$:Math.round([300,650,1200][j]*1.6**g),w:10},'cn',g*4));
+ const cpn=['Xeron','Opteron','Epyx','Threader','Graviton','Ampere','Neoverse','Zenith','Titan','Quantum'];
+ for(let t=0;t<20;t++)add({id:'xc'+t,k:'scpu',n:`${nm(cpn,Math.floor(t/2))} ${t%2?'Max':'Base'} ${8+t*4}c`,t,cpu:Math.round(40*1.6**t),$:Math.round(260*1.6**t),w:65+t*12},'cn',t);
+ for(let t=0;t<20;t++)add({id:'xr'+t,k:'sram',n:`${Math.round(4*1.33**t)} GB ECC stick`,t,ram:Math.round(4*1.33**t),$:Math.round(45*1.5**t),w:4},'cn',t);
+ for(let t=0;t<17;t++)add({id:'xd'+t,k:'sdrv',n:`${t<6?'HDD':t<12?'SSD':'NVMe'} ${Math.round(1.4**t*10)/10} TB`,t,tb:Math.round(1.4**t*10)/10,$:Math.round(70*1.5**t),w:t<6?8:5},'sn',t);
+ const gpn=['Tesla','Volta','Ampere','Hopper','Blackwell','Rubin','Feynman','Curie','Noether','Dirac'];
+ for(let t=0;t<20;t++)add({id:'xg'+t,k:'sgpu',n:`${nm(gpn,Math.floor(t/2))} ${t%2?'X':''}${100+t*10}`,t,gpu:Math.round(30*1.62**t),$:Math.round(650*1.63**t),w:250+t*30},'gn',t);
+ for(let t=0;t<16;t++)add({id:'xf'+t,k:'sfan',n:`${nm(['Breeze','Gale','Monsoon','Polar','Glacier','Cryo','Absolute','Zero'],Math.floor(t/2))} ${t%2?'60':'40'} mm fan`,t,cool:Math.round((1.5+t*.5)*10)/10,$:Math.round(30*1.4**t),w:5},'cl',t);
+ for(let t=0;t<14;t++)add({id:'xb'+t,k:'sbat',n:`${nm(['Spark','Volt','Surge','Reserve','Bulwark','Citadel','Fortress'],Math.floor(t/2))} cell ${t%2?'XL':''}`.trim(),t,sec:Math.round(10+t*8),$:Math.round(200*1.45**t),w:2},'ups',t)}
+/* the store shows sleds and their parts instead of the old ready-made modules */
+for(const k of['cn','gn','sn','cl','ups'])delete SK[k];Object.assign(SK,{sl:['Sleds','Server sled'],scpu:['CPUs','Server CPU'],sram:['Memory','Server memory'],sdrv:['Drives','Drive'],sgpu:['GPUs','Server GPU'],sfan:['Fans','Fan'],sbat:['Batteries','Battery']});
+/* ---------- built sleds live in the save and become rack modules ---------- */
+function sledSpec(id,o){const c=SP[o.c],q=k=>(o.p[k]||[]).map(t=>SP[t]).filter(Boolean),sum=(k,f)=>q(k).reduce((a,p)=>a+(p[f]||0),0);
+ const cpu=sum('scpu','cpu'),gpu=sum('sgpu','gpu'),tb=sum('sdrv','tb'),ram=sum('sram','ram'),k=gpu?'gn':cpu?'cn':tb?'sn':'cl';
+ const role=gpu?'GPU':tb>cpu/40?'storage':'compute';
+ return{id,k,sled:1,n:`${c?.u||1}U ${role} sled #${o.n}`,t:Math.max(0,...SLK.flatMap(k=>q(k).map(p=>p.t))),u:c?.u||1,cpu,gpu,ram,tb,cool:sum('sfan','cool')+(c?.cool||0),sec:sum('sbat','sec'),
+  w:(c?.w||0)+SLK.reduce((a,k)=>a+sum(k,'w'),0),$:(c?.$||0)+SLK.reduce((a,k)=>a+sum(k,'$'),0),cat:'srv',res:c?.res,yr:0,o}}
+function sledReg(){S.sleds??={};for(const id in S.sleds){if(SP[id]?.o===S.sleds[id])continue;const p=sledSpec(id,S.sleds[id]);const old=SPL.findIndex(x=>x.id===id);SP[id]=p;if(old>=0)SPL[old]=p;else SPL.push(p);TH[id]=''}RK2.clear();STC?.clear?.()}
+{let seen=null;const chk=()=>{try{if(S&&S!==seen){seen=S;sledReg();syncSrv()}}catch(e){console.warn('sleds',e)}};setInterval(chk,400);chk()}
+/* ---------- 3D: a sled with its parts in their slots ---------- */
+const SLW=RW-.1,SLD=RD*.86;
+function sledPos(u){const s=SLT[u]||SLT[1],h=u*RUH-.003,t=.009,top=Math.max(.012,h-.016),P={};
+ P.scpu=[...Array(s.cpuS)].map((_,i)=>V(s.cpuS>1?(i?.11:-.11):0,t,u>=4?.02:-.06));
+ P.sram=[...Array(s.dimS)].map((_,i)=>{const c=P.scpu[i%s.cpuS],per=s.dimS/s.cpuS,j=Math.floor(i/s.cpuS),side=j%2?1:-1,r=Math.floor(j/2);return V(c.x+side*(.058+r*.011),t,c.z)});
+ const rows=u>=4?3:u>=2?2:1,cols=s.bayS/rows;P.sdrv=[...Array(s.bayS)].map((_,i)=>V(-SLW/2+.06+(i%cols)*((SLW-.12)/Math.max(1,cols-1)),t+Math.floor(i/cols)*(Math.min(h,.13)/rows),SLD/2-.09));
+ P.sgpu=[...Array(s.gpuS)].map((_,i)=>u>=4?V(-.22+i*.034,t,-.24):V(i?.0:-.15,t+.004,-.27));
+ P.sfan=[...Array(s.fanS)].map((_,i)=>V(-SLW/2+.06+i*((SLW-.12)/Math.max(1,s.fanS-1)),t,.17));
+ P.sbat=[V(SLW/2-.07,t,-.08)];return{P,h,top}}
+function sledDraw(b,o,opt={}){const c=SP[o.c],u=c?.u||1,{P,h,top}=sledPos(u),col='#3a4249';
+ /* tray, rails, board, PSU */b.box(SLW,.004,SLD,col,0,0,0,'m');for(const x of[-1,1])b.box(.004,h-.006,SLD,col,x*(SLW/2-.002),.004,0,'m');b.box(SLW-.008,h-.006,.004,col,0,.004,-SLD/2+.002,'m');
+ for(const x of[-1,1])b.box(.006,.012,SLD*.92,'#c3cbcc',x*(SLW/2+.004),h*.3,0,'m');
+ b.box(SLW-.03,.003,SLD-.06,'#1d5a32',0,.006,-.01);const ph=Math.min(h-.016,.04);b.box(.08,ph,.2,'#3a3f44',SLW/2-.07,.009,-SLD/2+.11,'m').box(.06,.004,.004,'#f2a33a',SLW/2-.07,.009+ph*.6,-SLD/2+.008,'g');
+ const has=(k,i)=>(o.p[k]||[])[i],up=opt.up||{};
+ /* CPUs: empty socket, or chip with heatsink */P.scpu.forEach((v,i)=>{const id=has('scpu',i);b.box(.06,.006,.06,'#2a2f34',v.x,v.y,v.z);if(id){const p=SP[id],fh=Math.max(.006,Math.min(top,.06)-.016);b.box(.05,.006,.05,'#c9d0d3',v.x,v.y+.006,v.z,'m');for(let f=0;f<8;f++)b.box(.004,fh,.056,'#aab3b6',v.x-.03+f*.0085,v.y+.012,v.z,'m');if(p.t>=10)b.tube([V(v.x-.02,v.y+.012,v.z+.032),V(v.x-.02,v.y+fh,v.z+.05),V(v.x+.02,v.y+fh,v.z+.032)],.003,'#c87533')}});
+ /* memory: slots, sticks standing up, clips open or closed */P.sram.forEach((v,i)=>{b.box(.007,.006,.12,'#0e1113',v.x,v.y,v.z);const id=has('sram',i);if(id){const sh=Math.max(.008,Math.min(top-.006,.03));b.box(.004,sh,.11,'#1a3a6a',v.x,v.y+.006,v.z).box(.0045,sh*.4,.02,'#c9a24a',v.x,v.y+.006+sh*.3,v.z+.03,'m');const cl=(o.clip||[])[i];for(const z of[-1,1])b.box(.009,.008,.006,cl?'#e9eeee':'#f2a33a',v.x,v.y+(cl?sh-.002:.006),v.z+z*.064)}});
+ /* drive bays at the front */P.sdrv.forEach((v,i)=>{const id=has('sdrv',i),bh=Math.min(h-.012,.036);if(id&&!up['sdrv'+i])b.box(.09,bh*.9,.16,SP[id].t<6?'#4a535b':'#2a2f34',v.x,v.y+.002,v.z-.01,'m').box(.06,.006,.006,'#c3cbcc',v.x,v.y+bh*.4,v.z+.073,'m');else b.box(.094,.007,.16,'#15181d',v.x,v.y,v.z-.01)});
+ /* GPUs */P.sgpu.forEach((v,i)=>{const id=has('sgpu',i);if(u>=4){b.box(.026,.007,.27,'#0e1113',v.x,v.y,v.z);if(id){const gh=Math.min(top-.01,.12);b.box(.022,gh,.26,'#2b2f35',v.x,v.y+.006,v.z,'m').box(.024,.004,.05,'#e0457b',v.x,v.y+.006+gh*.5,v.z+.11,'g')}}
+  else{b.box(.13,.006,.012,'#0e1113',v.x,v.y-.004,v.z+.07);if(id)b.box(.12,Math.min(top-.01,.03),.13,'#2b2f35',v.x,v.y+.004,v.z,'m').box(.1,.004,.02,'#e0457b',v.x,v.y+.004+Math.min(top-.01,.03),v.z,'g')}});
+ /* fan row: empty bays or fans */P.sfan.forEach((v,i)=>{const id=has('sfan',i),fh=Math.min(h-.014,.07),r=fh*.42;if(id&&!up['sfan'+i])b.box(.08,fh,.025,'#1b1f23',v.x,v.y,v.z).rod(r,.027,'#0b0d10',v.x,v.y+fh/2,v.z,'z').rod(r*.35,.029,'#5a6266',v.x,v.y+fh/2,v.z,'z','m');else{b.box(.004,fh,.03,'#5a6266',v.x-.042,v.y,v.z,'m').box(.004,fh,.03,'#5a6266',v.x+.042,v.y,v.z,'m')}});
+ /* battery */if(has('sbat',0))b.box(.07,Math.min(top-.004,.03),.12,'#2a2416',P.sbat[0].x,P.sbat[0].y,P.sbat[0].z,'m').box(.02,.004,.02,'#c22626',P.sbat[0].x-.02,P.sbat[0].y+Math.min(top-.004,.03),P.sbat[0].z-.04);
+ /* cables plugged so far */for(const w of sledWires(o).slice(0,o.w||0))b.tube([w.a,w.m,w.b],.003,w.c);
+ /* front panel once finished */if(opt.front)modFront(b,{...sledSpec('x',o),k:'cn'},0,h,'#6c7a84')}
+function sledWires(o){const u=SP[o.c]?.u||1,{P,h}=sledPos(u),ph=Math.min(h-.016,.04),a=V(SLW/2-.07,.009+ph,-SLD/2+.21),l=[];
+ (o.p.scpu||[]).forEach((id,i)=>{if(id){const c=P.scpu[i];l.push({n:`CPU ${i+1} power`,a:a.clone().add(V(-.02*i,0,0)),m:V((a.x+c.x)/2,h*.8,(a.z+c.z)/2),b:V(c.x+.035,.012,c.z-.035),c:'#e0457b'})}});
+ if((o.p.sdrv||[]).some(Boolean))l.push({n:'Drive backplane data',a:V(-.15,.012,0),m:V(-.17,h*.7,.15),b:V(-.15,.012,SLD/2-.18),c:'#3fa9f5'});
+ (o.p.sgpu||[]).forEach((id,i)=>{if(id){const g=P.sgpu[i];l.push({n:`GPU ${i+1} power`,a:a.clone().add(V(-.01,0,.02)),m:V((a.x+g.x)/2,h*.85,-.15),b:V(g.x,Math.min(h-.01,.012+(u>=4?.1:.03)),g.z+.12),c:'#f2b233'})}});
+ if((o.p.sfan||[]).some(Boolean))l.push({n:'Fan header',a:V(.05,.012,.06),m:V(.05,h*.6,.12),b:V(.05,.012,.155),c:'#7be0a6'});return l}
+/* a sled's front in the rack: real drive bays with LEDs */
+function sledFront(b,p,y0,h,col){const W=RW,fz=RD*.43,f=fz+.032,o=p.o;if(!o)return;const u=p.u,s=SLT[u]||SLT[1],rows=u>=4?3:u>=2?2:1,cols=s.bayS/rows,bw=(W-.2)/cols,bh=(h-.012)/rows;
+ for(let i=0;i<s.bayS;i++){const x=-W/2+.1+bw*((i%cols)+.5),y=y0+.006+Math.floor(i/cols)*bh,on=(o.p.sdrv||[])[i];b.box(bw*.86,bh*.8,.012,on?'#3a4249':'#0b0d10',x,y,f);if(on)b.box(.005,.005,.004,'#3ce08f',x+bw*.3,y+bh*.55,f+.008,'g')}}
+/* ---------- the sled bench ---------- */
+const slbSlots=k=>{const c=SP[S.slb?.c];return c?(c[SLS[k]]||0):0},slbN=k=>(S.slb?.p[k]||[]).filter(Boolean).length;
+function slbDraw(up){if(!S.slb)return;asClear();const b=new Bld();sledDraw(b,S.slb,{up});asRoot.add(b.mesh())}
+A.slbnew=id=>{const p=SP[id];if(!p||p.k!=='sl'||!spOwn(id))return;if(S.slb){toast('Finish the sled on the bench first.','bad');return}S.sp[id]--;S.slb={c:id,p:{},clip:[],w:0};beep('snap');slbDraw();asmUI()};
+A.slbadd=id=>{const p=SP[id],k=p?.k;if(!S.slb||!SLK.includes(k)||!spOwn(id))return;const arr=S.slb.p[k]||=[],n=slbSlots(k);let i=-1;for(let j=0;j<n;j++)if(!arr[j]){i=j;break}
+ if(i<0){toast(n?`No free ${SLN[k].toLowerCase()} slot in this sled.`:`This sled has no ${SLN[k].toLowerCase()} slots. Use a bigger one.`,'bad');return}
+ if(k==='scpu'&&arr.some(Boolean)&&SP[arr.find(Boolean)].id!==id){toast('All CPUs in one sled must be the same model.','bad');return}
+ S.sp[id]--;arr[i]=id;if(k==='sram')S.slb.clip[i]=0;S.slb.w=0;beep('snap');
+ /* the new part drops or slides into place */const {P}=sledPos(SP[S.slb.c].u),v=P[k][i];slbDraw(k==='sdrv'||k==='sfan'?{[k+i]:1}:null);
+ if(k==='sdrv'||k==='sfan'){const pb=new Bld(),u=SP[S.slb.c].u,h=u*RUH-.003;if(k==='sdrv'){const bh=Math.min(h-.012,.036);pb.box(.09,bh*.9,.16,p.t<6?'#4a535b':'#2a2f34',v.x,v.y+.002,v.z-.01,'m').box(.06,.006,.006,'#c3cbcc',v.x,v.y+bh*.4,v.z+.073,'m')}
+  else{const fh=Math.min(h-.014,.07),r=fh*.42;pb.box(.08,fh,.025,'#1b1f23',v.x,v.y,v.z).rod(r,.027,'#0b0d10',v.x,v.y+fh/2,v.z,'z').rod(r*.35,.029,'#5a6266',v.x,v.y+fh/2,v.z,'z','m')}
+  const pm=pb.mesh();asRoot.add(pm);pm.userData.to=pm.position.clone();pm.position.z+=.35;AS.anim.push({m:pm,t:0,done:()=>{slbDraw();asmUI()}})}
+ asmUI()};
+A.slbrem=(k,i)=>{if(!S.slb)return;const arr=S.slb.p[k]||[],id=arr[+i];if(!id)return;arr[+i]=null;S.sp[id]=spOwn(id)+1;if(k==='sram')S.slb.clip[+i]=0;S.slb.w=0;beep('off');slbDraw();asmUI()};
+A.slbapart=()=>{const o=S.slb;if(!o)return;for(const k of SLK)for(const id of o.p[k]||[])if(id)S.sp[id]=spOwn(id)+1;S.sp[o.c]=spOwn(o.c)+1;S.slb=null;asClear();beep('off');asmUI()};
+const slbClipNext=()=>S.slb?(S.slb.p.sram||[]).findIndex((id,i)=>id&&!S.slb.clip[i]):-1;
+A.slbclip=()=>{const i=slbClipNext();if(i<0)return;S.slb.clip[i]=1;beep('snap');slbDraw();asmUI()};
+A.slbclipall=()=>{(S.slb?.p.sram||[]).forEach((id,i)=>{if(id)S.slb.clip[i]=1});slbDraw();asmUI()};
+A.slbwire=()=>{const l=sledWires(S.slb);if(!l.length){toast('Put some parts in first.','bad');return}if(slbClipNext()>=0){toast('Clip the memory down first.','bad');return}AS.wires=l;AS.wi=S.slb.w||0;AS.wsel=0;toast('Click the glowing plug, then where it goes.','good');asmUI()};
+A.slbwireall=()=>{S.slb.w=sledWires(S.slb).length;AS.wires=null;slbDraw();asmUI()};
+A.slbdone=()=>{const o=S.slb;if(!o)return;const need=[['scpu','a CPU'],['sram','memory'],['sfan','a fan']].find(([k])=>!slbN(k));if(need){toast(`A sled needs at least ${need[1]}.`,'bad');return}
+ if(slbClipNext()>=0){toast('Clip every memory stick down.','bad');return}if((o.w||0)<sledWires(o).length){toast('Plug every cable in first.','bad');return}
+ S.sledN=(S.sledN||0)+1;const id='bs'+S.sledN;S.sleds??={};S.sleds[id]={c:o.c,p:o.p,n:S.sledN};S.slb=null;sledReg();S.sp[id]=1;asClear();beep('cash');xp(3);
+ toast(`${SP[id].n} is ready. Build a rack and slide it in.`,'good');asmUI()};
+/* wiring dots for sleds */
+{const aw=A.aswire;A.aswire=k=>{if(AS.mode!=='sl')return aw(k);const c=AS.wires?.[AS.wi];if(!c||!S.slb)return;if(k==='a'){AS.wsel=1;beep('click');asmUI();return}
+ AS.wsel=0;AS.wi++;S.slb.w=AS.wi;beep('snap');slbDraw();if(AS.wi>=AS.wires.length){AS.wires=null;toast('Everything is plugged in.','good')}asmUI()}}
+{const ad=asDots;asDots=function(){if(AS.mode!=='sl')return ad();const box=$('asdots');if(!box)return;if(!AS.on||!S.slb||AS.anim.length){box.hidden=true;return}
+ let v,key,act,col,tip;const w=AS.wires;
+ if(w&&AS.wi<w.length){const c=w[AS.wi],k=AS.wsel?'b':'a';v=c[k];key='w'+AS.wi+k;act='aswire '+k;col=c.c;tip=k==='a'?'Pick up the cable':'Plug it in here'}
+ else{const i=slbClipNext();if(i<0){box.hidden=true;return}const {P,h}=sledPos(SP[S.slb.c].u);v=P.sram[i].clone().add(V(0,Math.max(.008,Math.min(h-.02,.03)),.062));key='c'+i;act='slbclip';col='#f2a33a';tip='Push the clip down'}
+ box.hidden=false;const r=cv.getBoundingClientRect(),q=scr(asRoot.localToWorld(v.clone()));let d=box.firstChild;if(!d){d=document.createElement('button');d.className='asd';box.appendChild(d)}
+ if(d.dataset.k!==key){d.dataset.k=key;d.dataset.a=act;d.title=tip;d.style.setProperty('--c',col)}d.style.left=(r.left+q[0])+'px';d.style.top=(r.top+q[1])+'px'}}
+function slbUI(){const own=SPL.filter(p=>SLK.includes(p.k)&&spOwn(p.id)),ch=SPL.filter(p=>p.k==='sl'&&spOwn(p.id)),ready=SPL.filter(p=>p.sled&&spOwn(p.id));let h='';
+ if(ready.length)h+=`<div class="asmf"><span class="okt">${ready.length} finished sled${ready.length>1?'s':''} ready for a rack.</span><button class="go" data-a="asmode rk">Build a rack</button></div>`;
+ if(!S.slb){h+=`<div class="asst"><span class="cur">1. Pick an empty sled</span><span>2. Add parts</span><span>3. Clip and plug in</span><span>4. Finish</span></div>`;
+  h+=ch.length?`<div class="asms">${ch.map(p=>`<button class="asi" data-a="slbnew ${p.id}">${img(p.id)}<span><b>${p.n}</b><small>${spSpec(p)} · x${spOwn(p.id)}</small></span></button>`).join('')}</div>`:'<p class="asl">You need an empty sled. Buy one in Store, Servers, Sleds.</p>';return h}
+ const c=SP[S.slb.c],wl=sledWires(S.slb),w=S.slb.w||0,wiring=AS.wires&&AS.wi<AS.wires.length,clip=slbClipNext();
+ h+=`<div class="asst"><span class="done">1. ${c.n}</span><span class="${slbN('scpu')&&slbN('sram')&&slbN('sfan')?'done':'cur'}">2. Parts</span><span class="${wl.length&&w>=wl.length&&clip<0?'done':''}">3. Clips and cables ${w}/${wl.length}</span><span>4. Finish</span></div>`;
+ if(wiring){const q=AS.wires[AS.wi];h+=`<div class="asmf"><span class="asl"><b>Cable ${AS.wi+1} of ${AS.wires.length}:</b> ${q.n}. ${AS.wsel?'Now click where it plugs in.':'Click the glowing plug to pick it up.'}</span><button data-a="slbwireall">Plug them all in</button></div>`}
+ else if(clip>=0)h+=`<div class="asmf"><span class="asl"><b>Memory:</b> click each orange clip to lock the stick in.</span><button data-a="slbclipall">Clip them all</button></div>`;
+ else h+=`<div class="asmf">${wl.length&&w<wl.length?'<button class="go big" data-a="slbwire">Plug in the cables</button>':''}${wl.length&&w>=wl.length?'<button class="go big" data-a="slbdone">Finish sled</button>':''}<button data-a="slbapart">Take apart</button></div>`;
+ h+=`<p class="asl"><b>Slots</b></p><div class="slg">${SLK.filter(k=>slbSlots(k)).map(k=>`<div><b>${SLN[k]}</b> ${slbN(k)}/${slbSlots(k)}${[...new Set((S.slb.p[k]||[]).filter(Boolean))].map(id=>{const a=S.slb.p[k],n=a.filter(x=>x===id).length,i=a.lastIndexOf(id);return`<button class="slp" data-a="slbrem ${k} ${i}" title="Take one out">${SP[id].n}${n>1?' x'+n:''} ✕</button>`}).join('')}</div>`).join('')}</div>`;
+ h+=`<p class="asl"><b>Parts you own</b> (click to put in)</p><div class="asms">${own.length?own.map(p=>`<button class="asi" data-a="slbadd ${p.id}" ${slbSlots(p.k)?'':'disabled'}>${img(p.id)}<span><b>${p.n}</b><small>${SLN[p.k]} · x${spOwn(p.id)} · ${esc(spSpec(p))}</small></span></button>`).join(''):'<p>No sled parts. Buy CPUs, memory, drives and fans in Store, Servers.</p>'}</div>`;return h}
+{const au=asmUI;asmUI=function(){const e=$('asm');if(!e||e.hidden)return;if(AS.mode!=='sl')return au();
+ const tabs=`<div class="asmt"><button class="on" data-a="asmode sl">Build a sled</button><button data-a="asmode rk">Build a rack</button><button data-a="asmode con">Console</button></div>`;
+ setHtml(e,`<div class="asmh"><b>Workbench</b><span class="sp"></span><button data-a="asx">Done</button></div>${tabs}${slbUI()}<small class="ashint">Drag the bench to turn it, scroll to zoom.</small>`)}}
+/* every workbench tab can reach the sled builder */
+{const au=asmUI;asmUI=function(){au();const e=$('asm');if(!e||e.hidden||AS.mode==='sl')return;const t=e.querySelector('.asmt');if(t&&!t.querySelector('[data-a="asmode sl"]'))t.insertAdjacentHTML('afterbegin','<button data-a="asmode sl">Build a sled</button>')}}
+{const am=A.asmode;A.asmode=m=>{if(m!=='sl')return am(m);AS.mode='sl';asReset();asRoot.scale.setScalar(RKS*1.25);slbDraw();asmUI()}}
+{const ao=asmOpen;asmOpen=function(md,id){if(md!=='sl')return ao(md,id);ao('rk');A.asmode('sl');if(id&&SP[id]?.k==='sl'&&!S.slb)A.slbnew(id);else if(id&&S.slb&&SP[id])A.slbadd(id)}}
+/* realistic rack size on the bench too */
+{const am=A.asmode;A.asmode=m=>{am(m);if(m==='rk'||m==='mod'){asRoot.scale.setScalar(RKS*.75);CT.t.y=BY+1.25;CT.d=Math.max(CT.d,5.2)}}}
+
+/* photos for sled parts: each part on its own */
+function partDraw(b,p){const k=p.k;
+ if(k==='scpu'){b.box(.06,.003,.06,'#1d5a32',0,0,0).box(.05,.004,.05,'#c9d0d3',0,.003,0,'m');for(let f=0;f<8;f++)b.box(.004,.04,.06,'#aab3b6',-.03+f*.0085,.007,0,'m')}
+ else if(k==='sram'){b.box(.004,.03,.11,'#1a3a6a',0,0,0);for(let i=0;i<4;i++)b.box(.0046,.012,.016,'#15181d',0,.01,-.04+i*.026);b.box(.0045,.004,.1,'#c9a24a',0,0,0,'m')}
+ else if(k==='sdrv'){b.box(.09,.03,.16,p.t<6?'#4a535b':'#2a2f34',0,0,0,'m').box(.06,.006,.006,'#c3cbcc',0,.012,.083,'m').box(.005,.005,.004,'#3ce08f',.03,.02,.082,'g')}
+ else if(k==='sgpu'){b.box(.026,.12,.26,'#2b2f35',0,0,0,'m').box(.028,.004,.05,'#e0457b',0,.06,.11,'g');for(let i=0;i<10;i++)b.box(.03,.003,.2,'#5a6266',0,.012+i*.01,-.01,'m')}
+ else if(k==='sfan'){b.box(.08,.07,.025,'#1b1f23',0,0,0).rod(.029,.027,'#0b0d10',0,.035,0,'z').rod(.01,.029,'#5a6266',0,.035,0,'z','m')}
+ else if(k==='sbat'){b.box(.07,.03,.12,'#2a2416',0,0,0,'m').box(.02,.004,.02,'#c22626',-.02,.03,-.04).box(.02,.004,.02,'#0e1113',.02,.03,-.04)}}
+{const ps=phShot;phShot=function(p){if(p.cat==='srv'&&(SLK.includes(p.k)||p.k==='sl'||p.sled)){const b=new Bld();if(p.k==='sl')sledDraw(b,{c:p.id,p:{}});else if(p.sled)sledDraw(b,p.o,{front:1});else partDraw(b,p);
+ const m=b.mesh();phS.add(m);m.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(m),ce=bx.getCenter(V(0,0,0)),r=bx.getSize(V(0,0,0)).length()/2;phC.position.copy(ce).add(V(.45,.9,1).normalize().multiplyScalar(r*3.2));phC.lookAt(ce);phR.render(phS,phC);TH[p.id]=phR.domElement.toDataURL('image/jpeg',.82);phS.remove(m);kill(m);return}return ps(p)}}
+/* sled photos for newly built sleds */
+setInterval(()=>{try{if(!phR)return;for(const p of SPL)if(p.sled&&!TH[p.id])phShot(p)}catch(e){}},1500);
+window.rackup.sledDraw=sledDraw;window.rackup.partDraw=partDraw;
 
 }
 </script></body></html>
