@@ -39,6 +39,9 @@ b{font-weight:700}small{font-size:13px;color:var(--soft)}p{margin:0 0 10px}[hidd
 .m-pc #pinn{top:14px}
 .big.cs span{font-size:12px}.big.cs b{font-size:16px}
 .crow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line,#0002)}.crow>div{flex:1}.crow>div small{display:block}.crow button{flex:0 0 auto;width:auto;padding:6px 12px}
+.carti{display:inline-flex;align-items:center;gap:4px;position:relative}.carti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.carti em{font-style:normal;background:#d9480f;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;font-weight:800}
+.shead{display:flex;align-items:center;gap:14px;margin:-4px 0 14px;padding:12px 14px;border-radius:12px;background:linear-gradient(120deg,#d9480f14,#1c6fd10f);border:1px solid #d9480f22}.shead>div{flex:1}.shead b{display:block;font-size:18px}.shead small{color:var(--soft)}.shead .sc{font-weight:800;font-size:16px}.shead button{white-space:nowrap}
+.win nav{scrollbar-width:thin}.win nav button{white-space:nowrap;flex:0 0 auto}
 </style></head><body class="m-room">
 <style>
 #app{height:100%;display:flex}#view{flex:1;position:relative;overflow:hidden}
@@ -5790,7 +5793,7 @@ const I={notes:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 15h7M9 19h4"/>',rese
 const APP={
  notes:{n:'Notes',c:'#c9a227',w:500,h:540,t:()=>[['n','My orders']]},
  orders:{n:'Orders',c:'#1c6fd1',w:820,h:560,t:()=>[['in','Inbox'+(newO()?` (${newO()})`:'')],['act',`Building (${acts().length}/${maxAct()})`],['ship','Shipping'],['rev','Reviews']]},
- store:{n:'Store',c:'#d9480f',w:880,h:600,t:()=>[['new','New parts'],['cart',`Cart${(st.cart||[]).length?` (${st.cart.length})`:''}`],['used','Used market'],['srv','Server parts'],['cpt','Console parts'],['own','My spares'],['gear','Room gear'],['sale',`For sale${S.list.length?` (${S.list.length})`:''}`]]},
+ store:{n:'Store',c:'#d9480f',w:940,h:620,t:()=>[['new','PC parts'],['srv','Servers'],['cpt','Consoles'],['used','Used'],['gear','Room gear'],['own',`My stuff${S.list.length?` (${S.list.length})`:''}`],['cart',`<span class="carti" aria-label="Cart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.8L21 8H6.3M9 20h.01M17 20h.01"/></svg>${(st.cart||[]).length?`<em>${st.cart.length}</em>`:''}</span>`]]},
  hosting:{n:'Hosting',c:'#12784f',w:720,h:540,t:()=>[['off',`Offers (${S.offers.length})`],['con','Contracts'],['ent',`Enterprise${(S.entO||[]).length?` (${S.entO.length})`:''}`]]},
  servers:{n:'Servers',c:'#394a6b',w:800,h:560,t:()=>[['ov','Performance'],['ma',`Machines (${S.srv.length}/${slots()})`],['rk','Racks']]},
  prints:{n:'Blueprints',c:'#2a7fa8',w:680,h:500,t:()=>[['b','My blueprints']]},
@@ -6396,8 +6399,15 @@ function cartUI(){const c=st.cart||[];if(!c.length)return'<p>Your cart is empty.
  ${ps.map((p,i)=>`<div class="crow"><div><b>${p.n}</b><small>${spec(p)}</small></div><b>${fmt(price(p))}</b><button data-a="crem ${i}">Remove</button></div>`).join('')}
  <div class="row"><button class="go" data-a="cbuy">Check out · ${fmt(cartTot())}</button><button data-a="cclear">Empty cart</button></div>`}
 
+/* ---------- store sections: a header band per tab, spares and listings together ---------- */
+{const sb=BODY.store,SEC={new:['PC parts','Everything for building PCs. Add parts to the cart, then check out.'],srv:['Server parts','Cabinets, control modules, nodes, cooling and batteries for your racks.'],cpt:['Console parts','Chips, memory, shells and more for your own consoles.'],used:['Used market','Cheap and untested parts.'],gear:['Room gear','Power strips and network switches.'],own:['My stuff','Your spare parts and what you have listed for sale.'],cart:['Cart','Review your parts before you pay.']};
+ BODY.store=w=>{const s=SEC[w.tab]||['Store',''],c=st.cart||[];
+  const head=`<div class="shead"><div><b>${s[0]}</b><small>${s[1]}</small></div><span class="sc">${fmt(Math.floor(S.cash))}</span>${w.tab!=='cart'?`<button class="go" data-a="wt store cart">Cart${c.length?` · ${c.length} · ${fmt(cartTot())}`:''}</button>`:''}</div>`;
+  const body=w.tab==='own'?sb(w)+`<h2 style="margin-top:18px">Listed for sale</h2>`+sb({...w,tab:'sale'}):sb(w);
+  return head+body}}
+
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.3.3';
+const NAT=window.rackNative||null,VERSION='1.3.4';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
