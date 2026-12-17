@@ -5133,7 +5133,7 @@ const wired=(b,k)=>b.w[k]!==undefined;
 const prune=b=>{const ok=new Map(conns(b).map(c=>[c.k,c.t])),u={};for(const k in b.w){const t=ok.get(k);if(!t||b.w[k]>=nsrc(t,b)||u[t+b.w[k]])delete b.w[k];else u[t+b.w[k]]=1}};
 const freeSrc=(b,t)=>{const u=new Set(conns(b).filter(c=>c.t===t&&wired(b,c.k)).map(c=>b.w[c.k]));for(let i=0;i<nsrc(t,b);i++)if(!u.has(i))return i;return-1};
 const wireAll=b=>{for(const c of conns(b))if(!wired(b,c.k)){const i=freeSrc(b,c.t);if(i>=0)b.w[c.k]=i}};
-const blank=()=>({v:1,cash:60,life:0,xp:0,lvl:1,loc:0,up:{...UP0},bps:[],os:{wall:0,acc:0},ext:{wall:0,usb:0},gear:{pw:1,nw:1},list:[],rep:4,revs:[],ach:{},staff:{},inv:['x0','b0','c0','k0','r0','r0','d0','p0'].map(t=>mk(t)),bench:emptyB(),srv:[],offers:[],orders:[],used:[],usedT:0,bp:null,auto:false,q:0,shares:0,gen:0,done:{sold:0,jobs:0},sp:{},res:{},pcres:1,spA:{},spAfix:1,year:2005,rp:0,news:[],entO:[],con:{lines:1,cons:[],hype:0,fans:0,tot:0,rev:0,riv:1,rivT:420},mute:false,t:Date.now(),nextId:1,rate:0});
+const blank=()=>({v:1,cash:60,life:0,xp:0,lvl:1,loc:0,up:{...UP0},bps:[],os:{wall:0,acc:0},ext:{wall:0,usb:0},gear:{pw:1,nw:1},list:[],rep:4,revs:[],ach:{},staff:{},inv:['x0','b0','c0','k0','r0','r0','d0','p0'].map(t=>mk(t)),bench:emptyB(),srv:[],offers:[],orders:[],used:[],usedT:0,bp:null,auto:false,q:0,shares:0,gen:0,done:{sold:0,jobs:0},sp:{},res:{},swfix:1,pcres:1,spA:{},spAfix:1,year:2005,rp:0,news:[],entO:[],con:{lines:1,cons:[],hype:0,fans:0,tot:0,rev:0,riv:1,rivT:420},mute:false,t:Date.now(),nextId:1,rate:0});
 /* save slots: slot 1 keeps the original key so old saves still load */
 const slotKey=n=>n>1?'rackup.v1.s'+n:'rackup.v1';
 let SLOT=clamp(+(localStorage.getItem('rackup.slot')||1)||1,1,3),KEY=slotKey(SLOT);
@@ -5742,7 +5742,7 @@ const rkCost=s=>{const r=rkNext(s);return r?Math.round(cost(s.b)*(r[0]-(s.rk||1)
 const STC=new Map();const cap=s=>{if(s.rack){const k=rackSig(s)+S.gen+'|'+yearNow(),h=STC.get(s.id);if(h&&h.k===k)return h.st;const st=rackStat(s);STC.set(s.id,{k,st});return st}const h=STC.get(s.id);if(h&&h.b===s.b&&h.g===S.gen&&h.rk===s.rk)return h.st;const st=rkS(stat(s.b),s.rk||1);STC.set(s.id,{b:s.b,g:S.gen,rk:s.rk,st});return st};
 const left=s=>{const c=cap(s),o={cpu:c.cpu,gpu:c.gpu,ram:c.ram,tb:c.tb};for(const j of s.jobs)for(const k in j.r)o[k]-=j.r[k];return o};
 const fits=(s,j)=>{const l=left(s);return Object.keys(j.r).every(k=>l[k]+1e-6>=j.r[k])};
-const live=s=>s.pw!==null&&s.nw!==null&&!s.down&&!(s.boot>0)&&(!s.rack||rackOk(s));
+const live=s=>s.pw!==null&&s.nw!==null&&(!s.rack||s.sw!=null)&&!s.down&&!(s.boot>0)&&(!s.rack||rackOk(s));
 const bestFor=j=>S.srv.filter(s=>live(s)&&fits(s,j)).sort((a,b)=>cap(a).w-cap(b).w)[0];
 function offer(){const b={cpu:10,gpu:S.lvl>1?20:0,ram:8,tb:.25};for(const s of S.srv){const c=cap(s);for(const k in b)b[k]=Math.max(b[k],c[k])}
  const ty=pick(Object.keys(JOBS).filter(k=>JOBL[k]<=Math.max(1,S.lvl)&&(b.gpu>=8||!JOBS[k][1].gpu)).flatMap(k=>k==='game'?[k,k]:[k])),m=JOBS[ty][1],z=rnd(.2,.62),r={};let v=0;for(const k in m){let q=b[k]*m[k]*z;q=k==='tb'?Math.max(.05,Math.round(q*20)/20):Math.max(1,Math.round(q));r[k]=q;v+=q*VAL[k]}
@@ -5807,7 +5807,7 @@ const ACH=[['First build',()=>S.done.sold+S.srv.length>0],['First customer',()=>
 let qH='';function quest(){while(S.q<Qs.length&&Qs[S.q][2]()){const r=Qs[S.q][3];if(r){gain(r);toast(`Done: ${Qs[S.q][0]} (+${fmt(r)})`,'good')}S.q++;xp(4)}const q=Qs[S.q],h=q?`<b>${q[0]}</b><span>${q[1]}</span>`:'<b>Keep growing</b><span>Build the wildest server you can.</span>';if(h!==qH)$('quest').innerHTML=qH=h}
 
 /* ---------- simulation ---------- */
-const jp=(s,j)=>j.pay*mult()*(1+cap(s).nic);let tBuild=0,tOffer=2,tOrder=3,tStaff=0,trip=0;const now={w:0,amb:22};
+const jp=(s,j)=>j.pay*mult()*(1+cap(s).nic)*(s.rack?(s.sw===3?1.75:s.sw===2?1.35:s.sw===1?1:.8):1);let tBuild=0,tOffer=2,tOrder=3,tStaff=0,trip=0;const now={w:0,amb:22};
 function tick(dt){let w=0,rate=0;const amb=now.amb;if(netDown>0)netDown-=dt;
  for(const s of S.srv){const c=cap(s);if(s.boot>0)s.boot-=dt;const bat=trip&&s.rack&&c.sec>0&&(s.ups=(s.ups??c.sec)-dt)>0;if(!trip)s.ups=c.sec;const on=(!trip||bat)&&s.pw!==null&&!s.down,up=live(s)&&(!trip||bat)&&!(netDown>0);let u=0;if(s.jobs.length){const l=left(s);u=clamp(Math.max(c.cpu?1-l.cpu/c.cpu:0,c.gpu?1-l.gpu/c.gpu:0,.15),0,1)}
   s.u=u;s.dw=on?c.w*(.35+.65*u):0;w+=s.dw;const tt=on?(s.rack?rackTemp(c,u,amb,s.dust):tempOf(c,u,amb,s.dust)):amb;s.temp+=(tt-s.temp)*Math.min(1,dt*.25);if(on)s.dust=Math.min(1,s.dust+dt/700);
@@ -5832,7 +5832,7 @@ const buyB=(a,c,l)=>`<button data-a="${a}" class="${S.cash>=c?'go':'no'}">${l||f
 const req=r=>Object.entries(r).map(([k,v])=>`${num(v)} ${UNIT[k]}`).join(', ');
 const stars=q=>'★'.repeat(1+Math.round(q*4));
 const val=p=>p.dead&&p.known?Math.max(1,Math.round(P[p.t].$*.05)):Math.round(P[p.t].$*(p.known&&P[p.t].cat==='cpu'?.6+.35*p.q:.6));
-const stateOf=s=>trip?'No power':s.pw===null?'Needs power cable':s.nw===null?'Needs network cable':s.down?'Crashed':s.boot>0?'Booting':netDown>0?'Network down':s.temp>86?'Throttling':s.jobs.length?'Hosting':'Idle';
+const stateOf=s=>trip?'No power':s.rack&&s.sw==null?'Needs software':s.pw===null?'Needs power cable':s.nw===null?'Needs network cable':s.down?'Crashed':s.boot>0?'Booting':netDown>0?'Network down':s.temp>86?'Throttling':s.jobs.length?'Hosting':'Idle';
 const img=id=>`<img src="${TH[id]||''}" alt="">`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const newO=()=>S.orders.filter(o=>!o.st).length;
@@ -6053,6 +6053,8 @@ for(const b in BR){const[nm,grp,gens,tpg,ypt,y0,rp]=BR[b];for(let g=0;g<gens;g++
  ['aiserve','AI hosting platform','Run your own AI model on a GPU rack and sell access to it.','AI',2022,30000,['llm']],['aiv2','Model v2','A bigger, smarter model. Needs more GPU.','AI',2023,60000,['aiserve']],
  ['aiv3','Model v3','Frontier-class model. Needs a lot of GPU.','AI',2025,140000,['aiv2']],['aiopt','Inference tricks','Your AI models need 30% less GPU.','AI',2024,50000,['aiserve']],
  ['aiagent','AI agents','Your model does tasks for people. It earns 50% more.','AI',2026,220000,['aiv3']],['hbm','Memory contracts','Lock in memory prices: RAM costs 40% less of the AI markup.','AI',2022,35000,['ml']]].forEach(a=>AI_ON&&rnAdd(...a));
+[['sw1','RackOS Pro','Lets you buy RackOS Pro: racks earn full rate.','Software',2007,300,['racks']],['sw2','CloudStack','Unlocks the CloudStack subscription for racks.','Software',2012,6000,['sw1']],['sw3','HyperGrid','Unlocks the HyperGrid subscription for racks.','Software',2018,45000,['sw2']],
+ ['csw1','PlayCore OS','Lets you buy PlayCore OS for your consoles.','Software',2008,400,['conlab']],['csw2','Nebula Store','Unlocks the Nebula Store console subscription.','Software',2013,7000,['csw1']],['csw3','Nebula Ultimate','Unlocks the Nebula Ultimate console subscription.','Software',2019,50000,['csw2']]].forEach(a=>rnAdd(...a));
 const RTI=Object.fromEntries(RTREE.map(r=>[r.id,r]));
 const has=id=>!id||!!(S.res&&S.res[id]);
 const rnState=r=>has(r.id)?'done':yearNow()<r.yr?'year':r.req.some(q=>!has(q))?'req':'open';
@@ -6097,7 +6099,7 @@ const bestRack=o=>S.srv.filter(s=>s.rack&&live(s)&&fits(s,o)).sort((a,b)=>cap(a)
 A.esign=id=>{const o=(S.entO||[]).find(o=>o.id==id);if(!o)return;if(entN()>=entMax()){toast('You are already running as many enterprise contracts as you can.','bad');return}const s=bestRack(o);if(!s){toast('No running rack has enough free room for this contract.','bad');return}
  S.entO.splice(S.entO.indexOf(o),1);s.jobs.push({...o,left:o.len,mad:60});beep('cash');toast(`${o.n} signed a ${Math.round(o.len/60)} minute contract on rack ${s.id}.`,'good');xp(30)};
 /* ---------- research app ---------- */
-const GRPS=['PC','Servers','Consoles','Cooling','Business','Lab',...(AI_ON?['AI']:[])];
+const GRPS=['PC','Servers','Consoles','Software','Cooling','Business','Lab',...(AI_ON?['AI']:[])];
 function resUI(w){const y=yearNow(),frac=(S.year||Y0)-y;
  const head=`<div class="big"><span>Year<b>${y}</b><i class="ybar"><u style="width:${Math.round(frac*100)}%"></u></i></span><span>Research points<b>${num(Math.floor(S.rp||0))}</b></span><span>Researched<b>${Object.keys(S.res||{}).length}/${RTREE.length}</b></span><span>Research speed<b>${(rpBase()*rpM()).toFixed(2)} RP/s</b></span><span>Researchers<b>${rCount()}</b></span></div><div class="row">${S.staff.lab?`${buyB('rxhire',rxCost(),'Hire another researcher')}${S.rx?'<button data-a="rxfire">Let one go</button>':''}<small>Each extra researcher adds ${(.12*(1+S.lvl*.08)*rpM()).toFixed(2)} RP/s and costs $3.60/s in wages.</small>`:'<small>Hire a Researcher in Business, Staff to start earning research points over time.</small>'}</div>`;
  if(w.tab==='news')return head+((S.news||[]).length?(S.news||[]).map(n=>`<div class="li"><div><b>${n.y}</b><small>${n.n}</small></div></div>`).join(''):'<p>Headlines show up here as the years go by.</p>');
@@ -6554,7 +6556,7 @@ function drawPost(b,s){const t=(Date.now()-(window.bootT0||Date.now()))/3200,g=t
  g.fillStyle='#ffffff18';g.fillRect(14,H-28,W-28,10);g.fillStyle='#3ce08f';g.fillRect(14,H-28,(W-28)*Math.min(1,t),10);testTex.t.needsUpdate=true}
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.5.2';
+const NAT=window.rackNative||null,VERSION='1.5.3';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
@@ -6826,6 +6828,72 @@ function heatDraw(){let e=$('heatv');if(!e){e=document.createElement('div');e.id
  const cv=document.querySelector('#view canvas').getBoundingClientRect();
  e.innerHTML=S.srv.map(s=>{const[x,y]=scr(slotP(s.i).clone().add(s.rack?ROFF:V(0,0,0)).add(V(0,s.rack?rackH(rackU(s))+.2:1.0,0))),t=Math.round(s.temp),hot=t>=75?'hot':t>=60?'warm':'cool';return`<div class="hv ${hot}" style="left:${Math.round(x-cv.left+cv.left)}px;top:${Math.round(y)}px"><b>${t}°C</b><small>${num(Math.round(s.dw||0))} W</small></div>`}).join('')+`<div class="hvl">Room ${Math.round(now.amb)}°C · ${num(Math.round(now.w))}/${num(powCap())} W · cooling ${num(acCap())} W</div>`}
 setInterval(heatDraw,400);
+
+/* ---------- software for racks and consoles: free old tier, research-locked paid tiers ---------- */
+/* tier 1 is a one-time purchase; tiers 2 and 3 are subscriptions paid every second; cancelling shuts down what runs on them */
+const SWR=[{n:'OpenRack 1.0',d:'Free and old. Slow, and racks earn 20% less.',m:.8,res:null},
+ {n:'RackOS Pro',d:'One-time purchase. Racks earn full rate.',m:1,res:'sw1',buy:6000},
+ {n:'CloudStack',d:'Subscription. Racks earn 35% more.',m:1.35,res:'sw2',sub:150},
+ {n:'HyperGrid',d:'Subscription. Racks earn 75% more and reboot themselves after a crash.',m:1.75,res:'sw3',sub:1000}];
+const SWC=[{n:'Basic firmware',d:'Free and old. 25% fewer people want your consoles.',m:.75,res:null},
+ {n:'PlayCore OS',d:'One-time purchase. Normal demand.',m:1,res:'csw1',buy:9000},
+ {n:'Nebula Store',d:'Subscription. 30% more demand from the online store.',m:1.3,res:'csw2',sub:120},
+ {n:'Nebula Ultimate',d:'Subscription. 70% more demand, with streaming and cloud saves.',m:1.7,res:'csw3',sub:800}];
+const swHave=(L,t,kind)=>{const x=L[t];if(!x)return false;if(t===0)return true;if(!has(x.res))return false;return x.buy?!!(S.swOwn||{})[kind+t]:!!(S.subs||{})[kind+t]};
+const swM=s=>s.rack?(SWR[s.sw]?.m??0):1;
+const cswM=c=>SWC[c.sw??0]?.m??.75;
+function swFixOnce(){if(S.swfix)return;for(const s of S.srv)if(s.rack&&s.sw==null)s.sw=0;for(const c of S.con?.cons||[])if(c.sw==null)c.sw=0;S.swfix=1}
+A.swbuy=(k,t)=>{t=+t;const L=k==='r'?SWR:SWC,x=L[t];if(!x||!has(x.res))return;S.swOwn??={};S.subs??={};
+ if(x.buy){if(S.swOwn[k+t])return;if(!pay(x.buy))return;S.swOwn[k+t]=1;toast(`Bought ${x.n}. Install it on your ${k==='r'?'racks':'consoles'}.`,'good')}
+ else{if(S.subs[k+t])return;S.subs[k+t]=1;toast(`Subscribed to ${x.n}: ${fmt(x.sub)}/s. Cancel any time.`,'good')}beep('cash');ui()};
+A.swcancel=(k,t)=>{t=+t;const L=k==='r'?SWR:SWC;S.subs??={};if(!S.subs[k+t])return;S.subs[k+t]=0;let n=0;
+ if(k==='r'){for(const s of S.srv)if(s.rack&&s.sw===t){s.sw=null;n++}}else{for(const c of S.con?.cons||[])if(c.sw===t){c.sw=null;c.on=false;n++}}
+ toast(`Cancelled ${L[t].n}. ${n} ${k==='r'?'rack':'console line'}${n===1?'':'s'} shut down until you install other software.`,n?'bad':'');beep('off');ui()};
+A.swinst=(k,id,t)=>{t=+t;const L=k==='r'?SWR:SWC;if(!swHave(L,t,k)){toast('Get that software first.','bad');return}
+ if(k==='r'){const s=get(+id);if(!s?.rack)return;s.sw=t;s.boot=Math.max(s.boot||0,1.5);STC.delete(s.id)}else{const c=(S.con?.cons||[]).find(c=>c.id==id);if(!c)return;c.sw=t}
+ beep('snap');toast(`Installed ${L[t].n}.`,'good');ui()};
+A.swall=(k,t)=>{t=+t;if(k==='r'){for(const s of S.srv)if(s.rack&&s.sw!==t)A.swinst('r',s.id,t)}else for(const c of S.con?.cons||[])if(c.sw!==t)A.swinst('c',c.id,t)};
+/* subscriptions bill every second; HyperGrid racks reboot themselves */
+function swTick(dt){swFixOnce();let c=0;for(const k in S.subs||{})if(S.subs[k]){const L=k[0]==='r'?SWR:SWC;c+=L[+k.slice(1)].sub}
+ if(c){S.cash-=c*dt;now.subs=c;if(S.cash<0){S.cash=0;for(const k in S.subs)if(S.subs[k]){toast('You ran out of money, so your software subscriptions were cancelled.','bad');A.swcancel(k[0],+k.slice(1))}}}else now.subs=0;
+ for(const s of S.srv)if(s.rack&&s.sw===3&&s.down){s.down=0;s.boot=1.2}}
+{const yt=yearTick;yearTick=dt=>{yt(dt);swTick(dt);loanTick(dt)}}
+/* ---------- Software app ---------- */
+function swRow(L,k,t){const x=L[t],lock=t&&!has(x.res),own=swHave(L,t,k);
+ return`<div class="crow"><div><b>${x.n}</b><small>${x.d}${x.buy?` ${fmt(x.buy)} once.`:x.sub?` ${fmt(x.sub)}/s.`:''}</small></div>${lock?`<small>Research ${RTI[x.res]?.n||x.res}</small>`:own?(x.sub?`<span class="okt">Subscribed</span><button data-a="swcancel ${k} ${t}">Cancel</button>`:'<span class="okt">Owned</span>'):`<button class="go" data-a="swbuy ${k} ${t}">${x.buy?'Buy':'Subscribe'}</button>`}${own?`<button data-a="swall ${k} ${t}">Install on all</button>`:''}</div>`}
+function softUI(w){const tot=Object.keys(S.subs||{}).filter(k=>S.subs[k]).reduce((a,k)=>a+(k[0]==='r'?SWR:SWC)[+k.slice(1)].sub,0);
+ const head=`<div class="big"><span>Subscriptions<b>${fmt(tot)}/s</b></span><span>Racks without software<b>${S.srv.filter(s=>s.rack&&s.sw==null).length}</b></span></div>`;
+ if(w.tab==='c'){const cs=S.con?.cons||[];return head+SWC.map((_,t)=>swRow(SWC,'c',t)).join('')+`<h2>Your consoles</h2>`+(cs.length?cs.map(c=>`<div class="crow"><div><b>${esc(c.n)}</b><small>${c.sw==null?'<span class="badt">No software, not selling</span>':'Running '+SWC[c.sw].n}</small></div>${SWC.map((x,t)=>swHave(SWC,t,'c')&&c.sw!==t?`<button data-a="swinst c ${c.id} ${t}">${x.n}</button>`:'').join('')}</div>`).join(''):'<p>No consoles yet.</p>')}
+ const rk=S.srv.filter(s=>s.rack);return head+SWR.map((_,t)=>swRow(SWR,'r',t)).join('')+`<h2>Your racks</h2>`+(rk.length?rk.map(s=>`<div class="crow"><div><b>Rack ${s.id}</b><small>${s.sw==null?'<span class="badt">No software, not running</span>':'Running '+SWR[s.sw].n}</small></div>${SWR.map((x,t)=>swHave(SWR,t,'r')&&s.sw!==t?`<button data-a="swinst r ${s.id} ${t}">${x.n}</button>`:'').join('')}</div>`).join(''):'<p>No racks yet.</p>')}
+APP.soft={n:'Software',c:'#5b3fd1',w:760,h:580,t:()=>[['r','Servers'],['c','Consoles']]};BODY.soft=w=>softUI(w);I.soft='<path d="M4 5h16v11H4zM8 20h8M12 16v4M8 9l-2 2 2 2M16 9l2 2-2 2"/>';
+{const rp=rackPanel;rackPanel=s=>rp(s)+(s.sw==null?`<p class="badt"><b>No software installed.</b> The rack won't run until you install some.</p><div class="row">${SWR.map((x,t)=>swHave(SWR,t,'r')?`<button class="go" data-a="swinst r ${s.id} ${t}">Install ${x.n}</button>`:'').join('')}<button data-a="app soft">Software app</button></div>`:`<p><small>Software: ${SWR[s.sw].n}</small></p>`)}
+{const cd0=conDemand;conDemand=c=>c.sw==null?0:cd0(c)*cswM(c)}
+/* ---------- loans ---------- */
+const loanMax=()=>Math.round(Math.max(5000,(S.life||0)*.25,2000*1.55**S.lvl)/100)*100;
+const loanRate=()=>.12-Math.min(.06,(S.rep-3)*.02);
+A.loan=f=>{const room=loanMax()-(S.loan||0);const a=Math.floor(room*+f);if(a<100){toast('The bank won\'t lend you more right now.','bad');return}S.loan=(S.loan||0)+a;S.cash+=a;beep('cash');toast(`Borrowed ${fmt(a)} at ${Math.round(loanRate()*100)}% a year.`,'good');ui()};
+A.repay=f=>{const a=Math.min(S.cash,Math.ceil((S.loan||0)*+f));if(a<=0)return;S.cash-=a;S.loan-=a;if(S.loan<1)S.loan=0;beep('cash');toast(`Paid back ${fmt(a)}.`,'good');ui()};
+function loanTick(dt){if(!(S.loan>0))return;S.loan*=Math.pow(1+loanRate(),dt/YLEN);if(S.loan>loanMax()*2){const t=Math.min(S.cash,S.loan*.05);S.cash-=t;S.loan-=t;if(!S.loanWarn||Date.now()-S.loanWarn>60000){S.loanWarn=Date.now();toast('Your loan is way over the limit. The bank is taking money from your account.','bad')}}}
+function loanUI(){const L=S.loan||0;return`<div class="big"><span>You owe<b>${fmt(Math.ceil(L))}</b></span><span>Interest<b>${Math.round(loanRate()*100)}% a year</b></span><span>Credit limit<b>${fmt(loanMax())}</b></span></div>
+ <p>Interest is added to what you owe as the in-game years pass. A better reputation gets you a lower rate. If you owe more than twice your limit, the bank starts taking money from your account.</p>
+ <h2>Borrow</h2><div class="row">${[.1,.25,.5,1].map(f=>`<button class="go" data-a="loan ${f}">${fmt(Math.max(0,Math.floor((loanMax()-L)*f)))}</button>`).join('')}</div>
+ <h2>Pay back</h2><div class="row">${L>0?[.25,.5,1].map(f=>`<button data-a="repay ${f}">${f===1?'All':Math.round(f*100)+'%'} · ${fmt(Math.ceil(L*f))}</button>`).join(''):'<small>Nothing to pay back.</small>'}</div>`}
+APP.bank.t=(t=>()=>[...t(),['ln',`Loans${S.loan>0?' ('+fmt(Math.ceil(S.loan))+')':''}`]])(APP.bank.t);
+{const bb=BODY.bank;BODY.bank=function(w){return w.tab==='ln'?loanUI():bb.call(this,w)}}
+/* ---------- build a blueprint yourself: parts from your spares first, the rest bought, then laid out on the workbench ---------- */
+const bpList=k=>[...ONE.filter(c=>k[c]).map(c=>k[c]),...MANY.flatMap(c=>k[c]||[])];
+function bpPlan(k){const inv=[...S.inv],use=[],buy=[];for(const t of bpList(k)){const i=inv.findIndex(p=>p.t===t&&!(p.known&&p.dead));if(i>=0)use.push(inv.splice(i,1)[0]);else buy.push(t)}return{use,buy,cost:buy.reduce((a,t)=>a+price(P[t]),0)}}
+A.bpbench=i=>{const k=S.bps[+i];if(!k)return;if(testing)return;if(parts(S.bench).length){toast('Clear the workbench first: take apart or ship what is on it.','bad');return}
+ const pl=bpPlan(k);if(pl.cost&&!pay(pl.cost))return;
+ for(const p of pl.use)S.inv.splice(S.inv.indexOf(p),1);
+ const b=fromBp(k);b.ok=0;/* reuse your own spare parts where the blueprint has them */
+ for(const c of ONE)if(b[c]){const own=pl.use.find(p=>p.t===b[c].t&&!p._u);if(own){own._u=1;b[c]=own}}
+ for(const c of MANY)b[c]=b[c].map(q=>{const own=pl.use.find(p=>p.t===q.t&&!p._u);if(own){own._u=1;return own}return q});pl.use.forEach(p=>delete p._u);
+ S.bench=b;S.ext={wall:0,usb:0};S.bmsg=0;syncBench();beep('snap');toast(`${esc(k.name||'Blueprint')} is on the workbench${pl.use.length?`, using ${pl.use.length} of your spares`:''}. Plug it in and power it on.`,'good');
+ if(mode!=='bench')A.bench()};
+A.bpcart=i=>{const k=S.bps[+i];if(!k)return;const pl=bpPlan(k);if(!pl.buy.length){toast('You already have every part in your spares.','good');return}(st.cart||=[]).push(...pl.buy);toast(`Added ${pl.buy.length} missing parts to your cart.`,'good');A.app('store');A.wt('store','cart')};
+{const pb=BODY.prints;BODY.prints=function(w){let h=pb.call(this,w);h=h.replace('<p>Save a tested PC from the workbench. Your assembler can then build copies of the main one.</p>','<p>Save a tested PC from the workbench. Build any blueprint yourself on the workbench, or let an assembler build copies of the main one.</p>');
+ return h.replace(/<button data-a="bpdel (\d+)">/g,(m,i)=>{const k=S.bps[+i],pl=bpPlan(k);return`<button class="go" data-a="bpbench ${i}">Build on workbench${pl.cost?' · '+fmt(pl.cost):''}</button>${pl.buy.length?`<button data-a="bpcart ${i}">Missing parts to cart</button>`:''}`+m})}}
 
 }
 </script></body></html>
