@@ -31,7 +31,7 @@ b{font-weight:700}small{font-size:13px;color:var(--soft)}p{margin:0 0 10px}[hidd
 #hyr{font-size:11px;font-weight:800;letter-spacing:.06em;color:#7fd8c9;background:#ffffff14;border:1px solid #ffffff22;border-radius:6px;padding:1px 6px;align-self:center}
 .tyr{font-weight:700;opacity:.85;padding:0 4px}
 #pinn{position:fixed;right:14px;top:64px;z-index:500!important;width:270px;max-height:60vh;overflow:auto;z-index:8;color:#eef6f5;background:linear-gradient(160deg,#2a2610ee,#1a170aee);border:1px solid #f2d36b44;border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 10px 30px #0007}
-#pinn .ph{font-weight:800;color:#f2d36b;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+#pinn .ph{cursor:move;user-select:none;padding:2px 0 6px;font-weight:800;color:#f2d36b;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
 #pinn small,#pinn p{color:#d8d2b0}#pinn .need span{background:#ffffff18;color:#fff}
 .nt{padding:8px 0;border-bottom:1px solid var(--line,#0002)}.nt b,.nt small{display:block}
 .nh{align-items:center;gap:10px}.pinb{margin-left:auto}.pinb.on{background:#f2d36b;color:#222}
@@ -42,6 +42,37 @@ b{font-weight:700}small{font-size:13px;color:var(--soft)}p{margin:0 0 10px}[hidd
 .carti{display:inline-flex;align-items:center;gap:4px;position:relative}.carti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.carti em{font-style:normal;background:#d9480f;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;font-weight:800}
 .shead{display:flex;align-items:center;gap:14px;margin:-4px 0 14px;padding:12px 14px;border-radius:12px;background:linear-gradient(120deg,#d9480f14,#1c6fd10f);border:1px solid #d9480f22}.shead>div{flex:1}.shead b{display:block;font-size:18px}.shead small{color:var(--soft)}.shead .sc{font-weight:800;font-size:16px}.shead button{white-space:nowrap}
 .win nav{scrollbar-width:thin}.win nav button{white-space:nowrap;flex:0 0 auto}
+#asm{position:fixed;inset:0;z-index:400;background:#0b1114;color:#eef6f5;display:flex;flex-direction:column;font-size:14px}#asm[hidden]{display:none}
+.asmh{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid #ffffff18}.asmh>b{font-size:18px}.asmh small{color:#a3bdbc}.asmh .sp{flex:1}
+.asmt{display:flex;gap:6px}.asmt button,.asmh>button,.asmf button,.asms>button{background:#ffffff14;color:#eef6f5;border:1px solid #ffffff22;border-radius:10px;padding:8px 14px}.asmt button.on{background:#d9480f;border-color:#d9480f}
+.asmb{flex:1;display:flex;min-height:0}.asms{width:300px;overflow:auto;padding:12px;border-right:1px solid #ffffff14;display:flex;flex-direction:column;gap:6px}.asms p{color:#a3bdbc;margin:4px 0}
+.asi{display:flex!important;gap:10px;align-items:center;text-align:left;padding:6px!important}.asi.on{background:#d9480f33!important;border-color:#d9480f!important}.asi img,.asi svg{width:46px;height:46px;border-radius:8px;flex:0 0 auto;background:#ffffff10}.asi small{display:block;color:#a3bdbc}
+.asmm{flex:1;display:flex;flex-direction:column;min-width:0}#asmv{flex:1;position:relative;min-height:0}#asmcv{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.asst{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px}.asst span{padding:4px 10px;border-radius:20px;background:#ffffff10;color:#a3bdbc;font-size:12px}.asst span.done{background:#12784f;color:#fff}.asst span.cur{background:#d9480f;color:#fff}
+.asmf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px 16px}.asmf button.go{background:#d9480f;border-color:#d9480f}.asmf button.big{font-size:16px;padding:12px 22px}.asmf button[disabled]{opacity:.4}.asl{color:#a3bdbc}
+body.asm-on #pinn{display:none}
+#pinn .ph::after{content:' · drag me';font-weight:600;color:#d8d2b088;text-transform:none;letter-spacing:0}
+@media (min-width:900px){
+#dock{width:300px!important;margin:10px 10px 10px 0;border-radius:16px;overflow:hidden;--ink:#eef6f5;--soft:#a3bdbc;--line:#ffffff1f;--mist:#ffffff10;color:#eef6f5;background:linear-gradient(165deg,#10292dee,#081719f2)!important;border:1px solid #ffffff1c;box-shadow:0 14px 40px #0008,inset 0 1px 0 #ffffff14;backdrop-filter:blur(12px)}
+#dst{display:none}
+#dock #dw{padding:8px 14px 0}
+#dock #dt{margin:8px 10px 0;border-radius:11px;background:#ffffff0d;overflow:hidden}
+#dock #dt button{min-height:36px;font-size:13px;color:#cfe1df;border-bottom:2px solid transparent}
+#dock #dt button[aria-selected=true]{background:#ffffff16;color:#fff;border-color:#d9480f}
+#dock #db{padding:10px 12px}
+#dock #db .card,#dock #db button:not(.go){background:#ffffff12;color:#eef6f5;border-color:#ffffff1c}
+#dock #db p,#dock #why{color:#a3bdbc}
+#dock #df{border-top:1px solid #ffffff16;background:#00000022}
+#dock #df button:not(.go){background:#ffffff14;color:#eef6f5}
+}
+.rtv{overflow:auto;max-height:calc(100% - 10px);padding:6px 4px 14px;border-radius:12px;background:repeating-linear-gradient(90deg,#0000 0 199px,#00000008 199px 200px)}
+.rtc{position:relative}.rtc svg{position:absolute;inset:0;pointer-events:none}.rtc path{fill:none;stroke:#b8c6c5;stroke-width:2.5}.rtc path.on{stroke:#12784f;stroke-width:3}
+.rtn{position:absolute;width:176px}.rtn .rn{height:92px;margin:0;padding:8px 10px;overflow:hidden;font-size:12px}.rtn .rn b{font-size:13px;display:block}.rtn .rn button{padding:3px 10px;font-size:12px;min-height:0;margin-top:4px}
+.rtn .rn.done{border-color:#12784f;box-shadow:inset 0 0 0 1px #12784f}.rtn .rn.open{border-color:#d9480f}
+.aib{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:linear-gradient(90deg,#7a1c1c18,#d9480f14);border:1px solid #c2262633;font-size:13px}.aib b{color:#c22626}.aib span{background:#fff;border-radius:8px;padding:2px 8px;font-weight:700;color:#7a1c1c}
+body.a-rm *,body.a-rm *::before,body.a-rm *::after{transition:none!important;animation:none!important}body.a-rm #flash{display:none!important}
+body.a-hc .win,body.a-hc #dock,body.a-hc #hud,body.a-hc #insp{--soft:#2b3a3a;border:2px solid #000!important}body.a-hc .win small,body.a-hc .win p{color:#1b2525!important}body.a-hc #dock small,body.a-hc #dock p,body.a-hc #hud small{color:#e6f2f1!important}body.a-hc button{outline:1px solid #0006}
+body.a-bt #tt{font-size:16px!important;max-width:380px!important;padding:10px 14px!important}
 </style></head><body class="m-room">
 <style>
 #app{height:100%;display:flex}#view{flex:1;position:relative;overflow:hidden}
@@ -5065,6 +5096,13 @@ const PCB={cpu:'pcc',board:'pcc',cooler:'pcc',gpu:'pcg',ram:'pcm',drive:'pcm'};
 const pcRes=p=>{const g=Math.floor((p.l-1)/4);return g>0?(PCB[p.cat]||'pcx')+g:null};
 const pcOk=p=>{const r=pcRes(p);return !r||!!(S.res&&S.res[r])};
 
+/* AI boom: from 2019 demand for AI hardware pushes memory, GPU and power prices up, with sudden shortages on top */
+const AI_ON=false;
+const aiHeat=()=>{if(!AI_ON)return 0;const y=(typeof S!=='undefined'&&S&&S.year)||2005;return Math.max(0,y<2019?0:Math.min(1.25,(y-2019)/5))+((S&&S.aiShock)||0)};
+const AIW={ram:1.6,gpu:2.4,gn:2.0,sn:.45,drive:.35,cpu:.25,cn:.3,cm:1.2};
+const aiMul=k=>1+aiHeat()*(AIW[k]||0)*((k==='ram'||k==='cm')&&S.res&&S.res.hbm?.6:1);
+const powMul=()=>1+aiHeat()*.7;
+
 const spec=p=>({board:()=>`${p.k} socket, ${p.ram} RAM, ${p.gpu} GPU, ${dataN(p)} SATA ports`,cpu:()=>`${p.k} socket, ${num(p.s*G())} compute, ${p.w} W`,cooler:()=>`Handles ${p.c} W`,ram:()=>`${p.g} GB`,gpu:()=>`${num(p.s*G())} graphics, ${p.w} W`,drive:()=>`${p.t} TB`,psu:()=>`Feeds up to ${p.w} W, ${sataN(p)} SATA plugs`,case:()=>`${Math.round(p.air*100)}% cooler, style ${p.st}`,fan:()=>`${+(p.air*100).toFixed(1)}% cooler${p.st?', style '+p.st:''}`,nic:()=>`+${p.b}% hosting pay`,rgb:()=>`Style ${p.st}`,cab:()=>`Style ${p.st}`,toy:()=>`Style ${p.st}${p.air?`, ${Math.round(p.air*100)}% cooler`:''}`}[p.cat]()+(p.oc&&p.cat!=='case'?`, +${p.oc}% overclock room`:'')+(p.cat==='ram'&&p.st?', style '+p.st:''));
 const LOC=[{n:'Bedroom',rows:1,$:0,d:'Four shelf spots next to your bed. Mom says keep it down.'},{n:'Garage',rows:2,$:2500,d:'Room for eight, a real workbench and an old car that never runs.'},{n:'Warehouse',rows:4,$:30000,d:'Sixteen spots, a loading dock and a glass office.'},{n:'Data hall',rows:8,$:400000,d:'Thirty-two spots on a raised white floor with a wall of screens.'},{n:'Bunker',rows:8,$:8e6,m:1.5,d:'Deep underground behind a blast door. Clients pay more for safe.'},{n:'Orbital station',rows:8,$:1.5e8,m:2.5,d:'Free cooling and the best view anywhere.'},{n:'Moon base',rows:8,$:5e9,m:4,d:'A glass dome in a quiet neighborhood.'}];
 const STAFF={cable:['Cable runner','Plugs in new servers and builds for you',900],tech:['Repair tech','Reboots crashes and cleans dust',1500],sales:['Sales rep','Signs contracts as soon as they fit',2800],asm:['Assembler','Builds copies of your blueprint',4500],sec:['Security lead','Blocks every attack',9000],build:['Bench builder','Takes customer orders and builds them for you',25000],lab:['Researcher','Earns research points all the time',6000],fact:['Factory crew','Runs your console lines by themselves',20000],ops:['Operations manager','Signs enterprise contracts when a rack has room',45000],lab2:['Research team','Earns lots of research points',60000]};
@@ -5093,7 +5131,7 @@ const wired=(b,k)=>b.w[k]!==undefined;
 const prune=b=>{const ok=new Map(conns(b).map(c=>[c.k,c.t])),u={};for(const k in b.w){const t=ok.get(k);if(!t||b.w[k]>=nsrc(t,b)||u[t+b.w[k]])delete b.w[k];else u[t+b.w[k]]=1}};
 const freeSrc=(b,t)=>{const u=new Set(conns(b).filter(c=>c.t===t&&wired(b,c.k)).map(c=>b.w[c.k]));for(let i=0;i<nsrc(t,b);i++)if(!u.has(i))return i;return-1};
 const wireAll=b=>{for(const c of conns(b))if(!wired(b,c.k)){const i=freeSrc(b,c.t);if(i>=0)b.w[c.k]=i}};
-const blank=()=>({v:1,cash:60,life:0,xp:0,lvl:1,loc:0,up:{...UP0},bps:[],os:{wall:0,acc:0},ext:{wall:0,usb:0},gear:{pw:1,nw:1},list:[],rep:4,revs:[],ach:{},staff:{},inv:['x0','b0','c0','k0','r0','r0','d0','p0'].map(t=>mk(t)),bench:emptyB(),srv:[],offers:[],orders:[],used:[],usedT:0,bp:null,auto:false,q:0,shares:0,gen:0,done:{sold:0,jobs:0},sp:{},res:{},pcres:1,year:2005,rp:0,news:[],entO:[],con:{lines:1,cons:[],hype:0,fans:0,tot:0,rev:0,riv:1,rivT:420},mute:false,t:Date.now(),nextId:1,rate:0});
+const blank=()=>({v:1,cash:60,life:0,xp:0,lvl:1,loc:0,up:{...UP0},bps:[],os:{wall:0,acc:0},ext:{wall:0,usb:0},gear:{pw:1,nw:1},list:[],rep:4,revs:[],ach:{},staff:{},inv:['x0','b0','c0','k0','r0','r0','d0','p0'].map(t=>mk(t)),bench:emptyB(),srv:[],offers:[],orders:[],used:[],usedT:0,bp:null,auto:false,q:0,shares:0,gen:0,done:{sold:0,jobs:0},sp:{},res:{},pcres:1,spA:{},spAfix:1,year:2005,rp:0,news:[],entO:[],con:{lines:1,cons:[],hype:0,fans:0,tot:0,rev:0,riv:1,rivT:420},mute:false,t:Date.now(),nextId:1,rate:0});
 /* save slots: slot 1 keeps the original key so old saves still load */
 const slotKey=n=>n>1?'rackup.v1.s'+n:'rackup.v1';
 let SLOT=clamp(+(localStorage.getItem('rackup.slot')||1)||1,1,3),KEY=slotKey(SLOT);
@@ -5105,7 +5143,7 @@ const save=()=>{if(!S)return;S.t=Date.now();let ok=1;try{localStorage.setItem(KE
 const load=(k=KEY)=>{try{const d=JSON.parse(localStorage.getItem(k));if(d&&d.v===1)return d}catch(e){}return null};
 
 const parts=b=>[...ONE.map(c=>b[c]),...MANY.flatMap(c=>b[c])].filter(Boolean);
-const price=p=>Math.max(1,Math.round(p.$*(1-.02*S.up.deal)*(S.ev&&S.ev.t>0&&S.ev.k==='sale'?.85:1)));
+const price=p=>Math.max(1,Math.round(p.$*aiMul(p.cat)*(1-.02*S.up.deal)*(S.ev&&S.ev.t>0&&S.ev.k==='sale'?.85:1)));
 const cost=b=>parts(b).reduce((a,p)=>a+P[p.t].$,0);
 const airOf=b=>{let a=b.case?P[b.case.t].air:0;b.fan.forEach((f,i)=>{if(wired(b,'fan'+i))a+=P[f.t].air});b.toy.forEach(t=>a+=P[t.t].air||0);return Math.min(.7,a*Math.pow(b.fs,.6))};
 const LOOKZ=['body','inside','front','ring','fan','strip','ram','gpu','cool','c1','c2','blade'];
@@ -5599,7 +5637,8 @@ let roomCab=null,benchCab=null,extCab=null,rck='',bck='';
 function buildRoomCab(){const k=S.loc+S.srv.map(s=>[s.id,s.i,s.pw,s.nw]).join('|')+(drag?.s?drag.s.id+drag.k:'');if(k===rck)return;rck=k;kill(roomCab);roomCab=null;const b=new Bld();for(const s of S.srv)for(const q of['pw','nw'])if(s[q]!==null&&s[q]<gearN(q)){const p=roomPath(q,s);b.ribbon(p,.017,1,COLR[q]);const a=p[0],e=p[p.length-1];b.rb(.07,.07,.09,.02,q==='pw'?'#b43a0a':'#e9eeee',a.x,a.y-.035,a.z,'s',0,YAW);q==='pw'?b.rb(.1,.07,.1,.025,'#b43a0a',e.x,e.y-.02,e.z):b.box(.06,.045,.07,'#e9eeee',e.x,e.y-.022,e.z)}if(S.srv.length){roomCab=b.mesh();scene.add(roomCab)}shadowDirty=4}
 function buildBenchCab(){const b=S.bench,k=cmesh?'x':JSON.stringify([b.w,lookK,parts(b).map(p=>p.t)]);if(k===bck)return;bck=k;kill(benchCab);benchCab=null;if(cmesh||!Object.keys(b.w).length)return;const d=new Bld();bakeCables(d,b);benchCab=d.mesh();bg.add(benchCab);shadowDirty=4}
 /* bench cords hug the turntable rim and follow the PC as it turns */
-function buildExt(){kill(extCab);extCab=null;if(!S.ext.wall&&!S.ext.usb)return;const b=new Bld(),c=bt.position,n=V(-Math.cos(byaw),0,Math.sin(byaw));for(const k of['wall','usb'])if(S.ext[k]){const p=extP[k][0](),q=extP[k][1](),a=p.clone().addScaledVector(n,.12),y=BY+(k==='wall'?.075:.055),R=k==='wall'?1.09:1.04,r=[p,a,V(a.x,y,a.z)],a0=Math.atan2(a.z-c.z,a.x-c.x),e=k==='wall'?V(q.x,y,q.z+.07):V(q.x-.02,y,q.z+.12),a1=Math.atan2(e.z-c.z,e.x-c.x);let d=((a1-a0+Math.PI*3)%(Math.PI*2))-Math.PI;if(k==='wall'&&d<0&&d>-2.6&&Math.sin(a0)>.2)d+=Math.PI*2;const m=Math.max(2,Math.ceil(Math.abs(d)*5));for(let i=0;i<=m;i++){const g=a0+d*i/m;r.push(V(c.x+Math.cos(g)*R,y,c.z+Math.sin(g)*R))}r.push(e,V(e.x,q.y,e.z),q);b.ribbon(r,k==='wall'?.02:.013,1,k==='wall'?'#2b3338':'#57a8ff');const cc=k==='wall'?'#e84f13':'#e9eeee',w=k==='wall'?.1:.055;b.rb(w*.8,w,w,.015,cc,p.x,p.y-w/2,p.z,'s',0,byaw).rb(w,w,w*.8,.015,cc,q.x,q.y-w/2,q.z)}extCab=b.mesh();scene.add(extCab)}
+const extD={};
+function buildExt(){kill(extCab);extCab=null;for(const k of['wall','usb'])if(!S.ext[k])extD[k]=null;if(!S.ext.wall&&!S.ext.usb)return;const b=new Bld(),c=bt.position,n=V(-Math.cos(byaw),0,Math.sin(byaw));for(const k of['wall','usb'])if(S.ext[k]){const p=extP[k][0](),q=extP[k][1](),a=p.clone().addScaledVector(n,.12),y=BY+(k==='wall'?.075:.055),R=k==='wall'?1.09:1.04,r=[p,a,V(a.x,y,a.z)],a0=Math.atan2(a.z-c.z,a.x-c.x),ud=V(Math.sin(-.3),0,Math.cos(-.3)),e=k==='wall'?V(q.x,y,q.z+.07):q.clone().addScaledVector(ud,.2).setY(y),a1=Math.atan2(e.z-c.z,e.x-c.x);let d=((a1-a0+Math.PI*3)%(Math.PI*2))-Math.PI;if(extD[k]==null){if(k==='wall'&&d<0&&d>-2.6&&Math.sin(a0)>.2)d+=Math.PI*2}else{let best=d;for(const o of[-2,-1,1,2]){const c=d+o*Math.PI*2;if(Math.abs(c-extD[k])<Math.abs(best-extD[k]))best=c}d=Math.abs(best)>Math.PI*1.6?(Math.abs(d)<Math.abs(d+Math.PI*2*(d<0?1:-1))?d:d+Math.PI*2*(d<0?1:-1)):best}extD[k]=d;const m=Math.max(2,Math.ceil(Math.abs(d)*5));for(let i=0;i<=m;i++){const g=a0+d*i/m;r.push(V(c.x+Math.cos(g)*R,y,c.z+Math.sin(g)*R))}if(k==='usb'){const m1=q.clone().addScaledVector(ud,.2),m2=q.clone().addScaledVector(ud,.075);r.push(e,m1,m2)}else r.push(e,V(e.x,q.y,e.z),q);b.ribbon(r,k==='wall'?.02:.013,1,k==='wall'?'#2b3338':'#57a8ff');const cc=k==='wall'?'#e84f13':'#e9eeee',w=k==='wall'?.1:.055;b.rb(w*.8,w,w,.015,cc,p.x,p.y-w/2,p.z,'s',0,byaw);if(k==='usb'){const c1=q.clone().addScaledVector(ud,.045),c0=q.clone().addScaledVector(ud,.002);b.geo(new T.BoxGeometry(.074,.032,.06),cc,c1.x,c1.y,c1.z,0,-.3,0).geo(new T.BoxGeometry(.066,.02,.034),'#c9d0d3',c0.x,c0.y,c0.z,0,-.3,0,'m')}else b.rb(w,w,w*.8,.015,cc,q.x,q.y-w/2,q.z)}extCab=b.mesh();scene.add(extCab)}
 function syncRopes(){buildRoomCab();buildBenchCab();buildExt();shadowDirty=Math.max(shadowDirty,6)}
 
 /* glowing dots on every empty port that still needs a cable */
@@ -5698,8 +5737,8 @@ const live=s=>s.pw!==null&&s.nw!==null&&!s.down&&!(s.boot>0)&&(!s.rack||rackOk(s
 const bestFor=j=>S.srv.filter(s=>live(s)&&fits(s,j)).sort((a,b)=>cap(a).w-cap(b).w)[0];
 function offer(){const b={cpu:10,gpu:S.lvl>1?20:0,ram:8,tb:.25};for(const s of S.srv){const c=cap(s);for(const k in b)b[k]=Math.max(b[k],c[k])}
  const ty=pick(Object.keys(JOBS).filter(k=>JOBL[k]<=Math.max(1,S.lvl)&&(b.gpu>=8||!JOBS[k][1].gpu)).flatMap(k=>k==='game'?[k,k]:[k])),m=JOBS[ty][1],z=rnd(.2,.62),r={};let v=0;for(const k in m){let q=b[k]*m[k]*z;q=k==='tb'?Math.max(.05,Math.round(q*20)/20):Math.max(1,Math.round(q));r[k]=q;v+=q*VAL[k]}
- S.offers.push({id:S.nextId++,ty,n:pick(WHO[ty]),r,pay:v*rnd(.95,1.35)+.12,len:Math.round(rnd(150,340)),ttl:75})}
-function sign(id,quiet){const j=S.offers.find(o=>o.id===id);if(!j)return;const s=bestFor(j);if(!s){toast(S.srv.some(live)?'No running server has room for that.':'You need a server that is plugged in and running.','bad');beep('bad');return}S.offers.splice(S.offers.indexOf(j),1);s.jobs.push({...j,left:j.len,mad:30});S.done.jobs++;xp(5);if(!quiet){beep('cash');toast(`Hosting ${j.n}.`,'good')};quest();ui()}
+ {const sla=S.lvl>=3&&R()<.3;S.offers.push({id:S.nextId++,ty,n:pick(WHO[ty])+(sla?' (99.9% uptime deal)':''),r,pay:(v*rnd(.95,1.35)+.12)*(sla?1.45:1),len:Math.round(rnd(150,340)),ttl:75,sla:sla?1:0})}}
+function sign(id,quiet){const j=S.offers.find(o=>o.id===id);if(!j)return;const s=bestFor(j);if(!s){toast(S.srv.some(live)?'No running server has room for that.':'You need a server that is plugged in and running.','bad');beep('bad');return}S.offers.splice(S.offers.indexOf(j),1);s.jobs.push({...j,left:j.len,mad:j.sla?10:30});S.done.jobs++;xp(5);if(!quiet){beep('cash');toast(`Hosting ${j.n}.`,'good')};quest();ui()}
 const cheapest=r=>{const ok=c=>ALL.filter(p=>p.cat===c&&p.l<=S.lvl&&pcOk(p));let best=null;for(const c of ok('cpu')){if(c.s*G()<r.cpu)continue;const bd=ok('board').find(b=>b.k===c.k);if(!bd)continue;const k={...Object.fromEntries(ONE.map(x=>[x,null])),case:'x0',board:bd.id,cpu:c.id,fan:[],gpu:[],toy:[]};let gw=0;if(r.gpu){const q=ok('gpu').find(p=>p.s*G()>=r.gpu);if(!q||c.s*G()*4+20<r.gpu)continue;k.gpu=[q.id];gw=q.w}
  const fill=(cat,f,q,max)=>{let m=null;for(const p of ok(cat)){const n=Math.ceil(q/p[f]-1e-9);if(n<=max&&(!m||n*p.$<m.c))m={c:n*p.$,l:Array(n).fill(p.id)}}return m?.l};k.ram=fill('ram','g',r.ram,bd.ram);k.drive=fill('drive','t',r.tb||.25,bd.drive);if(!k.ram||!k.drive)continue;
  if(r.st){const q=ok('rgb').find(p=>p.st>=r.st);if(!q)continue;k.rgb=q.id}k.cooler=ok('cooler').find(p=>r.tp?22+18+42*c.w/p.c+Math.min(16,gw*.008)<=r.tp:p.c>=c.w)?.id;k.psu=ok('psu').find(p=>p.w>=c.w+gw+90)?.id;if(!k.cooler||!k.psu)continue;const $c=bpCost(k);if(!best||$c<best.c)best={c:$c,k}}return best};
@@ -5764,8 +5803,8 @@ function tick(dt){let w=0,rate=0;const amb=now.amb;if(netDown>0)netDown-=dt;
  for(const s of S.srv){const c=cap(s);if(s.boot>0)s.boot-=dt;const bat=trip&&s.rack&&c.sec>0&&(s.ups=(s.ups??c.sec)-dt)>0;if(!trip)s.ups=c.sec;const on=(!trip||bat)&&s.pw!==null&&!s.down,up=live(s)&&(!trip||bat)&&!(netDown>0);let u=0;if(s.jobs.length){const l=left(s);u=clamp(Math.max(c.cpu?1-l.cpu/c.cpu:0,c.gpu?1-l.gpu/c.gpu:0,.15),0,1)}
   s.u=u;s.dw=on?c.w*(.35+.65*u):0;w+=s.dw;const tt=on?(s.rack?rackTemp(c,u,amb,s.dust):tempOf(c,u,amb,s.dust)):amb;s.temp+=(tt-s.temp)*Math.min(1,dt*.25);if(on)s.dust=Math.min(1,s.dust+dt/700);
   if(up&&(s.temp>96&&R()<dt*.08||s.b&&shaky(s.b,c)&&u>.3&&R()<dt/45)){s.down=1;toast(s.temp>96?'A server overheated and shut off. Click it to reboot.':'An overclocked server crashed. Click it to reboot.','bad');beep('bad')}
-  const thr=s.temp>86?.6:1;for(const j of[...s.jobs]){if(up){const p=jp(s,j)*thr;gain(p*dt);rate+=p;j.left-=dt;j.mad=Math.min(30,j.mad+dt);if(j.left<=0){s.jobs.splice(s.jobs.indexOf(j),1);const b=jp(s,j)*35;gain(b);rp(j.ent?40+S.lvl*4:2);if(j.ent){gain(b*3);S.rep=clamp(S.rep+.2,1,5);toast(`${j.n} contract complete: ${fmt(b*4)} bonus.`,'good');beep('level');xp(60+S.lvl*6)}else if(S.srv.length<9){toast(`${j.n} finished: ${fmt(b)} bonus.`,'good');beep('cash')}xp(8+S.lvl*2)}}else{j.mad-=dt;if(j.mad<=0){s.jobs.splice(s.jobs.indexOf(j),1);if(j.ent){S.rep=clamp(S.rep-.6,1,5);const f=Math.round(jp(s,j)*60);S.cash=Math.max(0,S.cash-f);toast(`${j.n} cancelled the contract over downtime and charged a ${fmt(f)} penalty.`,'bad')}else toast(`${j.n} left because the server was down.`,'bad')}}}}
- const bill=w*.0011*.88**S.up.green*billM()*(EV()?.k==='cheap'?.5:1);S.cash=Math.max(0,S.cash-bill*dt);now.w=w;S.rate=rate-bill;const tgt=22+(EV()?.k==='heat'?6:0)+Math.max(0,w/acCap()-1)*32;now.amb+=(tgt-now.amb)*Math.min(1,dt*.1);
+  const thr=s.temp>86?.6:1;for(const j of[...s.jobs]){if(up){const p=jp(s,j)*thr;gain(p*dt);rate+=p;j.left-=dt;j.mad=Math.min(30,j.mad+dt);if(j.left<=0){s.jobs.splice(s.jobs.indexOf(j),1);const b=jp(s,j)*35;gain(b);rp(j.ent?40+S.lvl*4:2);if(j.ent){gain(b*3);S.rep=clamp(S.rep+.2,1,5);toast(`${j.n} contract complete: ${fmt(b*4)} bonus.`,'good');beep('level');xp(60+S.lvl*6)}else if(S.srv.length<9){toast(`${j.n} finished: ${fmt(b)} bonus.`,'good');beep('cash')}xp(8+S.lvl*2)}}else{j.mad-=dt;if(j.mad<=0){s.jobs.splice(s.jobs.indexOf(j),1);if(j.ent||j.sla){S.rep=clamp(S.rep-(j.ent?.6:.3),1,5);const f=Math.round(jp(s,j)*60);S.cash=Math.max(0,S.cash-f);toast(`${j.n} cancelled the contract over downtime and charged a ${fmt(f)} penalty.`,'bad')}else toast(`${j.n} left because the server was down.`,'bad')}}}}
+ const bill=w*.0011*.88**S.up.green*billM()*powMul()*(EV()?.k==='cheap'?.5:1);S.cash=Math.max(0,S.cash-bill*dt);now.w=w;S.rate=rate-bill;const tgt=22+(EV()?.k==='heat'?6:0)+Math.max(0,w/acCap()-1)*32;now.amb+=(tgt-now.amb)*Math.min(1,dt*.1);
  if(w>powCap()&&!trip){trip=1;beep('bad')}$('trip').hidden=!trip;
  S.offers=S.offers.filter(o=>(o.ttl-=dt)>0);for(const o of[...S.orders]){if(o.st===2){if((o.tp-=dt)<=0)finish(o);continue}if((o.ttl-=dt)<=0){S.orders.splice(S.orders.indexOf(o),1);if(o.st===1){S.cash=Math.max(0,S.cash-o.dep);S.rep=clamp(S.rep-.4,1,5);toast(`${o.n} gave up waiting and took the deposit back.`,'bad')}}}
  for(const l of[...S.list])if((l.t-=dt)<=0){S.list.splice(S.list.indexOf(l),1);S.cash+=l.pay;beep('cash');toast(`Sold ${l.n} for ${fmt(l.pay)}.`,'good')}
@@ -5794,7 +5833,7 @@ const APP={
  notes:{n:'Notes',c:'#c9a227',w:500,h:540,t:()=>[['n','My orders']]},
  orders:{n:'Orders',c:'#1c6fd1',w:820,h:560,t:()=>[['in','Inbox'+(newO()?` (${newO()})`:'')],['act',`Building (${acts().length}/${maxAct()})`],['ship','Shipping'],['rev','Reviews']]},
  store:{n:'Store',c:'#d9480f',w:940,h:620,t:()=>[['new','PC parts'],['srv','Servers'],['cpt','Consoles'],['used','Used'],['gear','Room gear'],['own',`My stuff${S.list.length?` (${S.list.length})`:''}`],['cart',`<span class="carti" aria-label="Cart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.8L21 8H6.3M9 20h.01M17 20h.01"/></svg>${(st.cart||[]).length?`<em>${st.cart.length}</em>`:''}</span>`]]},
- hosting:{n:'Hosting',c:'#12784f',w:720,h:540,t:()=>[['off',`Offers (${S.offers.length})`],['con','Contracts'],['ent',`Enterprise${(S.entO||[]).length?` (${S.entO.length})`:''}`]]},
+ hosting:{n:'Hosting',c:'#12784f',w:720,h:540,t:()=>[['off',`Offers (${S.offers.length})`],['con','Contracts'],['ent',`Enterprise${(S.entO||[]).length?` (${S.entO.length})`:''}`],...(AI_ON?[['ai','Your AI']]:[])]},
  servers:{n:'Servers',c:'#394a6b',w:800,h:560,t:()=>[['ov','Performance'],['ma',`Machines (${S.srv.length}/${slots()})`],['rk','Racks']]},
  prints:{n:'Blueprints',c:'#2a7fa8',w:680,h:500,t:()=>[['b','My blueprints']]},
  biz:{n:'Business',c:'#8a4fd0',w:800,h:560,t:()=>[['of','Offices'],['up','Upgrades'],['st','Staff']]},
@@ -5878,7 +5917,7 @@ function drawScreen(b,s,tp){const L=linked();if(!S.ext.usb)return drawTest([['NO
  drawTest([['READY','#ffffff',32],...conns(b).filter(c=>c.q&&!wired(b,c.k)).slice(0,4).map(c=>['Loose: '+c.n,'#f2a33a']),...(benchNo()?[]:[['Press Power on']])])}
 /* ---------- room overlay ---------- */
 function hud(){const f=now.w/powCap();$('hyr').textContent=yearNow();$('cash').textContent=fmt(Math.floor(S.cash));$('rate').textContent=(S.rate<0?'-':'+')+fmt(Math.abs(S.rate))+'/s';$('pwt').textContent=`${num(Math.round(now.w))}/${num(powCap())} W`;const c=(e,v,b)=>{e.style.width=clamp(v*100,0,100)+'%';e.style.background=b?'#d9480f':'#12784f'};c($('pwb'),f,f>.88);$('htt').textContent=`Room ${Math.round(now.amb)}°`;c($('htb'),(now.amb-15)/35,now.amb>32);$('lvt').textContent='Level '+S.lvl;c($('lvb'),S.xp/need());
- setHtml($('nav'),mode==='room'?(sel?'':`<button class="go" data-a="pc">Office PC${newO()?`<em>${newO()}</em>`:''}</button><button data-a="bench">Workbench</button><button data-a="home">Whole room</button>`):mode==='bench'?`<button data-a="leave">Leave</button>${S.bench.case?`<button data-a="turn front">Open side</button><button data-a="turn back">Back</button><button data-a="turn face">Front</button><button data-a="glass">${closed?'Glass off':'Glass on'}</button>`:''}`:'')}
+ setHtml($('nav'),mode==='room'?(sel?'':`<button class="go" data-a="pc">Office PC${newO()?`<em>${newO()}</em>`:''}</button><button data-a="bench">Workbench</button><button data-a="home">Whole room</button>`):mode==='bench'?`<button data-a="leave">Leave</button><button class="go" data-a="asm">Assembly bench</button>${S.bench.case?`<button data-a="turn front">Open side</button><button data-a="turn back">Back</button><button data-a="turn face">Front</button><button data-a="glass">${closed?'Glass off':'Glass on'}</button>`:''}`:'')}
 function insp(){const s=get(sel),el=$('insp');if(!s||mode!=='room'||trip){el.hidden=true;return}el.hidden=false;if(s.rack){setHtml(el,rackPanel(s));return}const c=cap(s),l=left(s);setHtml(el,`<div class="row"><h3 class="sp">${esc(s.b.look?.name||'Server '+s.id)}</h3><button data-a="desel" aria-label="Close">✕</button></div><b class="${live(s)?'okt':'badt'}">${stateOf(s)}</b><br><small>${Math.round(s.temp)}°C, ${Math.round(s.dw||0)} W, ${Math.round(c.db)} dB, dust ${Math.round(s.dust*100)}%</small><br><small>Free: ${num(Math.max(0,l.cpu))}/${num(c.cpu)} compute, ${c.gpu?num(Math.max(0,l.gpu))+'/'+num(c.gpu)+' graphics, ':''}${Math.max(0,l.ram)}/${c.ram} GB, ${num(Math.max(0,l.tb))}/${num(c.tb)} TB</small>${s.jobs.map(j=>`<div><small>${j.n}: ${fmt(jp(s,j))}/s</small><div class="bar"><u style="width:${Math.round((1-j.left/j.len)*100)}%"></u></div></div>`).join('')}<div class="row" style="margin-top:10px">${s.down?`<button class="go" data-a="boot ${s.id}">Reboot</button>`:''}${s.dust>.05?`<button data-a="dust ${s.id}">Clean dust</button>`:''}<button data-a="take ${s.id}">Move to bench</button>${S.bp&&S.staff.asm?`<button data-a="swap ${s.id}">Swap for blueprint</button>`:''}<button data-a="scrap ${s.id}">Take apart</button></div>`)}
 function ui(){hud();insp();bench();os()}
 
@@ -6001,6 +6040,10 @@ for(const b in BR){const[nm,grp,gens,tpg,ypt,y0,rp]=BR[b];for(let g=0;g<gens;g++
  ['robots','Robot assembly','Console lines build twice as fast again.','Business',2020,40000,['lean']],['ads','Influencer marketing','Ad campaigns last twice as long.','Business',2011,1200,['conlab']],
  ['hr','HR department','Staff wages drop 25%.','Business',2015,5000,[]],['grants','Research grants','Earn 30% more research points.','Lab',2010,700,[]],['labs2','Research campus','Earn another 50% more research points.','Lab',2018,15000,['grants']],
  ['quantum','Quantum lab','Earn double research points.','Lab',2026,150000,['labs2']]].forEach(r=>rnAdd(...r));
+[['ml','Machine learning','Learn to train small models on GPU nodes.','AI',2016,4000,['gn0']],['llm','Language models','Big chat models. Unlocks hosting your own AI.','AI',2021,20000,['ml']],
+ ['aiserve','AI hosting platform','Run your own AI model on a GPU rack and sell access to it.','AI',2022,30000,['llm']],['aiv2','Model v2','A bigger, smarter model. Needs more GPU.','AI',2023,60000,['aiserve']],
+ ['aiv3','Model v3','Frontier-class model. Needs a lot of GPU.','AI',2025,140000,['aiv2']],['aiopt','Inference tricks','Your AI models need 30% less GPU.','AI',2024,50000,['aiserve']],
+ ['aiagent','AI agents','Your model does tasks for people. It earns 50% more.','AI',2026,220000,['aiv3']],['hbm','Memory contracts','Lock in memory prices: RAM costs 40% less of the AI markup.','AI',2022,35000,['ml']]].forEach(a=>AI_ON&&rnAdd(...a));
 const RTI=Object.fromEntries(RTREE.map(r=>[r.id,r]));
 const has=id=>!id||!!(S.res&&S.res[id]);
 const rnState=r=>has(r.id)?'done':yearNow()<r.yr?'year':r.req.some(q=>!has(q))?'req':'open';
@@ -6026,7 +6069,7 @@ const NEWS=['Dial-up is officially dead, says nobody who still uses it.','Phones
  'Quantum computers do their first useful thing. Mostly.','Space companies want data centers in orbit.','Holographic displays reach living rooms.','Smart fridges need cloud backups. Of course they do.',
  'Gigantic AI models talk like people now. Demand for compute triples.','The first moon colony orders a streaming service.','Neural interfaces enter beta. Latency matters more than ever.','Robots build robots. Factories run all night.',
  'Fusion power plants come online. Electricity gets cheaper.','Every home has its own tiny server. Somehow you still sell more.','Computers now design better computers.','The internet reaches Mars. Ping is terrible.'];
-function yearTick(dt){const y0=yearNow();S.year=(S.year||Y0)+dt/YLEN;const y=yearNow();if(y!==y0){const n=NEWS[(y-Y0-1)%NEWS.length];S.news=[{y,n},...(S.news||[])].slice(0,30);
+function yearTick(dt){const y0=yearNow();S.year=(S.year||Y0)+dt/YLEN;const y=yearNow();if(y!==y0){const n=((AI_ON&&AINEWS[y])||NEWS[(y-Y0-1)%NEWS.length]);S.news=[{y,n},...(S.news||[])].slice(0,30);
   const fresh=RTREE.filter(r=>r.yr===y&&!has(r.id)).map(r=>r.n);toast(`It's ${y}. ${n}`,'good');if(fresh.length)setTimeout(()=>toast(`New research: ${fresh.slice(0,3).join(', ')}${fresh.length>3?` and ${fresh.length-3} more`:''}.`),2600);beep('level')}
  rp(dt*rpBase());
  /* wages */const wg=(Object.keys(S.staff).reduce((a,k)=>a+(STAFF[k]?STAFF[k][2]*.0006:0),0)+(S.rx||0)*3.6)*wageM();if(wg){S.cash=Math.max(0,S.cash-wg*dt);now.wage=wg}else now.wage=0;
@@ -6045,13 +6088,12 @@ const bestRack=o=>S.srv.filter(s=>s.rack&&live(s)&&fits(s,o)).sort((a,b)=>cap(a)
 A.esign=id=>{const o=(S.entO||[]).find(o=>o.id==id);if(!o)return;if(entN()>=entMax()){toast('You are already running as many enterprise contracts as you can.','bad');return}const s=bestRack(o);if(!s){toast('No running rack has enough free room for this contract.','bad');return}
  S.entO.splice(S.entO.indexOf(o),1);s.jobs.push({...o,left:o.len,mad:60});beep('cash');toast(`${o.n} signed a ${Math.round(o.len/60)} minute contract on rack ${s.id}.`,'good');xp(30)};
 /* ---------- research app ---------- */
-const GRPS=['PC','Servers','Consoles','Cooling','Business','Lab'];
+const GRPS=['PC','Servers','Consoles','Cooling','Business','Lab',...(AI_ON?['AI']:[])];
 function resUI(w){const y=yearNow(),frac=(S.year||Y0)-y;
  const head=`<div class="big"><span>Year<b>${y}</b><i class="ybar"><u style="width:${Math.round(frac*100)}%"></u></i></span><span>Research points<b>${num(Math.floor(S.rp||0))}</b></span><span>Researched<b>${Object.keys(S.res||{}).length}/${RTREE.length}</b></span><span>Research speed<b>${(rpBase()*rpM()).toFixed(2)} RP/s</b></span><span>Researchers<b>${rCount()}</b></span></div><div class="row">${S.staff.lab?`${buyB('rxhire',rxCost(),'Hire another researcher')}${S.rx?'<button data-a="rxfire">Let one go</button>':''}<small>Each extra researcher adds ${(.12*(1+S.lvl*.08)*rpM()).toFixed(2)} RP/s and costs $3.60/s in wages.</small>`:'<small>Hire a Researcher in Business, Staff to start earning research points over time.</small>'}</div>`;
  if(w.tab==='news')return head+((S.news||[]).length?(S.news||[]).map(n=>`<div class="li"><div><b>${n.y}</b><small>${n.n}</small></div></div>`).join(''):'<p>Headlines show up here as the years go by.</p>');
  const g=w.tab==='tr'?GRPS[st.rg||0]:GRPS[0];
- return head+`<div class="cats">${GRPS.map((q,i)=>`<button data-a="rg ${i}" class="${(st.rg||0)===i?'on':''}">${q}</button>`).join('')}</div><div class="rtree">${RTREE.filter(r=>r.grp===g).map(r=>{const s=rnState(r);
-  return`<div class="rn ${s}" data-tip="${esc(r.d)}"><b>${r.n}</b><small>${r.d}</small><small>${s==='done'?'<span class="okt">Done</span>':s==='year'?`Available in ${r.yr}`:s==='req'?`Needs ${r.req.map(q=>RTI[q].n).join(', ')}`:`${num(r.rp)} RP`}</small>${s==='open'?`<button data-a="research ${r.id}" class="${(S.rp||0)>=r.rp?'go':'no'}">Research</button>`:''}</div>`}).join('')}</div>`}
+ return head+`<div class="cats">${GRPS.map((q,i)=>`<button data-a="rg ${i}" class="${(st.rg||0)===i?'on':''}">${q}</button>`).join('')}</div>${rtreeUI(g)}`}
 A.rg=i=>{st.rg=+i};
 const staffLock=k=>k==='fact'?(S.loc<2?'Needs the warehouse or bigger':!has('factory')?'Research Factory automation first':''):k==='lab2'?(S.loc<2?'Needs the warehouse or bigger':!S.staff.lab?'Hire a researcher first':''):k==='ops'?(!has('contracts')?'Research Enterprise sales first':''):'';
 {const h=A.hire;A.hire=k=>{const l=staffLock(k);if(l){toast(l+'.','bad');return}h(k)}}
@@ -6059,6 +6101,34 @@ function entUI(){if(!has('contracts'))return'<p>Research <b>Enterprise sales</b>
  const run=S.srv.flatMap(s=>s.jobs.filter(j=>j.ent).map(j=>[s,j]));
  return`<div class="big"><span>Running<b>${run.length}/${entMax()}</b></span><span>Offers<b>${(S.entO||[]).length}</b></span></div>${run.map(([s,j])=>`<div class="li"><div><b>★ ${j.n}</b><small>${JOBS[j.ty][0]} on rack ${s.id}, ${Math.ceil(j.left/60)} min left</small><div class="bar"><u style="width:${Math.round((1-j.left/j.len)*100)}%"></u></div></div><b>${fmt(jp(s,j))}/s</b></div>`).join('')}
  <h2>Offers</h2>${(S.entO||[]).length?S.entO.map(o=>`<div class="li"><div><b>${o.n}</b><small>${JOBS[o.ty][0]} for ${Math.round(o.len/60)} min. Needs ${req(o.r)} on one rack</small><small class="okt">${fmt(o.pay*mult())}/s, plus about ${fmt(o.pay*mult()*140)} at the end</small></div><button data-a="esign ${o.id}" class="${bestRack(o)&&entN()<entMax()?'go':'no'}">Sign</button></div>`).join(''):'<p>Companies call every couple of minutes once you have a working rack.</p>'}`}
+
+/* ---------- research as a real tree: columns by depth, lanes by branch, lines to what each node needs ---------- */
+function rnCard(r){const s=rnState(r);return`<div class="rn ${s}" data-tip="${esc(r.d)}"><b>${r.n}</b><small>${s==='done'?'<span class="okt">Done</span>':s==='year'?`From ${r.yr}`:s==='req'?`Needs ${r.req.map(q=>RTI[q]?.n||q).join(', ')}`:`${num(r.rp)} RP`}</small>${s==='open'?`<button data-a="research ${r.id}" class="${(S.rp||0)>=r.rp?'go':'no'}">Research</button>`:''}</div>`}
+function rtreeUI(g){const ns=RTREE.filter(r=>r.grp===g),inG=new Set(ns.map(r=>r.id)),dep={},lane={},kids={};let lanes=0;
+ const D=r=>dep[r.id]??(dep[r.id]=Math.max(0,...r.req.filter(q=>inG.has(q)).map(q=>D(RTI[q])+1)));ns.forEach(D);
+ for(const r of ns)for(const q of r.req)if(inG.has(q))(kids[q]||=[]).push(r.id);
+ const place=id=>{if(lane[id]!=null)return;const r=RTI[id];const par=r.req.find(q=>inG.has(q));if(par!=null&&lane[par]!=null){const sib=kids[par].filter(k=>lane[k]!=null).length;lane[id]=sib?lanes++:lane[par]}else lane[id]=lanes++;(kids[id]||[]).forEach(place)};
+ ns.filter(r=>!r.req.some(q=>inG.has(q))).forEach(r=>place(r.id));ns.forEach(r=>place(r.id));
+ const CW=200,RH=112,W=(Math.max(...ns.map(r=>dep[r.id]))+1)*CW,H=lanes*RH,pos=id=>[dep[id]*CW,lane[id]*RH];
+ const lines=ns.flatMap(r=>r.req.filter(q=>inG.has(q)).map(q=>{const[x1,y1]=pos(q),[x2,y2]=pos(r.id),a=[x1+176,y1+42],b=[x2,y2+42],m=(a[0]+b[0])/2;return`<path d="M${a[0]} ${a[1]}C${m} ${a[1]} ${m} ${b[1]} ${b[0]} ${b[1]}" class="${has(q)?'on':''}"/>`})).join('');
+ return`<div class="rtv"><div class="rtc" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}">${lines}</svg>${ns.map(r=>{const[x,y]=pos(r.id);return`<div class="rtn" style="left:${x}px;top:${y}px">${rnCard(r)}</div>`}).join('')}</div></div>`}
+
+/* ---------- the AI era ---------- */
+const AINEWS={2017:'A research paper on attention makes AI labs very excited.',2019:'AI labs start buying every GPU they can find.',2020:'Graphics cards sell out in minutes. Scalpers everywhere.',2021:'A chat bot goes viral. Every company wants one.',2022:'Memory makers sell out a year ahead to AI labs.',2023:'GPU prices double. Power grids strain under new data centers.',2024:'Electricity prices climb as AI data centers spread.',2025:'AI agents book flights and write code. GPU demand never stops.',2026:'Memory shortage hits gamers hard. RAM costs more than ever.'};
+const AIM=[{v:1,n:'Model v1',gpu:400,ram:256,pay:220,res:'aiserve'},{v:2,n:'Model v2',gpu:1400,ram:768,pay:900,res:'aiv2'},{v:3,n:'Model v3',gpu:4200,ram:2048,pay:3400,res:'aiv3'}];
+const aiNeed=m=>({gpu:Math.round(m.gpu*(has('aiopt')?.7:1)),ram:m.ram});
+const aiPay=m=>m.pay*(.8+aiHeat()*.5)*(has('aiagent')?1.5:1);
+const aiRun=()=>S.srv.flatMap(s=>s.jobs.filter(j=>j.ai).map(j=>[s,j]));
+A.ailaunch=v=>{const m=AIM.find(m=>m.v==v);if(!m||!has(m.res))return;if(aiRun().some(([s,j])=>j.ai===m.v)){toast('That model is already running.','bad');return}
+ const o={r:aiNeed(m)},s=S.srv.filter(s=>s.rack&&live(s)&&fits(s,o)).sort((a,b)=>cap(a).gpu-cap(b).gpu)[0];if(!s){toast(`No running rack has ${num(o.r.gpu)} graphics and ${o.r.ram} GB free. Add GPU nodes.`,'bad');return}
+ s.jobs.push({id:S.nextId++,ty:'ai',n:`Your AI: ${m.n}`,r:o.r,pay:aiPay(m),len:1e9,left:1e9,mad:1e9,ai:m.v});beep('cash');toast(`${m.n} is live on rack ${s.id}. People are signing up.`,'good');xp(60);ui()};
+A.aistop=v=>{for(const s of S.srv)s.jobs=s.jobs.filter(j=>j.ai!=v);toast('Model shut down.');ui()};
+function aiUI(){const h=aiHeat();if(!has('aiserve'))return`<p>Research <b>AI hosting platform</b> (AI tab in Research) to run your own AI model. The AI boom starts around 2019 and makes RAM, GPUs and power much more expensive, so plan ahead.</p>${h>.02?aiBanner():''}`;
+ return aiBanner()+AIM.map(m=>{const run=aiRun().find(([s,j])=>j.ai===m.v),n=aiNeed(m);return`<div class="li"><div><b>${m.n}</b><small>Needs ${num(n.gpu)} graphics and ${n.ram} GB on one rack. Earns about ${fmt(Math.round(aiPay(m)*mult()))}/s</small></div>${!has(m.res)?`<small>Research ${RTI[m.res].n}</small>`:run?`<span class="okt">Running on rack ${run[0].id}</span><button data-a="aistop ${m.v}">Shut down</button>`:`<button class="go" data-a="ailaunch ${m.v}">Launch</button>`}</div>`}).join('')}
+function aiBanner(){const h=aiHeat();if(h<.02)return'';const pc=k=>Math.round((aiMul(k)-1)*100);return`<div class="aib"><b>${S.aiShock>.15?'Shortage! ':''}AI boom</b><span>RAM +${pc('ram')}%</span><span>GPUs +${pc('gpu')}%</span><span>GPU nodes +${pc('gn')}%</span><span>Power +${Math.round((powMul()-1)*100)}%</span></div>`}
+let aiT=200;
+{const yt=yearTick;yearTick=dt=>{yt(dt);S.aiShock=(S.aiShock||0)*Math.exp(-dt/400);if(AI_ON&&(S.year||0)>=2020&&(aiT-=dt)<=0){aiT=rnd(300,700);const k=pick(['RAM','GPU','memory chip','HBM']);S.aiShock=Math.min(.9,(S.aiShock||0)+rnd(.2,.5));toast(`${k} shortage! AI labs bought up the supply. Prices jump.`,'bad');(S.news||=[]).unshift({y:yearNow(),n:`${k} shortage: AI labs buy everything. Prices jump again.`})}}}
+{const hb=BODY.hosting;BODY.hosting=function(w){return w.tab==='ai'?aiUI():hb.call(this,w)}}
 
 /* ---------- server racks you assemble ----------
    A rack is a cabinet in a server spot, filled with modules from the Store's Server parts tab.
@@ -6095,7 +6165,7 @@ const spOk=p=>has(p.res)&&has('racks')&&yearNow()>=p.yr;
 const spLock=p=>!has('racks')?'Research Rack basics':!has(p.res)?`Research ${RTI[p.res]?.n||p.res}`:yearNow()<p.yr?`Available in ${p.yr}`:'';
 const spSpec=p=>({cab:()=>`${p.u}U of space, ${p.cool}% less heat`,ctl:()=>`Runs ${p.nodes} nodes, +${Math.round(p.nic*100)}% hosting pay, power and network ports`,cn:()=>`${num(p.cpu*G())} compute, ${p.ram} GB, ${p.u}U`,gn:()=>`${num(p.gpu*G())} graphics, ${num(p.cpu*G())} compute, ${p.ram} GB, ${p.u}U`,
  sn:()=>`${num(p.tb)} TB, ${p.ram} GB cache, ${p.u}U`,cl:()=>`${p.cool}% less heat, ${p.u}U`,ups:()=>`Keeps the rack running ${p.sec} s when power trips, ${p.u}U`}[p.k]()+(p.w?`, ${p.w} W`:''));
-const spPrice=p=>Math.round(p.$*(1-.02*S.up.deal)*(EV()?.k==='sale'?.85:1));
+const spPrice=p=>Math.round(p.$*aiMul(p.k)*(1-.02*S.up.deal)*(EV()?.k==='sale'?.85:1));
 /* part icons: small SVGs, so the 200 parts don't need 200 renders */
 const SPC={cab:'#3a4249',ctl:'#1c6fd1',cn:'#394a6b',gn:'#8a2a1e',sn:'#2a6a5a',cl:'#2a86e8',ups:'#b07b12'};
 const spIcon=p=>{const c=SPC[p.k],u=p.k==='cab'?0:p.u,h=p.k==='cab'?70:Math.min(60,14+u*11),y=(80-h)/2;let d='';
@@ -6128,8 +6198,14 @@ function rackBuild(b,s){const cab=SP[s.rack.cab],U=cab?.u||42,H=rackH(U),W=RW,D=
  if(gl)b.box(.02,.3,.02,'#c3cbcc',W/2-.06,H*.5,D/2+.012,'m');if(mesh)for(const x of[-1,1])b.box(.012,H-.2,.012,'#3a4249',x*(W/2-.05),.1,D/2+.008);
  let y=.08;const fz=D*.43;
  for(const t of s.rack.mods){const p=SP[t];if(!p)continue;const h=p.u*RUH-.003,y0=y;y+=p.u*RUH;if(y>H-.06)break;const col={ctl:'#1d2a3a',cn:'#2a3036',gn:'#2b1c1a',sn:'#1f2a27',cl:'#1c2630',ups:'#2a2416'}[p.k];
-  b.box(W-.1,h,D*.86,col,0,y0,0,'m').box(W-.1,h-.004,.02,shade(col,.18),0,y0+.002,fz+.02);
-  for(const x of[-1,1])b.box(.016,h*.85,.026,'#c3cbcc',x*(W/2-.075),y0+h*.08,fz+.04);
+  b.box(W-.1,h,D*.86,col,0,y0,0,'m');modFront(b,p,y0,h,col)}
+ /* empty U get blanking panels */for(let yy=y;yy+RUH<=H-.07;yy+=RUH)b.box(W-.1,RUH*.94,.012,'#1a1e22',0,yy,fz+.02);DET=1}
+
+/* front of one rack module, shared by the rack and the assembly bench */
+function modFront(b,p,y0,h,col){const W=RW,D=RD,fz=D*.43;b.box(W-.1,h-.004,.02,shade(col,.18),0,y0+.002,fz+.02);
+
+  for(const x of[-1,1]){b.box(.016,h*.85,.026,'#c3cbcc',x*(W/2-.075),y0+h*.08,fz+.04,'m');b.rod(.004,.004,'#8b9698',x*(W/2-.075),y0+h*.5,fz+.055,'z','m')}
+  if(h>.05&&(p.k==='gn'||p.k==='ups'))b.box(.07,.012,.004,'#d8dde0',W/2-.17,y0+h-.022,fz+.032);
   const fy=y0+h/2,f=fz+.032;
   if(p.k==='ctl'){for(let i=0;i<8;i++){b.box(.026,Math.min(.022,h*.5),.01,'#0b0d10',-.2+i*.032,fy-.011,f);b.box(.005,.005,.005,i%3?'#3ce08f':'#ffb02e',-.2+i*.032+.009,fy+.014,f+.004,'g')}
    b.box(.05,Math.min(.03,h*.7),.012,'#0b0d10',.2,fy-.015,f).box(.03,.006,.004,'#f2a33a',.2,fy+.004,f+.008,'g');b.box(.03,Math.min(.022,h*.5),.012,'#0b0d10',.12,fy-.011,f).box(.018,.005,.004,'#57a8ff',.12,fy+.004,f+.008,'g')}
@@ -6137,7 +6213,7 @@ function rackBuild(b,s){const cab=SP[s.rack.cab],U=cab?.u||42,H=rackH(U),W=RW,D=
   else if(p.k==='gn'){for(let i=0;i<Math.max(1,Math.floor(p.u/2));i++)for(let j=0;j<10;j++)b.box(.03,.012,.01,'#0e1113',-.2+j*.044,y0+.02+i*.085,f);b.box(.04,.006,.004,'#e0457b',.22,y0+h-.012,f+.008,'g')}
   else if(p.k==='cl'){const r=Math.min(.035,h*.42);for(const x of[-.18,-.06,.06,.18])b.rod(r,.012,'#0e1113',x,fy,f+.004,'z').rod(r*.3,.016,'#8b9698',x,fy,f+.008,'z','m')}
   else if(p.k==='ups'){b.box(.09,.035,.008,'#0f2a1a',-.17,fy-.017,f+.004).box(.07,.006,.004,'#3ce08f',-.17,fy,f+.01,'g');for(let i=0;i<5;i++)b.box(.04,.012,.008,'#0e1113',.02+i*.05,fy-.006,f+.004)}}
- /* empty U get blanking panels */for(let yy=y;yy+RUH<=H-.07;yy+=RUH)b.box(W-.1,RUH*.94,.012,'#1a1e22',0,yy,fz+.02);DET=1}
+
 function rackGeo2(s){const k=rackSig(s);let g=RK2.get(k);if(g)return g;const b=new Bld();rackBuild(b,s);g=b.merge();for(const q in g)g[q].keep=1;RK2.set(k,g);if(RK2.size>40){const f=RK2.keys().next().value;RK2.delete(f)}return g}
 const RROT=YAW-.5,ROFF=V(.35,0,-.15);
 function rackMesh2(s){const G=fromGeo(rackGeo2(s));G.rotation.y=RROT;G.position.copy(ROFF);const o=new T.Group();o.add(G);const H=rackH(rackU(s)),lb=new Bld();lb.box(.36,.02,.03,'#ffffff',0,H+.004,RD/2-.1,'g');
@@ -6258,12 +6334,12 @@ A.chype=()=>{if(!pay(hypeCost()))return;S.con.hype+=.8;beep('cash');toast('Ad ca
 /* ---------- 3D preview of the design, lid off, rendered to an image ---------- */
 let cdImg='',cdKey='',cdR=null,cdT=0;
 function cdView(){clearTimeout(cdT);cdT=setTimeout(cdRender,40)}
-function conBuild(b,parts){const g=k=>CP[parts[k]],h=g('ch'),col=h?.col||'#2a2f34',sz=h?h.size:1,form=h?.form||0,W=[.9,1.05,.8][sz]+(form===1?.1:0),D=[.7,.8,.8][sz],H=[.16,.24,.42][sz];
- /* shell base and walls, lid lifted off to the side */b.rb(W,.04,D,.03,shade(col,-.2),0,0,0).box(W,H,.03,col,0,.04,-D/2+.015).box(W,H,.03,col,0,.04,D/2-.015);for(const x of[-1,1])b.box(.03,H,D-.06,col,x*(W/2-.015),.04,0);
+function conBuild(b,parts,only){const g=k=>(!only||only===k)?CP[parts[k]]:null,h=CP[parts.ch],col=h?.col||'#2a2f34',sz=h?h.size:1,form=h?.form||0,W=[.9,1.05,.8][sz]+(form===1?.1:0),D=[.7,.8,.8][sz],H=[.16,.24,.42][sz];
+ /* shell base and walls, lid lifted off to the side */if(!only||only==='ch'){b.rb(W,.04,D,.03,shade(col,-.2),0,0,0).box(W,H,.03,col,0,.04,-D/2+.015).box(W,H,.03,col,0,.04,D/2-.015);for(const x of[-1,1])b.box(.03,H,D-.06,col,x*(W/2-.015),.04,0);
  for(let i=0;i<8;i++)b.box(.05,.012,.004,'#0e1113',-W/2+.12+i*.07,.04+H*.55,D/2+.002);
- b.rb(W,.035,D,.03,col,W+.25,0,0);if(form===5)b.box(W*.8,.01,.06,'#9fe8ff',W+.25,.036,D*.3,'g');
+ b.rb(W,.035,D,.03,col,W+.25,0,0);if(form===5)b.box(W*.8,.01,.06,'#9fe8ff',W+.25,.036,D*.3,'g')}
  const by=.045;if(g('cb'))b.box(W-.12,.012,D-.12,'#1d5a32',0,by,0).box(W-.16,.005,.02,'#c9a24a',0,by+.012,-D/2+.12,'m');
- if(g('cc')){b.box(.13,.012,.13,'#c9d0d3',-.05,by+.012,0,'m');if(g('ck')){const k=g('ck'),kh=[.05,.08,.15][k.size];b.box(.17,kh*.6,.17,'#8b9698',-.05,by+.024,0,'m');if(k.t>3)b.rod(.06,.012,'#0b0d10',-.05,by+.024+kh*.6+.006,0,'y').rod(.018,.016,'#8b9698',-.05,by+.024+kh*.6+.008,0,'y','m')}else b.box(.06,.003,.06,'#222',-.05,by+.024,0)}
+ if(CP[parts.cc]){if(!only||only==='cc')b.box(.13,.012,.13,'#c9d0d3',-.05,by+.012,0,'m');if(CP[parts.ck]){if(only&&only!=='ck');else{const k=CP[parts.ck],kh=[.05,.08,.15][k.size];b.box(.17,kh*.6,.17,'#8b9698',-.05,by+.024,0,'m');if(k.t>3)b.rod(.06,.012,'#0b0d10',-.05,by+.024+kh*.6+.006,0,'y').rod(.018,.016,'#8b9698',-.05,by+.024+kh*.6+.008,0,'y','m')}}else if(!only||only==='cc')b.box(.06,.003,.06,'#222',-.05,by+.024,0)}
  if(g('cm'))for(let i=0;i<Math.min(8,2+Math.floor(g('cm').t/3));i++)b.box(.045,.008,.045,'#1a1a1a',.12+(i%4)*.055,by+.012,-.1+Math.floor(i/4)*.07);
  if(g('cs'))b.box(.12,.006,.035,'#2a2f34',.2,by+.012,.15).box(.03,.002,.02,'#c9a24a',.15,by+.018,.15,'m');
  if(g('cw'))b.box(.16,Math.min(.1,H*.6),.14,'#3a3f44',-W/2+.14,by+.012,D/2-.14,'m').box(.04,.012,.004,'#f2a33a',-W/2+.14,by+.04,D/2-.069,'g');
@@ -6404,10 +6480,55 @@ function cartUI(){const c=st.cart||[];if(!c.length)return'<p>Your cart is empty.
  BODY.store=w=>{const s=SEC[w.tab]||['Store',''],c=st.cart||[];
   const head=`<div class="shead"><div><b>${s[0]}</b><small>${s[1]}</small></div><span class="sc">${fmt(Math.floor(S.cash))}</span>${w.tab!=='cart'?`<button class="go" data-a="wt store cart">Cart${c.length?` · ${c.length} · ${fmt(cartTot())}`:''}</button>`:''}</div>`;
   const body=w.tab==='own'?sb(w)+`<h2 style="margin-top:18px">Listed for sale</h2>`+sb({...w,tab:'sale'}):sb(w);
-  return head+body}}
+  return head+((w.tab==='new'||w.tab==='srv')?aiBanner():'')+body}}
+/* drag the pinned notes by their header; the spot is remembered */
+{let dg=null;addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('#pinn .ph');if(!h)return;const p=$('pinn'),r=p.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top};e.preventDefault()});
+ addEventListener('pointermove',e=>{if(!dg)return;const p=$('pinn'),x=clamp(e.clientX-dg.dx,0,innerWidth-p.offsetWidth),y=clamp(e.clientY-dg.dy,0,innerHeight-40);PREF.pinX=x;PREF.pinY=y;pinPos()});
+ addEventListener('pointerup',()=>{if(dg){dg=null;savePref&&savePref()}})}
+function pinPos(){const p=$('pinn');if(!p)return;if(PREF.pinX!=null){p.style.left=Math.min(PREF.pinX,innerWidth-p.offsetWidth)+'px';p.style.top=Math.min(PREF.pinY,innerHeight-40)+'px';p.style.right='auto'}}
+{const pd=pinDraw;pinDraw=()=>{pd();pinPos()}}
+setInterval(pinPos,1000);
+/* ---------- bench monitor: a live build dashboard while you work ---------- */
+function drawDash(b,s,tp,title,tc,note,nc){const o=acts()[0],key=JSON.stringify([title,note,s.cpu,s.gpu,s.ram,s.tb,Math.round(s.w),tp,Math.round(s.db),s.st,o&&o.id,parts(b).length]);if(key===testTex.k)return;testTex.k=key;
+ const g=testTex.c.getContext('2d'),W=416,H=272,bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0d2a30');bg.addColorStop(1,'#07161a');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.fillStyle='#ffffff10';for(let y=0;y<H;y+=4)g.fillRect(0,y,W,1);
+ g.font='600 12px Rubik, system-ui, sans-serif';g.fillStyle='#7fd8c9';g.fillText('BENCH OS',14,22);g.fillStyle='#ffffff55';g.fillText(`${parts(b).length} parts`,86,22);
+ g.font='800 15px Rubik, system-ui, sans-serif';const tw=g.measureText(title).width+20;g.fillStyle=tc;g.beginPath();g.roundRect(W-tw-12,8,tw,22,11);g.fill();g.fillStyle='#08161a';g.fillText(title,W-tw-2,24);
+ const T_=[['COMPUTE',num(s.cpu)],['GRAPHICS',num(s.gpu)],['MEMORY',num(s.ram)+' GB'],['STORAGE',num(s.tb)+' TB'],['POWER',num(Math.round(s.w))+' W'],['FULL LOAD',tp+'°C',tp>85],['NOISE',Math.round(s.db)+' dB'],['STYLE',String(s.st||0)]];
+ T_.forEach(([l,v,bad],i)=>{const x=12+(i%4)*99,y=40+Math.floor(i/4)*62;g.fillStyle='#ffffff0d';g.beginPath();g.roundRect(x,y,93,54,8);g.fill();g.font='600 10px Rubik, system-ui, sans-serif';g.fillStyle='#8fb5b0';g.fillText(l,x+9,y+18);g.font='800 20px Rubik, system-ui, sans-serif';g.fillStyle=bad?'#ff8a7a':'#ffffff';g.fillText(v,x+9,y+43,78)});
+ let y=176;if(o){g.font='600 11px Rubik, system-ui, sans-serif';g.fillStyle='#8fb5b0';g.fillText(('FOR '+o.n+' · '+o.what).toUpperCase().slice(0,52),14,y);let x=14;y+=8;
+  for(const[k,v]of Object.entries(o.r)){const ok=metK(o,s,k),t=k==='tp'?`<${v}°C`:k==='db'?`<${v}dB`:`${num(v)} ${UNIT[k]}`;g.font='700 12px Rubik, system-ui, sans-serif';const w=g.measureText(t).width+16;if(x+w>W-10){x=14;y+=24}g.fillStyle=ok?'#12784f':'#ffffff18';g.beginPath();g.roundRect(x,y,w,20,10);g.fill();g.fillStyle=ok?'#d9ffe9':'#cfe1df';g.fillText(t,x+8,y+14);x+=w+6}y+=30}
+ g.font='600 14px Rubik, system-ui, sans-serif';g.fillStyle=nc||'#57c8ff';g.fillText(note,14,Math.max(y+6,248),W-28);testTex.t.needsUpdate=true}
+{const ds=drawScreen;drawScreen=(b,s,tp)=>{if(testing||S.bmsg)return ds(b,s,tp);
+ if(!parts(b).length)return drawDash(b,s,tp,'EMPTY','#8b9698','Drag parts in from the tray to start','#8fb5b0');
+ if(b.ok)return drawDash(b,s,tp,shaky(b,s)?'UNSTABLE':'ALL GOOD',shaky(b,s)?'#f2a33a':'#3ce08f','Tested. Click the screen for settings','#57c8ff');
+ const loose=conns(b).filter(c=>c.q&&!wired(b,c.k));
+ if(loose.length)return drawDash(b,s,tp,'WIRING','#f2a33a','Loose: '+loose.slice(0,2).map(c=>c.n).join(', ')+(loose.length>2?` +${loose.length-2}`:''),'#f2a33a');
+ const no=benchNo();if(no)return drawDash(b,s,tp,'BUILDING','#57c8ff',no,'#f2c36b');
+ if(!S.ext.wall)return drawDash(b,s,tp,'NO POWER','#f2a33a','Plug the PC into the wall outlet','#f2a33a');
+ if(!S.ext.usb)return drawDash(b,s,tp,'NO SIGNAL','#f2a33a','Plug the USB cable into this screen','#f2a33a');
+ drawDash(b,s,tp,'READY','#3ce08f','Press Power on to test it','#3ce08f')}}
+
+/* ---------- accessibility switches ---------- */
+const a11y=()=>{for(const k of['rm','hc','bt'])document.body.classList.toggle('a-'+k,!!PREF[k])};
+A.a11y=k=>{PREF[k]=!PREF[k];savePref&&savePref();a11y();ui();redraw()};
+a11y();
+/* ---------- one-time hints that show up when they matter ---------- */
+const HINTS=[['pow',()=>now.w>powCap()*.85,'Power is almost maxed out. Buy a bigger breaker in Servers, Upgrades, or the breaker trips and everything goes down.'],
+ ['heat',()=>now.amb>30,'The room is getting hot. Hot servers crash. Upgrade air conditioning or research cooling.'],
+ ['rack1',()=>S.srv.some(s=>s.rack),'Racks need a control module first. Build modules at the workbench in the Assembly bench, then slide them in.'],
+ ['rp',()=>(S.rp||0)>=40&&!Object.keys(S.res||{}).some(k=>!/0$/.test(k)&&k!=='racks'),'You have research points. Open Research (key 0) to unlock new tech.'],
+ ['ai',()=>aiHeat()>.1,'The AI boom has started. RAM, GPUs and power are getting expensive. Research the AI tab to host your own model and cash in.'],
+ ['cash',()=>S.cash<20&&S.srv.length>0&&S.rate<=0,'Money is tight. Accept orders in the Orders app, or host clients from the Hosting app.']];
+setInterval(()=>{if(!S||document.body.classList.contains('menu-on'))return;PREF.hint??={};for(const[k,c,t]of HINTS)if(!PREF.hint[k]){let ok=false;try{ok=c()}catch(_){}if(ok){PREF.hint[k]=1;savePref&&savePref();toast('Tip: '+t);break}}},4000);
+/* ---------- save safety: numbers that turned into NaN or got lost are put back ---------- */
+function saneSave(){const n=(o,k,d)=>{if(o&&(typeof o[k]!=='number'||!isFinite(o[k])))o[k]=d};n(S,'cash',100);n(S,'lvl',1);n(S,'xp',0);n(S,'rp',0);n(S,'year',2005);n(S,'rep',4);n(S,'rate',0);n(S,'life',0);n(S,'aiShock',0);n(S,'rx',0);
+ for(const s of S.srv||[]){n(s,'temp',22);n(s,'dust',0);n(s,'down',0);n(s,'boot',0);s.jobs=(s.jobs||[]).filter(j=>j&&j.r&&isFinite(j.pay))}
+ if(S.sp)for(const k in S.sp)if(!isFinite(S.sp[k])||S.sp[k]<0)S.sp[k]=0;if(S.spA)for(const k in S.spA)if(!isFinite(S.spA[k])||S.spA[k]<0)S.spA[k]=0}
+setInterval(()=>{try{if(S)saneSave()}catch(e){}},5000);
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.3.4';
+const NAT=window.rackNative||null,VERSION='1.4.0';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
@@ -6468,6 +6589,10 @@ const gfxHtml=()=>`<h2>Preset</h2>${segB('gfx',PREF.g?'custom':PREF.gfx,[...Obje
  <h2>Display</h2>
  ${rowS('Full screen','F11 also toggles it.',tog('full',document.fullscreenElement||NAT?.isFull?.()))}
  ${rowS('Interface size',`${Math.round((PREF.ui||1)*100)}%`,segB('uiS',PREF.ui||1,[[.85,'85%'],[1,'100%'],[1.15,'115%'],[1.3,'130%']]))}
+ <h2>Accessibility</h2>
+ ${rowS('Reduce motion','Turns off sliding windows, pop-ups that bounce and screen flashes.',tog('a11y rm',PREF.rm))}
+ ${rowS('High contrast','Brighter text and stronger outlines on panels and buttons.',tog('a11y hc',PREF.hc))}
+ ${rowS('Bigger tooltips','Larger hover help text.',tog('a11y bt',PREF.bt))}
  <p class="gpu">Graphics chip: ${esc(gpuName||'unknown')}</p>`;
 const slider=(id,n,v)=>`<label class="sl vol"><span>${n}</span><b>${Math.round(v*100)}%</b><input type="range" id="${id}" min="0" max="100" value="${Math.round(v*100)}"></label>`;
 const volHtml=()=>slider('vol','Sound effects',PREF.vol)+slider('mus','Music',PREF.mus);
@@ -6554,6 +6679,120 @@ addEventListener('pointerdown',()=>setTimeout(()=>music.init(),60));addEventList
 const hot=window.claude?.hot;hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
 async function boot(d){applyUi();if(NAT?.readSlots){try{const o=await NAT.readSlots();for(const n in o)if(!localStorage.getItem(slotKey(+n)))localStorage.setItem(slotKey(+n),o[n])}catch(e){}}await start(d);applyGfx();$('ver').textContent='v'+VERSION;if(PREF.menu!==0)openMenu('main');NAT?.ready?.()}
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+
+/* ---------- assembly bench: build rack modules and console prototypes part by part, then slide modules into a rack ---------- */
+/* S.spA[id] = how many of S.sp[id] are already assembled */
+const asmN=id=>(asmFix(),Math.min((S.spA||{})[id]||0,spOwn(id)));
+const asmRaw=id=>spOwn(id)-asmN(id);
+function asmFix(){S.spA??={};if(!S.spAfix){for(const id in S.sp)if(SP[id]&&SP[id].k!=='cab')S.spA[id]=S.sp[id];S.spAfix=1}}
+/* steps of one module: each draws only its own pieces, in the module's own spot (y0=0, centred like in the rack) */
+const MSTEP={
+ base:['Chassis tray',(b,p,h)=>{const W=RW-.1,D=RD*.86,c='#3a4249';b.box(W,.004,D,c,0,0,0,'m');for(const x of[-1,1])b.box(.004,h-.006,D,c,x*(W/2-.002),.004,0,'m');b.box(W-.008,h-.006,.004,c,0,.004,-D/2+.002,'m')}],
+ rail:['Slide rails',(b,p,h)=>{const W=RW-.1,D=RD*.86;for(const x of[-1,1]){b.box(.006,.012,D*.92,'#c3cbcc',x*(W/2+.004),h*.3,0,'m');for(const z of[-.3,0,.3])b.rod(.003,.004,'#8b9698',x*(W/2+.009),h*.3+.006,z*D,'x','m')}}],
+ board:['Mainboard',(b,p,h)=>{const W=RW-.1,D=RD*.86;b.box(W-.03,.003,D-.06,'#1d5a32',0,.006,-.01);for(let i=0;i<6;i++)b.box(.012,.006,.012,'#c9a24a',-W/2+.05,.009,-.3+i*.1,'m')}],
+ core:['Main parts',(b,p,h)=>{const W=RW-.1,top=.009,mh=Math.max(.01,h-.024);
+  if(p.k==='cn'){for(const x of[-.11,.11]){b.box(.08,.004,.08,'#c9d0d3',x,top,-.13,'m').box(.07,Math.min(mh,.05),.07,'#8b9698',x,top+.004,-.13,'m');for(let i=0;i<4;i++)b.box(.004,Math.min(mh-.004,.032),.11,'#1a3a6a',x-.05+i*.006+(i>1?.088:0),top,.04)}}
+  else if(p.k==='gn'){for(let i=0;i<4;i++){const x=-.18+i*.12,gh=Math.min(mh,.13);b.box(.022,gh,.3,'#2b2f35',x,top,-.06,'m').box(.024,.006,.05,'#e0457b',x,top+gh*.5,.095,'g')}}
+  else if(p.k==='sn'){const dh=Math.min(mh,.026);for(let i=0;i<4;i++)for(let r=0;r<3;r++)b.box(.1,dh,.14,'#3a4249',-.18+i*.12,top,-.28+r*.16,'m')}
+  else if(p.k==='ctl'){b.box(.07,.004,.07,'#222',-.06,top,-.1).box(.06,Math.min(mh,.022),.06,'#8b9698',-.06,top+.004,-.1,'m');for(let i=0;i<2;i++)b.box(.12,.003,.05,'#1d3a5a',.12,top+.004+i*.006,-.05+i*.08)}
+  else if(p.k==='cl'){const r=Math.min(.034,h*.4);for(const x of[-.18,-.06,.06,.18])b.rod(r,.03,'#0e1113',x,Math.max(r+.01,h*.5),0,'z').rod(r*.35,.034,'#8b9698',x,Math.max(r+.01,h*.5),0,'z','m')}
+  else if(p.k==='ups'){for(let i=0;i<3;i++)b.box(.13,Math.min(mh,.12),.22,'#2a2416',-.15+i*.15,top,-.08,'m').box(.03,.004,.03,'#c22626',-.15+i*.15-.04,top+Math.min(mh,.12),-.12).box(.03,.004,.03,'#0e1113',-.15+i*.15+.04,top+Math.min(mh,.12),-.12)}}],
+ psu:['Power and cables',(b,p,h)=>{const W=RW-.1,D=RD*.86,ph=Math.min(h-.016,.04);const pz=p.k==='sn'?.22:-D/2+.11;b.box(.08,ph,.2,'#3a3f44',W/2-.07,.009,pz,'m');b.tube([V(W/2-.07,.009+ph,pz+(p.k==='sn'?-.11:.11)),V(W/2-.12,.009+ph+.004,-.12),V(0,.014,-.06)],.003,'#e0457b')}],
+ front:['Front panel',(b,p,h)=>modFront(b,p,0,p.u*RUH-.003,{ctl:'#1d2a3a',cn:'#2a3036',gn:'#2b1c1a',sn:'#1f2a27',cl:'#1c2630',ups:'#2a2416'}[p.k])]};
+const MORD=['base','rail','board','core','psu','front'];
+/* console steps follow the parts list */
+const CSTEP=[['ch','Shell'],['cb','Board'],['cc','Chip'],['cm','Memory'],['cs','Storage'],['ck','Cooler'],['cw','Power supply'],['cp','Controller']];
+window.AS_=null;const AS={on:0,mode:'mod',id:null,step:0,sid:null,parts:[],anim:[],ry:-.5,rx:.45,zoom:1,slide:null};
+window.AS_=AS;let asR=null,asSc=null,asCam=null,asRoot=null,asRack=null,asLast=0;
+function asInit(){if(asR)return;asR=new T.WebGLRenderer({antialias:true});asR.setPixelRatio(Math.min(2,devicePixelRatio||1));asR.toneMapping=ren.toneMapping;asR.toneMappingExposure=1.1;asR.outputColorSpace=ren.outputColorSpace;
+ asSc=new T.Scene();asSc.background=new T.Color('#141b20');asSc.add(new T.HemisphereLight('#ffffff','#556',2));const l=new T.DirectionalLight('#fff',2.4);l.position.set(2,4,3);asSc.add(l);const l2=new T.DirectionalLight('#9fd8ff',.9);l2.position.set(-3,2,-2);asSc.add(l2);
+ const mat=new T.Mesh(new T.CylinderGeometry(1.4,1.4,.02,48),new T.MeshStandardMaterial({color:'#22303a',roughness:.9}));mat.position.y=-.011;asSc.add(mat);
+ asCam=new T.PerspectiveCamera(36,1,.02,40);asRoot=new T.Group();asSc.add(asRoot);
+ const cv=asR.domElement;cv.id='asmcv';let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,AS.ry,AS.rx];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;AS.ry=drag[2]+(e.clientX-drag[0])*.008;AS.rx=clamp(drag[3]+(e.clientY-drag[1])*.006,.05,1.2)});cv.addEventListener('pointerup',()=>drag=null);
+ cv.addEventListener('wheel',e=>{e.preventDefault();AS.zoom=clamp(AS.zoom*(e.deltaY>0?1.1:.9),.45,2.2)},{passive:false})}
+function asClear(){for(const c of[...asRoot.children]){asRoot.remove(c);kill(c)}AS.anim=[];asRack=null}
+/* add one step's pieces with a drop-in animation */
+function asPiece(fn,from){const b=new Bld();fn(b);const m=b.mesh();asRoot.add(m);m.userData.to=m.position.clone();m.position.add(from||V(0,.35,0));AS.anim.push({m,t:0});return m}
+function asFrame(){const p=asTarget();const bb=new T.Box3();asRoot.children.forEach(c=>bb.expandByObject(c));if(bb.isEmpty())bb.setFromCenterAndSize(V(0,.1,0),V(.6,.2,.8));
+ const ctr=p||bb.getCenter(V(0,0,0)),sz=bb.getSize(V(0,0,0)),d=(AS.slide?2.1:Math.max(sz.x,sz.z,sz.y*1.4)+.45)*AS.zoom;
+ asCam.position.set(ctr.x+Math.sin(AS.ry)*Math.cos(AS.rx)*d,ctr.y+Math.sin(AS.rx)*d,ctr.z+Math.cos(AS.ry)*Math.cos(AS.rx)*d);asCam.lookAt(ctr)}
+const asTarget=()=>AS.slide?V(0,AS.slide.y+.05,.2):null;
+function asLoop(t){if(!AS.on)return;requestAnimationFrame(asLoop);const dt=Math.min(.1,(t-asLast)/1000||0);asLast=t;
+ for(const a of AS.anim){a.t=Math.min(1,a.t+dt*2.4);const e=1-Math.pow(1-a.t,3);a.m.position.lerpVectors(a.m.userData.from||(a.m.userData.from=a.m.position.clone()),a.m.userData.to,e)}
+ AS.anim=AS.anim.filter(a=>a.t<1);
+ if(AS.slide){const s=AS.slide;s.t=Math.min(1,s.t+dt*.9);const e=s.t<.5?2*s.t*s.t:1-Math.pow(-2*s.t+2,2)/2;s.g.position.z=s.z0*(1-e);if(s.t>=1&&!s.done){s.done=1;asCommit()}}
+ const cv=asR.domElement,w=cv.clientWidth,h=cv.clientHeight;if(w&&h&&(cv.width!==Math.round(w*asR.getPixelRatio())||cv.height!==Math.round(h*asR.getPixelRatio()))){asR.setSize(w,h,false);asCam.aspect=w/h;asCam.updateProjectionMatrix()}
+ asFrame();asR.render(asSc,asCam)}
+/* ---------- actions ---------- */
+function asmOpen(mode,id){asInit();AS.on=1;AS.mode=mode||'mod';AS.id=id||null;AS.step=0;AS.slide=null;AS.zoom=1;let e=$('asm');if(!e){e=document.createElement('div');e.id='asm';document.body.appendChild(e)}e.hidden=false;
+ document.body.classList.add('asm-on');asReset();asmUI();const host=$('asmv');if(host&&!host.contains(asR.domElement))host.appendChild(asR.domElement);asLast=performance.now();requestAnimationFrame(asLoop)}
+function asReset(){asClear();AS.step=0;AS.slide=null;AS.ry=-.5;AS.rx=.45}
+A.asm=(m,id)=>asmOpen(m||'mod',id);
+A.asx=()=>{AS.on=0;const e=$('asm');if(e)e.hidden=true;document.body.classList.remove('asm-on');ui()};
+A.asmode=m=>{AS.mode=m;AS.id=null;asReset();asmUI()};
+A.aspick=id=>{AS.id=id;asReset();if(AS.mode==='mod'&&asmN(id)>0&&asmRaw(id)===0)AS.step=MORD.length;asmUI()};
+A.asnext=()=>{if(AS.mode==='mod'){const p=SP[AS.id];if(!p||AS.step>=MORD.length)return;if(AS.step===0&&!asmRaw(p.id)){toast('No unbuilt '+p.n+' left. Buy one in Store, Servers.','bad');return}
+  const k=MORD[AS.step],h=p.u*RUH-.003;asPiece(b=>MSTEP[k][1](b,p,h),k==='front'?V(0,0,.3):k==='rail'?V(0,0,-.4):null);AS.step++;beep('snap');
+  if(AS.step>=MORD.length){S.spA[p.id]=asmN(p.id)+1;toast(`${p.n} assembled. Pick a rack to slide it into.`,'good');xp(2)}}
+ else{const k=CSTEP[AS.step];if(!k)return;if(cd.parts[k[0]])asPiece(b=>conBuild(b,cd.parts,k[0]));AS.step++;beep('snap');
+  while(CSTEP[AS.step]&&!cd.parts[CSTEP[AS.step][0]])AS.step++;
+  if(AS.step>=CSTEP.length){cd.proto=JSON.stringify(cd.parts);toast('Prototype finished. You can launch this console now.','good');xp(3)}}
+ asmUI()};
+A.asall=()=>{let n=0;while(n++<12){const before=AS.step;A.asnext();if(AS.step===before||(AS.mode==='mod'?AS.step>=MORD.length:AS.step>=CSTEP.length))break}};
+/* slide the finished module into a rack */
+A.asslide=sid=>{const s=get(+sid),p=SP[AS.id];if(!s?.rack||!p)return;if(rackUsed(s)+p.u>rackU(s)){toast('Not enough free U in that rack.','bad');return}if(!asmN(p.id)){toast('Assemble it first.','bad');return}
+ /* show the cabinet with its current modules, and the new module in front of its slot */
+ asClear();const rb=new Bld();rackBuild(rb,s);asRack=rb.mesh();asRoot.add(asRack);
+ let y=.08;const m=s.rack.mods,ins=p.k==='ctl'?m.findIndex(t=>SP[t]?.k!=='ctl'):-1;
+ if(ins<0)for(const t of m)y+=SP[t].u*RUH;else y=.08+m.slice(0,ins).reduce((a,t)=>a+SP[t].u*RUH,0);
+ const h=p.u*RUH-.003,mb=new Bld();for(const k of MORD)MSTEP[k][1](mb,p,h);const g=mb.mesh();g.position.set(0,y,.7);asRoot.add(g);
+ AS.slide={g,t:0,z0:.7,y,sid:s.id,done:0};AS.ry=-.35;AS.rx=.3;beep('off');asmUI()};
+function asCommit(){const s=get(AS.slide.sid),id=AS.id;if(!s){AS.slide=null;return}const n0=spOwn(id);A.rkaddRaw(s.id,id);if(spOwn(id)<n0)S.spA[id]=Math.max(0,asmN(id)-1);
+ beep('cash');toast(`${SP[id].n} slid into rack ${s.id}.`,'good');setTimeout(()=>{if(!AS.on)return;AS.slide=null;asReset();if(asmN(id)>0)AS.step=MORD.length;asmUI()},900);asmUI()}
+/* ---------- overlay UI ---------- */
+function asmUI(){const e=$('asm');if(!e||e.hidden)return;const keep=$('asmv');
+ const tabs=`<div class="asmt"><button class="${AS.mode==='mod'?'on':''}" data-a="asmode mod">Rack modules</button><button class="${AS.mode==='con'?'on':''}" data-a="asmode con">Console prototype</button></div>`;
+ let side='',steps='',foot='';
+ if(AS.mode==='mod'){const own=SPL.filter(p=>p.k!=='cab'&&spOwn(p.id));
+  side=own.length?own.map(p=>`<button class="asi ${AS.id===p.id?'on':''}" data-a="aspick ${p.id}">${img(p.id)}<span><b>${p.n}</b><small>${p.u}U · ${asmRaw(p.id)} to build · ${asmN(p.id)} ready</small></span></button>`).join(''):'<p>No server modules yet. Buy them in Store, Servers.</p>';
+  const p=SP[AS.id];
+  if(p){steps=MORD.map((k,i)=>`<span class="${i<AS.step?'done':i===AS.step?'cur':''}">${i+1}. ${MSTEP[k][0]}</span>`).join('');
+   if(AS.slide)foot=`<b>Sliding into rack ${AS.slide.sid}…</b>`;
+   else if(AS.step<MORD.length)foot=`<button class="go big" data-a="asnext">${AS.step?'Add':'Start with'}: ${MSTEP[MORD[AS.step]][0]}</button><button data-a="asall">Build it all</button>`;
+   else{const rk=S.srv.filter(s=>s.rack);foot=rk.length?`<span class="asl">Slide into:</span>${rk.map(s=>{const f=rackU(s)-rackUsed(s);return`<button class="${f>=p.u?'go':''}" data-a="asslide ${s.id}" ${f<p.u?'disabled':''}>Rack ${s.id} · ${f}U free</button>`}).join('')}${asmRaw(p.id)?'<button data-a="aspick '+p.id+'">Build another</button>':''}`:'<span class="asl">Install a cabinet first: Servers app, Racks tab.</span>'}}
+  else foot='<span class="asl">Pick a module on the left.</span>'}
+ else{const ok=has('conlab'),bad=ok?cdCheck():[];
+  side=!ok?'<p>Research <b>Console lab</b> first.</p>':`<p>This builds a prototype of the console you are designing in the Consoles app. You need one before you can launch it.</p>${bad.length?`<p class="badt">${bad[0]}</p>`:''}<button data-a="asx">Back to design</button>`;
+  if(ok&&!bad.length){steps=CSTEP.filter(k=>cd.parts[k[0]]).map(k=>{const i=CSTEP.indexOf(k);return`<span class="${i<AS.step?'done':i===AS.step?'cur':''}">${k[1]}</span>`}).join('');
+   foot=AS.step<CSTEP.length?`<button class="go big" data-a="asnext">Add: ${CSTEP[AS.step][1]}</button><button data-a="asall">Build it all</button>`:`<b class="okt">Prototype done.</b><button class="go" data-a="asxcons">Back to Consoles to launch</button>`}}
+ setHtml(e,`<div class="asmh"><b>Assembly bench</b>${tabs}<span class="sp"></span><small>Drag to turn · Scroll to zoom</small><button data-a="asx">Close</button></div><div class="asmb"><div class="asms">${side}</div><div class="asmm"><div id="asmv"></div><div class="asst">${steps}</div><div class="asmf">${foot}</div></div></div>`);
+ const host=$('asmv');if(host&&asR&&!host.contains(asR.domElement))host.appendChild(asR.domElement)}
+A.asxcons=()=>{A.asx();if(mode!=='pc')setMode('pc');A.app('cons')};
+/* ---------- rules: modules must be assembled, consoles need a prototype ---------- */
+A.rkaddRaw=A.rkadd;
+A.rkadd=(sid,id)=>{const p=SP[id];if(p&&p.k!=='cab'&&!asmN(id)){if(S.staff.asm&&asmRaw(id)){S.spA[id]=asmN(id)+1}else{toast(`Assemble the ${p.n} at the workbench first.`,'bad');asmOpen('mod',id);return}}
+ const n0=spOwn(id);A.rkaddRaw(sid,id);if(spOwn(id)<n0)S.spA[id]=Math.max(0,asmN(id)-1)};
+A.rkfill=(sid,k)=>{const s=get(+sid);if(!s?.rack)return;const ok=id=>asmN(id)>0||(S.staff.asm&&asmRaw(id)>0);let n=0;
+ const l=SPL.filter(p=>p.k===k&&ok(p.id)).sort((a,b)=>b.t-a.t);for(const p of l)while(ok(p.id)&&rackUsed(s)+p.u<=rackU(s)&&n<60){A.rkadd(sid,p.id);n++}
+ if(!n)toast('No assembled modules of that kind fit. Build them at the workbench.','bad')};
+{const rr=A.rkrem;A.rkrem=(sid,i)=>{const s=get(+sid),t=s?.rack?.mods[+i];rr(sid,i);if(t)S.spA[t]=asmN(t)+1}}
+{const ra=A.rkapart;A.rkapart=sid=>{const s=get(+sid);const ms=s?.rack?[...s.rack.mods]:[];ra(sid);for(const t of ms)S.spA[t]=((S.spA||{})[t]||0)+1}}
+{const cl=A.claunch;A.claunch=()=>{if(cd.proto!==JSON.stringify(cd.parts)){toast('Build a prototype at the workbench first.','bad');asmOpen('con');return}cl()}}
+addEventListener('keydown',e=>{if(AS.on&&e.key==='Escape'){e.stopPropagation();A.asx()}},true);
+{const rp=rackPanel;rackPanel=s=>rp(s)+`<div class="row" style="margin-top:8px"><button class="go" data-a="asm mod">Open the assembly bench</button></div>`}
+/* ---------- real 3D photos for server and console parts, made in the background after load ---------- */
+let phR=null,phS=null,phC=null;
+function phInit(){phR=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});phR.setPixelRatio(1);phR.setSize(196,138,false);phR.toneMapping=ren.toneMapping;phR.toneMappingExposure=ren.toneMappingExposure;
+ phS=new T.Scene();phS.background=new T.Color('#e9f1ef');phS.environment=scene.environment;phS.add(new T.HemisphereLight('#ffffff','#9aa5a7',1.3));const d=new T.DirectionalLight('#ffffff',2.4);d.position.set(-2,4,3);phS.add(d);phC=new T.PerspectiveCamera(28,1.42,.02,60)}
+function phShot(p){const b=new Bld();
+ if(p.cat==='srv'){if(p.k==='cab')rackBuild(b,{rack:{cab:p.id,mods:[]}});else{const h=p.u*RUH-.003;for(const k of MORD)MSTEP[k][1](b,p,h)}}
+ else{const k=p.k,parts={[k]:p.id};if(k==='ck')parts.cc=CPL.find(q=>q.k==='cc').id;conBuild(b,parts,k)}
+ const m=b.mesh();phS.add(m);m.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(m),ce=bx.getCenter(V(0,0,0)),r=bx.getSize(V(0,0,0)).length()/2;
+ const dir=p.cat==='srv'?(p.k==='cab'?V(.55,.35,1):V(.45,.9,1)):V(.5,1.1,1);phC.position.copy(ce).add(dir.normalize().multiplyScalar(r*3.6));phC.lookAt(ce);phR.render(phS,phC);TH[p.id]=phR.domElement.toDataURL('image/jpeg',.82);phS.remove(m);kill(m)}
+async function phAll(){try{if(!phR)phInit();const l=[...SPL,...CPL];for(let i=0;i<l.length;i++){phShot(l[i]);if(i%6===5){await new Promise(r=>setTimeout(r,16));const w=wins.find(w=>w.id==='store'&&!w.min);if(w&&(w.tab==='srv'||w.tab==='cpt')&&i%30===29)ui()}}ui()}catch(e){console.warn('part photos',e)}}
+setTimeout(phAll,4000);
+window.rackup.modAll=(b,id)=>{const p=SP[id],h=p.u*RUH-.003;for(const k of MORD)MSTEP[k][1](b,p,h)};
 
 }
 </script></body></html>
