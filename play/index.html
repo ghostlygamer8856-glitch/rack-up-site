@@ -65,7 +65,7 @@ body.asm-on #pinn{display:none}
 #dock #df{border-top:1px solid #ffffff16;background:#00000022}
 #dock #df button:not(.go){background:#ffffff14;color:#eef6f5}
 }
-.rtv{overflow:auto;max-height:calc(100% - 10px);padding:6px 4px 14px;border-radius:12px;background:repeating-linear-gradient(90deg,#0000 0 199px,#00000008 199px 200px)}
+.rtv{position:relative;overflow:hidden;height:380px;border-radius:12px;border:1px solid var(--line,#0001);background:radial-gradient(circle,#00000012 1px,#0000 1.5px) 0 0/22px 22px,#f6f9f8;cursor:grab;touch-action:none}.rtv.drag{cursor:grabbing}.rtc{transform-origin:0 0;padding:12px}.rtzb{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;gap:6px;align-items:center}.rtzb button{padding:4px 10px;min-height:0;background:#fff;box-shadow:0 2px 6px #0002}.rtzb small{background:#fffc;padding:3px 8px;border-radius:8px}
 .rtc{position:relative}.rtc svg{position:absolute;inset:0;pointer-events:none}.rtc path{fill:none;stroke:#b8c6c5;stroke-width:2.5}.rtc path.on{stroke:#12784f;stroke-width:3}
 .rtn{position:absolute;width:176px}.rtn .rn{height:92px;margin:0;padding:8px 10px;overflow:hidden;font-size:12px}.rtn .rn b{font-size:13px;display:block}.rtn .rn button{padding:3px 10px;font-size:12px;min-height:0;margin-top:4px}
 .rtn .rn.done{border-color:#12784f;box-shadow:inset 0 0 0 1px #12784f}.rtn .rn.open{border-color:#d9480f}
@@ -5141,8 +5141,15 @@ let SLOT=clamp(+(localStorage.getItem('rackup.slot')||1)||1,1,3),KEY=slotKey(SLO
 const PREF0={vol:.8,mus:.45,gfx:'high',fps:0,keys:{},menu:1,upd:1,dyn:1,cap:60,cam:1,inv:0,ui:1,auto:5,tips:1,clk:12,uisnd:1,mark:1,pause:1};
 const PREF=(()=>{try{return{...PREF0,...JSON.parse(localStorage.getItem('rackup.prefs'))}}catch(e){return{...PREF0}}})();
 const savePref=()=>{try{localStorage.setItem('rackup.prefs',JSON.stringify(PREF))}catch(e){}};
-const save=()=>{if(!S)return;S.t=Date.now();let ok=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=0}window.rackNative?.saveSlot?.(SLOT,S);window.onSaved?.(ok)};
-const load=(k=KEY)=>{try{const d=JSON.parse(localStorage.getItem(k));if(d&&d.v===1)return d}catch(e){}return null};
+/* second copy of every save in IndexedDB, so a cleared or full localStorage doesn't lose the game */
+const IDB=(()=>{let db=null;const open=()=>db||(db=new Promise((res,rej)=>{try{const r=indexedDB.open('rackup',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+ const tx=(m,f)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('s',m),q=f(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+ return{put:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>0),get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>0)}})();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+let saveWarned=0;
+const save=()=>{if(!S)return;S.t=Date.now();let ok=1;const js=JSON.stringify(S);try{localStorage.setItem(KEY,js)}catch(e){ok=0}IDB.put(KEY,js);IDB.put('rackup.slot',String(SLOT));if(!ok&&!saveWarned&&typeof toast==='function'){saveWarned=1;toast('This browser blocked normal saving. Your game is kept in a backup store, but use Menu, Save, Export now and then to be safe.','bad')}window.rackNative?.saveSlot?.(SLOT,S);window.onSaved?.(ok)};
+const idbMem={};
+const load=(k=KEY)=>{try{const d=JSON.parse(localStorage.getItem(k)||idbMem[k]||'null');if(d&&d.v===1)return d}catch(e){}return null};
 
 const parts=b=>[...ONE.map(c=>b[c]),...MANY.flatMap(c=>b[c])].filter(Boolean);
 const price=p=>Math.max(1,Math.round(p.$*aiMul(p.cat)*(1-.02*S.up.deal)*(S.ev&&S.ev.t>0&&S.ev.k==='sale'?.85:1)));
@@ -6113,7 +6120,7 @@ function rtreeUI(g){const ns=RTREE.filter(r=>r.grp===g),inG=new Set(ns.map(r=>r.
  ns.filter(r=>!r.req.some(q=>inG.has(q))).forEach(r=>place(r.id));ns.forEach(r=>place(r.id));
  const CW=200,RH=112,W=(Math.max(...ns.map(r=>dep[r.id]))+1)*CW,H=lanes*RH,pos=id=>[dep[id]*CW,lane[id]*RH];
  const lines=ns.flatMap(r=>r.req.filter(q=>inG.has(q)).map(q=>{const[x1,y1]=pos(q),[x2,y2]=pos(r.id),a=[x1+176,y1+42],b=[x2,y2+42],m=(a[0]+b[0])/2;return`<path d="M${a[0]} ${a[1]}C${m} ${a[1]} ${m} ${b[1]} ${b[0]} ${b[1]}" class="${has(q)?'on':''}"/>`})).join('');
- return`<div class="rtv"><div class="rtc" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}">${lines}</svg>${ns.map(r=>{const[x,y]=pos(r.id);return`<div class="rtn" style="left:${x}px;top:${y}px">${rnCard(r)}</div>`}).join('')}</div></div>`}
+ return`<div class="rtv"><div class="rtzb"><button data-a="rtz 1.15">+</button><button data-a="rtz 0.87">−</button><button data-a="rtz 0">Reset</button><small>Drag to move · scroll to zoom</small></div><div class="rtc" style="width:${W}px;height:${H}px;transform:translate(${st.rpx||0}px,${st.rpy||0}px) scale(${st.rz||1})"><svg width="${W}" height="${H}">${lines}</svg>${ns.map(r=>{const[x,y]=pos(r.id);return`<div class="rtn" style="left:${x}px;top:${y}px">${rnCard(r)}</div>`}).join('')}</div></div>`}
 
 /* ---------- the AI era ---------- */
 const AINEWS={2017:'A research paper on attention makes AI labs very excited.',2019:'AI labs start buying every GPU they can find.',2020:'Graphics cards sell out in minutes. Scalpers everywhere.',2021:'A chat bot goes viral. Every company wants one.',2022:'Memory makers sell out a year ahead to AI labs.',2023:'GPU prices double. Power grids strain under new data centers.',2024:'Electricity prices climb as AI data centers spread.',2025:'AI agents book flights and write code. GPU demand never stops.',2026:'Memory shortage hits gamers hard. RAM costs more than ever.'};
@@ -6131,6 +6138,14 @@ function aiBanner(){const h=aiHeat();if(h<.02)return'';const pc=k=>Math.round((a
 let aiT=200;
 {const yt=yearTick;yearTick=dt=>{yt(dt);S.aiShock=(S.aiShock||0)*Math.exp(-dt/400);if(AI_ON&&(S.year||0)>=2020&&(aiT-=dt)<=0){aiT=rnd(300,700);const k=pick(['RAM','GPU','memory chip','HBM']);S.aiShock=Math.min(.9,(S.aiShock||0)+rnd(.2,.5));toast(`${k} shortage! AI labs bought up the supply. Prices jump.`,'bad');(S.news||=[]).unshift({y:yearNow(),n:`${k} shortage: AI labs buy everything. Prices jump again.`})}}}
 {const hb=BODY.hosting;BODY.hosting=function(w){return w.tab==='ai'?aiUI():hb.call(this,w)}}
+
+/* research tree canvas: drag to pan, wheel or buttons to zoom */
+A.rtz=f=>{f=+f;if(!f){st.rpx=st.rpy=0;st.rz=1}else st.rz=clamp((st.rz||1)*f,.4,1.8);rtApply()};
+const rtApply=()=>{const c=document.querySelector('.rtc');if(c)c.style.transform=`translate(${st.rpx||0}px,${st.rpy||0}px) scale(${st.rz||1})`};
+{let d=null;addEventListener('pointerdown',e=>{const v=e.target.closest&&e.target.closest('.rtv');if(!v||e.target.closest('button'))return;d={x:e.clientX,y:e.clientY,px:st.rpx||0,py:st.rpy||0,m:0};v.classList.add('drag')});
+ addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4)d.m=1;st.rpx=d.px+dx;st.rpy=d.py+dy;rtApply()});
+ addEventListener('pointerup',()=>{if(d){document.querySelector('.rtv')?.classList.remove('drag');d=null}});
+ addEventListener('wheel',e=>{const v=e.target.closest&&e.target.closest('.rtv');if(!v)return;e.preventDefault();const r=v.getBoundingClientRect(),z0=st.rz||1,z=clamp(z0*(e.deltaY>0?.9:1.1),.4,1.8),mx=e.clientX-r.left,my=e.clientY-r.top;st.rpx=mx-(mx-(st.rpx||0))*z/z0;st.rpy=my-(my-(st.rpy||0))*z/z0;st.rz=z;rtApply()},{passive:false})}
 
 /* ---------- server racks you assemble ----------
    A rack is a cabinet in a server spot, filled with modules from the Store's Server parts tab.
@@ -6530,7 +6545,7 @@ function saneSave(){const n=(o,k,d)=>{if(o&&(typeof o[k]!=='number'||!isFinite(o
 setInterval(()=>{try{if(S)saneSave()}catch(e){}},5000);
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.5.0';
+const NAT=window.rackNative||null,VERSION='1.5.1';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
@@ -6636,7 +6651,7 @@ let sureSlot=1;
 Object.assign(A,{ptog:k=>{PREF[k]=PREF[k]?0:1;savePref();redraw()},pset:(k,v)=>{PREF[k]=+v;savePref();redraw()},mskip:()=>music.skip(),
  resume:closeMenu,mback:()=>{menuScr=PAUSED>=2?'pause':'main';listening=null;drawMenu()},mnew:()=>{menuScr='new';drawMenu()},mload:()=>{menuScr='load';drawMenu()},mset:()=>{menuScr='set';drawMenu()},mtab:k=>{setTab=k;listening=null;drawMenu()},
  mnewS:n=>{n=+n;if(slotInfo(n)){sureSlot=n;menuScr='sure';drawMenu()}else{swapState(null,n);closeMenu();toast(`New company started in slot ${n}.`,'good');if(!PREF.tutDone)setTimeout(A.tut,900)}},
- mnewGo:()=>{try{localStorage.removeItem(slotKey(sureSlot))}catch(e){}if(sureSlot===SLOT)S=null;swapState(null,sureSlot);closeMenu();toast(`New company started in slot ${sureSlot}.`,'good');if(!PREF.tutDone)setTimeout(A.tut,900)},
+ mnewGo:()=>{try{localStorage.removeItem(slotKey(sureSlot))}catch(e){}IDB.del(slotKey(sureSlot));delete idbMem[slotKey(sureSlot)];if(sureSlot===SLOT)S=null;swapState(null,sureSlot);closeMenu();toast(`New company started in slot ${sureSlot}.`,'good');if(!PREF.tutDone)setTimeout(A.tut,900)},
  mloadS:n=>{n=+n;if(n!==SLOT){const d=load(slotKey(n));if(!d)return;swapState(d,n)}closeMenu();toast(`Loaded slot ${n}.`,'good')},
  menu:()=>openMenu('pause'),quit:()=>{save();NAT?.quit()},save:()=>{save();toast('Game saved.','good')},exp:exportSave,impB:()=>$('imp')?.click(),
  rebind:id=>{listening=listening===id?null:id;redraw()},keyreset:()=>{PREF.keys={};savePref();redraw()},
@@ -6679,7 +6694,7 @@ addEventListener('pointerdown',()=>setTimeout(()=>music.init(),60));addEventList
 /* ---- boot ---- */
 {const T_=['Tip: press 1 to 8 to jump straight to an office PC app.','Tip: hold Shift with WASD to move the camera faster.','Tip: right-drag on the workbench to spin the PC around.','Tip: press P for photo mode, then Enter to save a picture.','Tip: Esc opens the menu, where you can change every key.','Tip: hot rooms throttle servers. Buy air conditioning in Business.'];const e=$('ltip');if(e&&PREF.tips)e.textContent=T_[Math.random()*T_.length|0]}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
-async function boot(d){applyUi();if(NAT?.readSlots){try{const o=await NAT.readSlots();for(const n in o)if(!localStorage.getItem(slotKey(+n)))localStorage.setItem(slotKey(+n),o[n])}catch(e){}}await start(d);applyGfx();$('ver').textContent='v'+VERSION;if(PREF.menu!==0)openMenu('main');NAT?.ready?.()}
+async function boot(d){applyUi();try{for(const n of[1,2,3]){const k=slotKey(n),a=localStorage.getItem(k),b=await IDB.get(k);let ta=0,tb=0;try{ta=a?JSON.parse(a).t||1:0}catch(e){}try{tb=b?JSON.parse(b).t||1:0}catch(e){}if(b&&tb>ta)try{localStorage.setItem(k,b)}catch(e){idbMem[k]=b}}const sl=await IDB.get('rackup.slot');if(sl&&!localStorage.getItem('rackup.slot')){SLOT=clamp(+sl||1,1,3);KEY=slotKey(SLOT)}}catch(e){}if(NAT?.readSlots){try{const o=await NAT.readSlots();for(const n in o)if(!localStorage.getItem(slotKey(+n)))localStorage.setItem(slotKey(+n),o[n])}catch(e){}}await start(d);applyGfx();$('ver').textContent='v'+VERSION;if(PREF.menu!==0)openMenu('main');NAT?.ready?.()}
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 
 /* ---------- assembly bench: build rack modules and console prototypes part by part, then slide modules into a rack ---------- */
