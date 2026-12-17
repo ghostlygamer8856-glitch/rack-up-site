@@ -6235,7 +6235,7 @@ const rackTemp=(c,u,amb,dust)=>amb+8+c.w/1000*13*(.35+.65*u)*(1-c.cool/100)+dust
 /* ---------- rack mesh: cabinet plus one shape per module, cached by contents ---------- */
 const RK2=new Map(),RW=.62,RD=.95,RUH=.044,RKS=1.3;
 const rackH=u=>u*RUH+.14;
-const rackSig=s=>s.rack.cab+'|'+s.rack.mods.join(',')+'|'+(s.rack.col||0);
+const rackSig=s=>s.rack.cab+'|'+s.rack.mods.join(',')+'|'+(s.rack.col||0)+'|'+(s.rack.w??'a');
 const RCOL=[['Black','#1b2024','#262c31'],['Graphite','#3a4148','#4a535b'],['Arctic white','#d9dee0','#e9edef'],['Silver','#8f989d','#a9b1b5'],['Navy','#1d2f52','#27406b'],['Racing red','#7a1c1c','#9a2626'],['Teal','#0f4f4f','#16696a'],['Orange','#b4530f','#d06a1c']];
 function rackBuild(b,s){const cab=SP[s.rack.cab],U=cab?.u||42,H=rackH(U),W=RW,D=RD,fr=RCOL[s.rack.col||0][1],pn=RCOL[s.rack.col||0][2],gl=cab&&/Glass|glass/.test(cab.n),mesh=cab&&/mesh|Mesh|Airflow/.test(cab.n);DET=.5;
  b.box(W,.06,D,fr,0,0,0,'m').box(W,.05,D,fr,0,H-.05,0,'m');for(const x of[-1,1])b.box(.02,H-.11,D-.02,pn,x*(W/2-.01),.06,0);b.box(W-.04,H-.11,.02,'#14181b',0,.06,-D/2+.02);
@@ -6246,7 +6246,7 @@ function rackBuild(b,s){const cab=SP[s.rack.cab],U=cab?.u||42,H=rackH(U),W=RW,D=
  let y=.08;const fz=D*.43;
  s.rack.mods.forEach((t,ix)=>{let p=SP[t];if(!p)return;const h=p.u*RUH-.003,y0=y;y+=p.u*RUH;if(y>H-.06)return;if(p.k==='cl'&&s.rack.fan&&s.rack.fan[ix]!=null&&s.rack.fan[ix]<4)p={...p,nf:s.rack.fan[ix]};const col={ctl:'#3f5f80',cn:'#6c7a84',gn:'#86564a',sn:'#4f8070',cl:'#4d7090',ups:'#86744a'}[p.k];
   b.box(W-.1,h,D*.86,col,0,y0,0,'m');modFront(b,p,y0,h,col)});
- /* empty U stay hollow: just the mounting rails with a notch per U */for(const x of[-1,1]){b.box(.014,H-.16,.012,'#8b9698',x*(W/2-.075),.08,fz,'m');for(let yy=y;yy+RUH<=H-.07;yy+=RUH)b.box(.006,.006,.004,'#2a2f34',x*(W/2-.075),yy+RUH*.5,fz+.008)}DET=1}
+ rackCables(b,s);/* empty U stay hollow: just the mounting rails with a notch per U */for(const x of[-1,1]){b.box(.014,H-.16,.012,'#8b9698',x*(W/2-.075),.08,fz,'m');for(let yy=y;yy+RUH<=H-.07;yy+=RUH)b.box(.006,.006,.004,'#2a2f34',x*(W/2-.075),yy+RUH*.5,fz+.008)}DET=1}
 
 /* front of one rack module, shared by the rack and the assembly bench */
 function modFront(b,p,y0,h,col){const W=RW,D=RD,fz=D*.43;b.box(W-.1,h-.004,.02,shade(col,.18),0,y0+.002,fz+.02);
@@ -6255,7 +6255,7 @@ function modFront(b,p,y0,h,col){const W=RW,D=RD,fz=D*.43;b.box(W-.1,h-.004,.02,s
   if(p.sled){sledFront(b,p,y0,h,col);return}
   if(h>.05&&(p.k==='gn'||p.k==='ups'))b.box(.07,.012,.004,'#d8dde0',W/2-.17,y0+h-.022,fz+.032);
   const fy=y0+h/2,f=fz+.032;
-  if(p.k==='ctl'){for(let i=0;i<8;i++){b.box(.026,Math.min(.022,h*.5),.01,'#0b0d10',-.2+i*.032,fy-.011,f);b.box(.005,.005,.005,i%3?'#3ce08f':'#ffb02e',-.2+i*.032+.009,fy+.014,f+.004,'g')}
+  if(p.k==='ctl'){for(let i=0;i<(p.nodes||8);i++){const[px,py]=ctlPort(i,fy);b.box(.016,.01,.01,'#0b0d10',px,py-.005,f).box(.004,.003,.004,'#3ce08f',px+.005,py+.006,f+.003,'g')}
    b.box(.05,Math.min(.03,h*.7),.012,'#0b0d10',.2,fy-.015,f).box(.03,.006,.004,'#f2a33a',.2,fy+.004,f+.008,'g');b.box(.03,Math.min(.022,h*.5),.012,'#0b0d10',.12,fy-.011,f).box(.018,.005,.004,'#57a8ff',.12,fy+.004,f+.008,'g')}
   else if(p.k==='cn'||p.k==='sn'){const n=p.k==='sn'?12:6,bw=(W-.2)/n;for(let i=0;i<n;i++){const x=-W/2+.1+bw*(i+.5);b.box(bw*.82,h*.72,.012,'#3a4249',x,y0+h*.14,f).box(.005,.005,.004,R()<.75?'#3ce08f':'#57a8ff',x+bw*.25,y0+h*.75,f+.008,'g')}}
   else if(p.k==='gn'){for(let i=0;i<Math.max(1,Math.floor(p.u/2));i++)for(let j=0;j<10;j++)b.box(.03,.012,.01,'#0e1113',-.2+j*.044,y0+.02+i*.085,f);b.box(.04,.006,.004,'#e0457b',.22,y0+h-.012,f+.008,'g')}
@@ -6358,12 +6358,12 @@ const hypeCost=()=>Math.round(3000*(1+S.lvl*.6));
 const conRate=()=>.18*(1+S.lvl*.05)*(has('lean')?1.5:1)*(has('robots')?2:1);
 const batchN=()=>5+S.con.lines*5;
 function conDemand(c){const age=c.age,life=age<90?.45+age/160:Math.exp(-(age-90)/1800),best=Math.max(0,...S.con.cons.filter(o=>o!==c&&o.t0<c.t0).map(o=>o.q)),nov=c.q>best?1:.55,
- pf=Math.pow(c.fair/c.price,2.6),riv=Math.min(1.6,c.q/(c.q+S.con.riv)*2);
+ pf=Math.pow(c.fair/c.price,2.6),riv=Math.max(.4,Math.min(1.6,c.q/(c.q+S.con.riv)*2));
  return .32*(1+S.lvl*.1)*(1+S.con.fans/5000)*life*nov*pf*riv*(1+S.con.hype)*(c.sty||1)}
 function conTick(dt){const C=S.con;if(!C.cons.length)return;C.hype*=Math.exp(-dt/(has('ads')?480:240));let on=0;
  for(const c of C.cons){c.age+=dt;if(S.staff.fact&&c.on&&on<C.lines){on++;c.acc+=conRate()*dt;while(c.acc>=1&&c.inv<600){c.acc--;if(S.cash<c.unit){c.acc=0;break}S.cash-=c.unit;c.made++;c.inv++}}
   const d=conDemand(c);c.dem=d;c.sacc+=d*dt;while(c.sacc>=1){c.sacc--;if(!c.inv){if(c.on)c.miss++;continue}c.inv--;c.sold++;C.tot++;C.fans+=c.q>3?1.2:.8;const p=c.price;S.cash+=p;S.life+=p;C.rev+=p;c.rev+=p;rp(.04)}}
- if((C.rivT-=dt)<=0){C.rivT=rnd(300,520);C.riv+=.6;const n=pick(['Zenbox','PlayCube','Nimbus 9','Orbit One','Hexa Go','Vortex X']);toast(`${n} just launched. Rival consoles got stronger, so older models sell less.`,'bad')}}
+ if((C.rivT-=dt)<=0){C.rivT=rnd(300,520);C.riv+=.35;const n=pick(['Zenbox','PlayCube','Nimbus 9','Orbit One','Hexa Go','Vortex X']);toast(`${n} just launched. Rival consoles got stronger, so older models sell less.`,'bad')}}
 A.cpick=(k,id)=>{const p=CP[id];if(!p||!cpOk(p))return;cd.parts[k]=id;cd.price=0;cdView()};
 A.ckind=k=>{st.ck=k};
 A.cset=(k,v)=>{cd[k]=+v};
@@ -6391,7 +6391,7 @@ function conBuild(b,parts,only){const g=k=>(!only||only===k)?CP[parts[k]]:null,h
  if(g('cm'))for(let i=0;i<Math.min(8,2+Math.floor(g('cm').t/3));i++)b.box(.045,.008,.045,'#1a1a1a',.12+(i%4)*.055,by+.012,-.1+Math.floor(i/4)*.07);
  if(g('cs'))b.box(.12,.006,.035,'#2a2f34',.2,by+.012,.15).box(.03,.002,.02,'#c9a24a',.15,by+.018,.15,'m');
  if(g('cw'))b.box(.16,Math.min(.1,H*.6),.14,'#3a3f44',-W/2+.14,by+.012,D/2-.14,'m').box(.04,.012,.004,'#f2a33a',-W/2+.14,by+.04,D/2-.069,'g');
- if(g('cp')){const pc=g('cp').t>11?'#e9edf0':'#2a2f34',x=.05,z=D/2+.3;b.rb(.36,.05,.16,.05,pc,x,0,z).sph(.055,pc,x-.15,.03,z+.04,'s',12).sph(.055,pc,x+.15,.03,z+.04,'s',12);for(const[dx,c]of[[.07,'#3ce08f'],[.1,'#e0457b'],[.13,'#57a8ff']])b.rod(.012,.012,c,x+dx-.03,.056,z-.02+(dx-.1)*.4,'y','g')}}
+ if(g('cp'))ctrlDraw(b,g('cp'),.05,D/2+.3)}
 function cdRender(){const key=JSON.stringify(cd.parts);if(key===cdKey&&cdImg)return;cdKey=key;
  try{if(!cdR){cdR=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});cdR.setPixelRatio(1);cdR.setSize(640,400,false);cdR.toneMapping=ren.toneMapping;cdR.toneMappingExposure=1.1}
   const sc=new T.Scene(),b=new Bld();conBuild(b,cd.parts);const m=b.mesh();sc.add(m);sc.background=new T.Color('#1b2228');sc.add(new T.HemisphereLight('#ffffff','#667',2.2));const l=new T.DirectionalLight('#fff',2.6);l.position.set(2,4,3);sc.add(l);
@@ -6421,10 +6421,23 @@ function consUI(w){if(!has('conlab'))return`<h2>Make your own console</h2><p>Res
   <div class="li"><div><b>Ad campaign</b><small>Boosts sales of every console for a few minutes. Hype now +${Math.round(C.hype*100)}%</small></div>${buyB('chype',hypeCost())}</div>
   <div class="li"><div><b>Rival pressure</b><small>Rivals launch new consoles over time. Better chips keep you ahead.</small></div><b>${C.riv.toFixed(2)}</b></div>`;
  if(!C.cons.length)return`<p>No consoles yet. Open the Design tab to assemble your first one.</p>`;
- return`<div class="big"><span>Consoles sold<b>${num(C.tot)}</b></span><span>Console revenue<b>${fmt(Math.round(C.rev))}</b></span><span>Lines in use<b>${C.cons.filter(c=>c.on).length}/${C.lines}</b></span></div>`+C.cons.map(c=>`<div class="cln">${conSvg(c.col2||OLDCOL[c.colI]||'#1d2024',c.tier)}<div><b>${esc(c.n)}</b><small>${c.desc||'First generation'}. ${c.on?'In production':'Paused'}. ${num(c.inv)} in stock, ${num(c.sold)} sold${c.miss?`, ${num(c.miss)} missed (no stock)`:''}</small><small>Selling ${(c.dem*60).toFixed(1)} a minute at ${fmt(c.price)} (worth ${fmt(c.fair)})</small></div><div class="cbt"><button data-a="cprice ${c.id} dn">−</button><button data-a="cprice ${c.id} up">+</button>${buyB('cbatch '+c.id,c.unit*batchN(),`Assemble ${batchN()}`)}<button data-a="ctog ${c.id}">${c.on?'Pause':'Build'}</button></div></div>`).join('')}
+ return`<div class="big"><span>Consoles sold<b>${num(C.tot)}</b></span><span>Console revenue<b>${fmt(Math.round(C.rev))}</b></span><span>Lines in use<b>${C.cons.filter(c=>c.on).length}/${C.lines}</b></span></div>`+C.cons.map(c=>`<div class="cln">${conSvg(c.col2||OLDCOL[c.colI]||'#1d2024',c.tier)}<div><b>${esc(c.n)}</b><small>${c.desc||'First generation'}. ${c.on?'In production':'Paused'}. ${num(c.inv)} in stock, ${num(c.sold)} sold${c.miss?`, ${num(c.miss)} missed (no stock)`:''}</small><small>Selling ${(c.dem*60).toFixed(1)} a minute at ${fmt(c.price)}. Suggested price ${fmt(c.fair)}.</small>${conWhy(c)}</div><div class="cbt"><button data-a="cprice ${c.id} dn">−</button><button data-a="cprice ${c.id} up">+</button>${c.price!==c.fair?`<button data-a="cfair ${c.id}">Use suggested</button>`:''}${buyB('cbatch '+c.id,c.unit*batchN(),`Assemble ${batchN()}`)}<button data-a="ctog ${c.id}">${c.on?'Pause':'Build'}</button></div></div>`).join('')}
 /* console parts you own, in Store, My stuff */
 A.cpsell=id=>{const p=CP[id];if(!p||!cpOwn(id))return;S.cpO[id]--;S.cash+=Math.round(cpPrice(p)*.6);beep('cash');toast(`Sold ${p.n}.`,'good');ui()};
 function cpMine(){const l=CPL.filter(p=>cpOwn(p.id));if(!l.length)return'';return`<h2 style="margin-top:18px">Console parts</h2><div class="grid">${l.map(p=>`<div class="pc" data-tip="${esc(cpSpec(p))}">${img(p.id)}<div><b>${p.n}</b><small>${CK[p.k][1]} · you have ${cpOwn(p.id)}</small><div class="row"><button class="go" data-a="asm con">Build at workbench</button><button data-a="cpsell ${p.id}">Sell one (${fmt(Math.round(cpPrice(p)*.6))})</button></div></div></div>`).join('')}</div>`}
+
+/* why a console is or isn't selling */
+function conWhy(c){const l=[];if(c.sw==null)l.push(['bad','No software installed, so nobody can buy it. Install firmware in the Software app.']);
+ if(!c.inv&&!S.staff.fact)l.push(['bad','Out of stock. Press Assemble, or hire a factory crew in Business.']);else if(!c.inv&&c.on)l.push(['bad','Out of stock. The factory is still building units.']);
+ const r=c.price/c.fair;if(r>1.15)l.push(['bad',`Priced ${Math.round((r-1)*100)}% over what it's worth, so sales drop a lot.`]);else if(r<.85)l.push(['ok',`Priced under what it's worth: it sells fast but you earn less each.`]);
+ const rv=c.q/(c.q+S.con.riv)*2;if(rv<.8)l.push(['bad','Rival consoles are stronger now. A newer model with a better chip will sell more.']);
+ if(c.age<90)l.push(['ok','Just launched. Sales pick up over the first minute and a half.']);if(S.con.hype>.3)l.push(['ok',`Hype is boosting sales ${Math.round(S.con.hype*100)}%.`]);
+ return l.length?`<small>${l.map(([k,t])=>`<span class="${k==='bad'?'badt':'okt'}">${t}</span>`).join(' ')}</small>`:''}
+A.cfair=id=>{const c=S.con.cons.find(c=>c.id==id);if(c){c.price=c.fair;ui()}};
+/* new consoles ship with the free firmware and a first batch, so they can sell right away */
+{const cl=A.claunch;A.claunch=()=>{const n0=S.con.cons.length;cl();if(S.con.cons.length>n0){const c=S.con.cons[0];if(c.sw==null)c.sw=0;const n=batchN();if(S.cash>=c.unit*n){S.cash-=c.unit*n;c.made+=n;c.inv+=n;toast(`The first ${n} units are built and in stock.`,'good')}ui()}}}
+/* consoles launched in 1.5.3 to 1.7.1 got no software by mistake: give them the free firmware once */
+setInterval(()=>{try{if(S&&!S.cswfix2){for(const c of S.con?.cons||[])if(c.sw==null&&c.on!==false)c.sw=0;S.cswfix2=1}}catch(e){}},1000);
 
 /* ---------- post-processing, dynamic resolution ---------- */
 let FXC=null,glowBoost=1;
@@ -6598,7 +6611,7 @@ function spMine(){const l=SPL.filter(p=>spOwn(p.id));if(!l.length)return'<h2 sty
  return`<h2 style="margin-top:18px">Server parts</h2><div class="grid">${l.map(p=>`<div class="pc">${img(p.id)}<div><b>${p.n}</b><small>${spSpec(p)}</small><small class="okt">You have ${spOwn(p.id)}${p.k!=='cab'?`, ${asmN(p.id)} built`:''}</small><div class="row" style="gap:6px;padding-top:4px">${p.k==='cab'?`<button class="go" data-a="asm rk ${p.id}">Build a rack at the workbench</button>`:`<button class="go" data-a="asm ${p.k==='sl'||['scpu','sram','sdrv','sgpu','sfan','sbat'].includes(p.k)?'sl':'rk'} ${p.id}">${p.sled?'Put in a rack':'Use at workbench'}</button>`}<button data-a="spsell ${p.id}">Sell one</button></div></div></div>`).join('')}</div>`}
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.7.1';
+const NAT=window.rackNative||null,VERSION='1.7.2';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
@@ -6884,9 +6897,6 @@ function rkbDraw(slide){asClear();if(!S.rkb)return;const s={rack:{...S.rkb,mods:
  const b=new Bld();if(slide!=null){const keep=S.rkb.mods;S.rkb.mods=s.rack.mods;rackBuild(b,{rack:{...S.rkb,mods:keep.slice(0,slide)}});S.rkb.mods=keep;
   /* modules after the sliding one */const after=keep.slice(slide+1);let y=rkbY(slide+1);for(const t of after){const p=SP[t],h=p.u*RUH-.003;const col={ctl:'#3f5f80',cn:'#6c7a84',gn:'#86564a',sn:'#4f8070',cl:'#4d7090',ups:'#86744a'}[p.k];b.box(RW-.1,h,RD*.86,col,0,y,0,'m');modFront(b,p,y,h,col);y+=p.u*RUH}}
  else rackBuild(b,s);
- /* ports on the back of the control module, plus the cables already plugged */
- const ci=rkbCtl();if(ci>=0&&slide!==ci){const yC=rkbY(ci)+RUH/2,np=rkbPorts();for(let n=0;n<np;n++)b.box(.03,.008,.006,'#0e1113',-.24+(n%12)*.042,yC+(n>=12?.008:-.006)-.004,-RD*.43-.016)}
- const wl=rkbWires();for(let i=0;i<Math.min(S.rkb.w||0,wl.length);i++){const c=wl[i];b.tube([c.a,c.m,c.b],.005,c.c)}
  const m=b.mesh();asRoot.add(m);
  if(slide!=null){let p=SP[S.rkb.mods[slide]];if(p.k==='cl'&&S.rkb.fan&&S.rkb.fan[slide]!=null)p={...p,nf:S.rkb.fan[slide]};const h=p.u*RUH-.003,mb=new Bld();if(p.sled)sledDraw(mb,p.o,{front:1});else for(const k of MORD)MSTEP[k][1](mb,p,h);const g=mb.mesh();g.position.set(0,rkbY(slide),0);g.userData.to=g.position.clone();g.position.z=.75;asRoot.add(g);AS.anim.push({m:g,t:0,done:()=>rkbDraw()})}}
 {const lp=asLoop;asLoop=function(t){const w=AS.anim.filter(a=>a.done);const r=lp(t);for(const a of w)if(!AS.anim.includes(a)&&a.done){const d=a.done;a.done=null;setTimeout(d,120)}return r}}
@@ -6949,8 +6959,7 @@ A.asm=(m,id)=>asmOpen(m,id);
  if(g('cs'))for(let i=0;i<3;i++)b.box(.022,.003,.022,'#15181d',.175+i*.026,t+.006,.15);
  if(g('ck')&&CP[parts.cc]){const k=g('ck'),kh=[.05,.08,.15][k.size];if(k.t<=3)for(let i=0;i<9;i++)b.box(.004,kh*.4,.16,'#c3cbcc',-.125+i*.019,t+.012+kh*.6,0,'m');for(const dx of[-.04,.04])b.tube([V(-.05+dx,t+.02,-.09),V(-.05+dx,t+.02+kh*.5,-.11),V(-.05+dx,t+.012+kh*.9,-.085)],.005,'#c87533')}
  if(g('cw')){const ph=Math.min(.1,h?[.16,.24,.42][sz]*.6:.1);for(let i=0;i<6;i++)b.box(.13,.004,.006,'#15181d',-W/2+.14,t+ph-.002,D/2-.19+i*.02)}
- if(g('cp')){const c=g('cp'),pc=c.t>11?'#e9edf0':'#2a2f34',x=.05,z=D/2+.3;for(const dx of[-.07,.07])b.rod(.018,.02,'#15181d',x+dx,.06,z+.035,'y').rod(.022,.006,'#3a3f44',x+dx,.072,z+.035,'y');
-  b.box(.012,.006,.036,'#15181d',x-.13,.052,z-.02).box(.036,.006,.012,'#15181d',x-.13,.052,z-.02);for(const dx of[-.14,.14])b.box(.05,.02,.03,shade(pc,-.15),x+dx,.03,z-.085)}}}
+}}
 if(window.rackup)rackup.cdp=()=>cd;
 /* ---------- consoles: bought part by part, assembled by hand on the workbench ---------- */
 function conGeo(){const h=CP[cd.parts.ch],sz=h?h.size:1,form=h?.form||0;return{W:[.9,1.05,.8][sz]+(form===1?.1:0),D:[.7,.8,.8][sz],by:.045,t:.057}}
@@ -7117,7 +7126,7 @@ function sledDraw(b,o,opt={}){const c=SP[o.c],u=c?.u||1,{P,h,top}=sledPos(u),col
  b.box(SLW-.03,.003,SLD-.06,'#1d5a32',0,.006,-.01);const ph=Math.min(h-.016,.04);b.box(.08,ph,.2,'#3a3f44',SLW/2-.07,.009,-SLD/2+.11,'m').box(.06,.004,.004,'#f2a33a',SLW/2-.07,.009+ph*.6,-SLD/2+.008,'g');
  const has=(k,i)=>(o.p[k]||[])[i],up=opt.up||{};
  /* CPUs: empty socket, or chip with heatsink */P.scpu.forEach((v,i)=>{const id=has('scpu',i);b.box(.06,.006,.06,'#2a2f34',v.x,v.y,v.z);if(id){const p=SP[id],fh=Math.max(.006,Math.min(top,.06)-.016);b.box(.05,.006,.05,'#c9d0d3',v.x,v.y+.006,v.z,'m');for(let f=0;f<8;f++)b.box(.004,fh,.056,'#aab3b6',v.x-.03+f*.0085,v.y+.012,v.z,'m');if(p.t>=10)b.tube([V(v.x-.02,v.y+.012,v.z+.032),V(v.x-.02,v.y+fh,v.z+.05),V(v.x+.02,v.y+fh,v.z+.032)],.003,'#c87533')}});
- /* memory: slots, sticks standing up, clips open or closed */P.sram.forEach((v,i)=>{b.box(.007,.006,.12,'#0e1113',v.x,v.y,v.z);const id=has('sram',i);if(id){const sh=Math.max(.008,Math.min(top-.006,.03));b.box(.004,sh,.11,'#1a3a6a',v.x,v.y+.006,v.z).box(.0045,sh*.4,.02,'#c9a24a',v.x,v.y+.006+sh*.3,v.z+.03,'m');const cl=(o.clip||[])[i];for(const z of[-1,1])b.box(.009,.008,.006,cl?'#e9eeee':'#f2a33a',v.x,v.y+(cl?sh-.002:.006),v.z+z*.064)}});
+ /* memory: slots, sticks standing up, clips open or closed */P.sram.forEach((v,i)=>{b.box(.007,.006,.12,'#0e1113',v.x,v.y,v.z);const id=has('sram',i);if(id){const sh=Math.max(.008,Math.min(top-.006,.03));b.box(.004,sh,.11,'#1a3a6a',v.x,v.y+.006,v.z).box(.0045,sh*.4,.02,'#c9a24a',v.x,v.y+.006+sh*.3,v.z+.03,'m');const cl=(o.clip||[])[i];if(cl!==2)for(const z of[-1,1])b.box(.009,.008,.006,cl?'#e9eeee':'#f2a33a',v.x,v.y+(cl?sh-.002:.006),v.z+z*.064)}});
  /* drive bays at the front */P.sdrv.forEach((v,i)=>{const id=has('sdrv',i),bh=Math.min(h-.012,.036);if(id&&!up['sdrv'+i])b.box(.09,bh*.9,.16,SP[id].t<6?'#4a535b':'#2a2f34',v.x,v.y+.002,v.z-.01,'m').box(.06,.006,.006,'#c3cbcc',v.x,v.y+bh*.4,v.z+.073,'m');else b.box(.094,.007,.16,'#15181d',v.x,v.y,v.z-.01)});
  /* GPUs */P.sgpu.forEach((v,i)=>{const id=has('sgpu',i);if(u>=4){b.box(.026,.007,.27,'#0e1113',v.x,v.y,v.z);if(id){const gh=Math.min(top-.01,.12);b.box(.022,gh,.26,'#2b2f35',v.x,v.y+.006,v.z,'m').box(.024,.004,.05,'#e0457b',v.x,v.y+.006+gh*.5,v.z+.11,'g')}}
   else{b.box(.13,.006,.012,'#0e1113',v.x,v.y-.004,v.z+.07);if(id)b.box(.12,Math.min(top-.01,.03),.13,'#2b2f35',v.x,v.y+.004,v.z,'m').box(.1,.004,.02,'#e0457b',v.x,v.y+.004+Math.min(top-.01,.03),v.z,'g')}});
@@ -7226,8 +7235,8 @@ function akXY(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.cl
 function akAt(x,y,through){cast(x,y);const n=cam.getWorldDirection(V(0,0,0)).negate(),pl=new T.Plane().setFromNormalAndCoplanarPoint(n,through),o=V(0,0,0);return ray.ray.intersectPlane(pl,o)||through.clone()}
 cv.addEventListener('pointerdown',e=>{const k=asTask();if(!k||e.button!==0)return;const[x,y]=akXY(e),pa=akW(k.t==='wire'?k.a:k.v);if(!akNear(x,y,pa))return;
  e.stopImmediatePropagation();e.preventDefault();if(k.t==='click'){k.go();beep('snap');setTimeout(asmUI,60);return}AK.drag={p:pa.clone(),key:k.key};beep('click');try{cv.setPointerCapture(e.pointerId)}catch(_){}},{capture:true});
-cv.addEventListener('pointermove',e=>{if(!AK.drag)return;const k=asTask();if(!k||k.key!==AK.drag.key){AK.drag=null;return}e.stopImmediatePropagation();const[x,y]=akXY(e),pb=akW(k.b);AK.drag.p=akNear(x,y,pb,30)?pb.clone():akAt(x,y,akW(k.a))},{capture:true});
-cv.addEventListener('pointerup',e=>{if(!AK.drag)return;e.stopImmediatePropagation();const k=asTask(),[x,y]=akXY(e);const ok=k&&k.key===AK.drag.key&&akNear(x,y,akW(k.b),30);AK.drag=null;if(AK.rope){scene.remove(AK.rope);AK.rope=null}
+cv.addEventListener('pointermove',e=>{if(!AK.drag)return;const k=asTask();if(!k||k.key!==AK.drag.key){AK.drag=null;return}e.stopImmediatePropagation();const[x,y]=akXY(e),pb=akW(k.b);AK.drag.p=akNear(x,y,pb,40)?pb.clone():akAt(x,y,akW(k.a))},{capture:true});
+cv.addEventListener('pointerup',e=>{if(!AK.drag)return;e.stopImmediatePropagation();const k=asTask(),[x,y]=akXY(e);const ok=k&&k.key===AK.drag.key&&akNear(x,y,akW(k.b),40);AK.drag=null;if(AK.rope){scene.remove(AK.rope);AK.rope=null}
  if(ok){k.go();setTimeout(asmUI,60)}else{beep('bad');toast('Drag the cable onto the white ring to plug it in.')}},{capture:true});
 /* the panel explains the drag */
 {const au=asmUI;asmUI=function(){au();const e=$('asm');if(!e||e.hidden)return;e.querySelectorAll('.asl').forEach(s=>{s.innerHTML=s.innerHTML.replace('Click the glowing port on the back of the module.','Drag from the glowing ring on the module to the ring on the control module.').replace('Click the glowing plug to pick it up.','Drag the cable from the glowing ring to where it plugs in.').replace('Click the glowing end to pick up the cable.','Drag the cable from the glowing ring to where it plugs in.').replace('Click the glowing spot','Click the glowing ring')})}}
@@ -7276,6 +7285,57 @@ window.rackup.akTarget=()=>{const t=AS.mode==='sl'?null:conTarget();return t};
 window.rackup.asmUI=()=>asmUI();
 /* the panel gets touched up after rendering, so never let the cache skip the next render */
 {const au=asmUI;asmUI=function(){au();const e=$('asm');if(e)e._h=null}}
+/* ---------- a detailed console controller ---------- */
+function ctrlDraw(b,c,x,z){const light=c.t>11,pc=light?'#e9edf0':'#2a2f34',dk=light?'#c9d0d3':'#15181d',acc=['#3ce08f','#e0457b','#57a8ff','#f2b233'],y=.02;
+ /* body: rounded center plate plus two angled grips */b.rb(.3,.045,.14,.05,pc,x,y,z);
+ for(const s of[-1,1]){const g=new T.SphereGeometry(.05,18,12);g.scale(1,.75,1.5);b.geo(g,pc,x+s*.13,y+.02,z+.06,0,s*.35,0)}
+ /* top face trim */b.rb(.26,.004,.1,.04,dk,x,y+.045,z-.005);
+ /* thumbsticks: base ring, shaft, concave cap with grip ring */for(const[sx,sz]of[[-.07,.025],[.045,.04]]){b.tor(.024,.004,dk,x+sx,y+.05,z+sz,'y').rod(.009,.012,'#0e1113',x+sx,y+.056,z+sz,'y').rod(.02,.008,'#1b1f23',x+sx,y+.066,z+sz,'y').tor(.019,.003,'#3a4249',x+sx,y+.07,z+sz,'y')}
+ /* d-pad cross on a recessed well */b.rod(.026,.003,dk,x-.07,y+.0465,z-.03,'y');b.box(.034,.008,.011,'#1b1f23',x-.07,y+.048,z-.03).box(.011,.008,.034,'#1b1f23',x-.07,y+.048,z-.03);
+ /* four face buttons */[[0,-.02],[.02,0],[0,.02],[-.02,0]].forEach(([dx,dz],i)=>b.rod(.008,.008,acc[i],x+.09+dx,y+.05,z-.03+dz,'y','g'));
+ /* home button with glow ring, small option buttons, light bar */b.rod(.011,.006,'#15181d',x,y+.049,z+.03,'y').tor(.012,.0018,'#57d0ff',x,y+.052,z+.03,'y','g');for(const s of[-1,1])b.rb(.018,.005,.008,.003,'#0e1113',x+s*.035,y+.047,z-.035);
+ b.box(.12,.006,.008,c.t>5?acc[c.t%4]:'#3a4249',x,y+.03,z-.074,'g');
+ /* shoulder bumpers and triggers */for(const s of[-1,1]){b.rb(.08,.012,.02,.008,dk,x+s*.1,y+.035,z-.078);const tg=new T.BoxGeometry(.06,.018,.03);b.geo(tg,'#1b1f23',x+s*.1,y+.02,z-.085,-.4,0,0)}
+ /* charge port */b.box(.016,.006,.004,'#0e1113',x,y+.016,z-.074)}
+/* ---------- console cooler: real standoffs, screws drive in ---------- */
+{const cb=conBuild;conBuild=function(b,parts,only){cb(b,parts,only);if((!only||only==='ck')&&CP[parts.ck]&&CP[parts.cc]){const t=.057;for(const[sx,sz]of[[-1,-1],[1,1],[-1,1],[1,-1]])b.rod(.008,.006,'#c9a24a',-.05+sx*.1,t+.003,sz*.1,'y','m').rod(.004,.0065,'#0e1113',-.05+sx*.1,t+.003,sz*.1,'y')}}}
+function screwMesh(v){const b=new Bld();b.rod(.0035,.014,'#aab3b6',v.x,v.y+.007,v.z,'y','m').rod(.008,.004,'#c9d0d3',v.x,v.y+.016,v.z,'y','m').box(.009,.0012,.002,'#3a4249',v.x,v.y+.0185,v.z).box(.002,.0012,.009,'#3a4249',v.x,v.y+.0185,v.z);return b.mesh()}
+AS.screws=[];
+{const ck=conClicks;conClicks=function(k){const r=ck(k);if(!r)return r;if(k==='ck')r.pts=r.pts.map(v=>V(-.05+Math.sign(v.x+.05)*.1,.066,Math.sign(v.z)*.1));
+ if(k==='cm'){const n=r.pts.length,rows=Math.ceil(n/4);r.n='Press down the clip at the end of each memory row';r.pts=[...Array(rows)].map((_,j)=>V(.12+1.5*.055,.057+.012,-.1+j*.07))}return r}}
+{const ac=A.asclk;A.asclk=()=>{const c=AS.clk;if(c&&!c.wire&&CSTEP[AS.step]?.[0]==='ck'){const v=c.pts[c.i];const m=screwMesh(V(0,0,0));m.position.set(v.x,v.y+.05,v.z);asRoot.add(m);AS.screws.push(m);
+  /* spin it down into the hole */const t0=performance.now(),tk=()=>{const k=Math.min(1,(performance.now()-t0)/600);m.position.y=v.y+.05*(1-k);m.rotation.y=k*12;if(k<1)requestAnimationFrame(tk)};tk();beep('click')}
+ ac()}}
+{const ar=asReset;asReset=function(){for(const m of AS.screws||[]){asRoot?.remove(m);kill(m)}AS.screws=[];ar()}}
+/* ---------- sled memory: one clip locks a whole row, and it visibly snaps shut ---------- */
+const slbRow=i=>{const s=SP[S.slb.c],c=i%s.cpuS,j=Math.floor(i/s.cpuS);return c+':'+(j%2)};
+A.slbclip=()=>{const i=slbClipNext();if(i<0)return;const row=slbRow(i),ids=(S.slb.p.sram||[]).map((id,j)=>id&&!S.slb.clip[j]&&slbRow(j)===row?j:-1).filter(j=>j>=0);
+ const up={};ids.forEach(j=>up['clip'+j]=1);for(const j of ids)S.slb.clip[j]=1;slbDraw(up);const {P,h}=sledPos(SP[S.slb.c].u),top=Math.max(.012,h-.016),sh=Math.max(.008,Math.min(top-.006,.03));
+ const b=new Bld();for(const j of ids){const v=P.sram[j];for(const z of[-1,1])b.box(.009,.008,.006,'#e9eeee',v.x,v.y+sh-.002,v.z+z*.064)}const m=b.mesh();asRoot.add(m);m.userData.to=m.position.clone();m.position.y-=sh-.008;
+ AS.anim.push({m,t:0,done:()=>{beep('snap');slbDraw();asmUI()}});beep('click');asmUI()};
+{const sd=sledDraw;sledDraw=function(b,o,opt={}){const up=opt.up||{};if(!Object.keys(up).some(k=>k.startsWith('clip')))return sd(b,o,opt);const keep=o.clip;o.clip=(o.clip||[]).map((v,i)=>up['clip'+i]?2:v);sd(b,o,opt);o.clip=keep}}
+/* ---------- real patch cables: from each sled's front port into the control unit's front ports ---------- */
+function ctlPort(i,fy){return[-.205+(i%12)*.021,fy+(i>=12?.003:-.011)]}
+function plugHead(b,v,col){b.box(.012,.009,.016,'#15181d',v.x,v.y-.0045,v.z+.008).box(.008,.002,.004,col,v.x,v.y+.0046,v.z+.012,'g')}
+function rackPatch(s){const m=s.rack.mods,f=RD*.43+.032;let y=.08,cy=null,ctl=null;const ys=m.map(t=>{const p=SP[t],y0=y;y+=(p?.u||0)*RUH;return y0});
+ const ci=m.findIndex(t=>SP[t]?.k==='ctl');if(ci<0)return[];ctl=SP[m[ci]];cy=ys[ci]+(ctl.u*RUH-.003)/2;const l=[];let n=0;
+ m.forEach((t,i)=>{const p=SP[t];if(!p||p.k==='ctl'||n>=(ctl.nodes||8))return;const ym=ys[i]+(p.u*RUH-.003)/2,[px,py]=ctlPort(n,cy),a=V(.22,ym,f+.004),bb=V(px,py,f+.006);
+  l.push({n:`${p.n} into control port ${n+1}`,a,b:bb,c:['#3fa9f5','#7be0a6','#f2b233','#e0457b'][n%4],pts:[a,V(a.x+.012,a.y,f+.026),V(.252+n*.003,a.y-.004,f+.03),V(.252+n*.003,py+.016+n*.001,f+.03),V(bb.x+.01,py+.016,f+.028),V(bb.x,py+.004,f+.02),bb]});n++});return l}
+function rackCables(b,s){const l=rackPatch(s),w=s.rack.w??l.length;for(let i=0;i<Math.min(w,l.length);i++){const c=l[i];b.tube(c.pts,.0028,c.c);plugHead(b,c.a,c.c);plugHead(b,c.b,c.c)}
+ /* the sled side has a real port too */for(const c of l)b.box(.01,.008,.004,'#0b0d10',c.a.x,c.a.y-.004,c.a.z-.006)}
+rkbWires=function(){return S.rkb?rackPatch({rack:S.rkb}):[]};
+{const rw=A.rkbwire;A.rkbwire=()=>{rw();byawT=-.22}}
+{const aw=A.aswire;A.aswire=k=>{aw(k);if(AS.mode==='rk'&&!AS.wires)byawT=-.22}}
+/* cables inside sleds and consoles get plug heads at both ends */
+{const sd=sledDraw;sledDraw=function(b,o,opt){const w=o.w;o.w=0;sd(b,o,opt);o.w=w;for(const c of sledWires(o).slice(0,w||0)){b.tube([c.a,c.m,c.b],.003,c.c);for(const v of[c.a,c.b])b.box(.01,.008,.012,'#15181d',v.x,v.y-.002,v.z)}}}
+conClickDone=function(c){if(c.wire){const[a,b]=c.pts;asPiece(q=>{q.tube([a,V((a.x+b.x)/2,Math.max(a.y,b.y)+.06,(a.z+b.z)/2),b],.006,c.c);for(const v of[a,b])q.box(.016,.012,.018,'#15181d',v.x,v.y-.006,v.z)},V(0,.02,0))}};
+/* ---------- hot-swap: slide sleds in or out of a running rack in the room ---------- */
+A.rkhot=(sid,id)=>{const s=get(+sid),p=SP[id];if(!s?.rack||!p||!spOwn(id))return;const ports=rackCtl(s).reduce((a,q)=>a+(q.nodes||0),0),used=rkMods(s).filter(q=>q.k!=='ctl').length;
+ if(p.k!=='ctl'&&ports&&used>=ports){toast('Every port on the control unit is taken. Add a bigger control unit.','bad');return}const n0=s.rack.mods.length;A.rkaddRaw(sid,id);if(s.rack.mods.length>n0){delete s.rack.w;s.boot=0;syncSrv();toast(`${p.n} slid in and plugged into the control unit. No downtime.`,'good')}};
+A.rkout=(sid,i)=>{const s=get(+sid);if(!s?.rack)return;const t=s.rack.mods[+i];if(!t)return;A.rkrem(sid,i);s.boot=0;syncSrv();toast(`${SP[t]?.n||'Sled'} pulled out. It's back in your stuff.`)};
+{const rp=rackPanel;rackPanel=s=>{const own=SPL.filter(p=>(p.sled||p.k==='ctl'||['cn','gn','sn','cl','ups'].includes(p.k))&&spOwn(p.id)),free=rackU(s)-rackUsed(s);
+ return rp(s)+`<h4 style="margin:10px 0 4px">Hot-swap</h4><div class="rkadd">${own.length?own.map(p=>`<button data-a="rkhot ${s.id} ${p.id}" class="${p.u<=free?'':'no'}" data-tip="${esc(spSpec(p))}">Slide in ${p.n}${spOwn(p.id)>1?` <i>x${spOwn(p.id)}</i>`:''}</button>`).join(''):'<small>No sleds ready. Build one on the workbench.</small>'}</div>`+
+ `<div class="rkadd">${s.rack.mods.map((t,i)=>SP[t]&&SP[t].k!=='ctl'?`<button data-a="rkout ${s.id} ${i}">Pull out ${SP[t].n}</button>`:'').join('')}</div>`}}
 
 }
 </script></body></html>
