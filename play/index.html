@@ -73,6 +73,8 @@ body.asm-on #pinn{display:none}
 body.a-rm *,body.a-rm *::before,body.a-rm *::after{transition:none!important;animation:none!important}body.a-rm #flash{display:none!important}
 body.a-hc .win,body.a-hc #dock,body.a-hc #hud,body.a-hc #insp{--soft:#2b3a3a;border:2px solid #000!important}body.a-hc .win small,body.a-hc .win p{color:#1b2525!important}body.a-hc #dock small,body.a-hc #dock p,body.a-hc #hud small{color:#e6f2f1!important}body.a-hc button{outline:1px solid #0006}
 body.a-bt #tt{font-size:16px!important;max-width:380px!important;padding:10px 14px!important}
+#heatv{position:absolute;inset:0;pointer-events:none;z-index:2}.hv{position:absolute;transform:translate(-50%,-100%);padding:4px 9px;border-radius:9px;color:#fff;font-size:12px;text-align:center;box-shadow:0 4px 14px #0006}.hv b{display:block;font-size:15px}.hv.cool{background:#1c6fd1e6}.hv.warm{background:#d98a0fe6}.hv.hot{background:#c22626ee}
+.hvl{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:#0b1c1ee6;color:#fff;padding:6px 14px;border-radius:20px;font-weight:700;font-size:13px}
 </style></head><body class="m-room">
 <style>
 #app{height:100%;display:flex}#view{flex:1;position:relative;overflow:hidden}
@@ -5097,7 +5099,7 @@ const pcRes=p=>{const g=Math.floor((p.l-1)/4);return g>0?(PCB[p.cat]||'pcx')+g:n
 const pcOk=p=>{const r=pcRes(p);return !r||!!(S.res&&S.res[r])};
 
 /* AI boom: from 2019 demand for AI hardware pushes memory, GPU and power prices up, with sudden shortages on top */
-const AI_ON=false;
+const AI_ON=true;
 const aiHeat=()=>{if(!AI_ON)return 0;const y=(typeof S!=='undefined'&&S&&S.year)||2005;return Math.max(0,y<2019?0:Math.min(1.25,(y-2019)/5))+((S&&S.aiShock)||0)};
 const AIW={ram:1.6,gpu:2.4,gn:2.0,sn:.45,drive:.35,cpu:.25,cn:.3,cm:1.2};
 const aiMul=k=>1+aiHeat()*(AIW[k]||0)*((k==='ram'||k==='cm')&&S.res&&S.res.hbm?.6:1);
@@ -5917,7 +5919,7 @@ function drawScreen(b,s,tp){const L=linked();if(!S.ext.usb)return drawTest([['NO
  drawTest([['READY','#ffffff',32],...conns(b).filter(c=>c.q&&!wired(b,c.k)).slice(0,4).map(c=>['Loose: '+c.n,'#f2a33a']),...(benchNo()?[]:[['Press Power on']])])}
 /* ---------- room overlay ---------- */
 function hud(){const f=now.w/powCap();$('hyr').textContent=yearNow();$('cash').textContent=fmt(Math.floor(S.cash));$('rate').textContent=(S.rate<0?'-':'+')+fmt(Math.abs(S.rate))+'/s';$('pwt').textContent=`${num(Math.round(now.w))}/${num(powCap())} W`;const c=(e,v,b)=>{e.style.width=clamp(v*100,0,100)+'%';e.style.background=b?'#d9480f':'#12784f'};c($('pwb'),f,f>.88);$('htt').textContent=`Room ${Math.round(now.amb)}°`;c($('htb'),(now.amb-15)/35,now.amb>32);$('lvt').textContent='Level '+S.lvl;c($('lvb'),S.xp/need());
- setHtml($('nav'),mode==='room'?(sel?'':`<button class="go" data-a="pc">Office PC${newO()?`<em>${newO()}</em>`:''}</button><button data-a="bench">Workbench</button><button data-a="home">Whole room</button>`):mode==='bench'?`<button data-a="leave">Leave</button><button class="go" data-a="asm">Assembly bench</button>${S.bench.case?`<button data-a="turn front">Open side</button><button data-a="turn back">Back</button><button data-a="turn face">Front</button><button data-a="glass">${closed?'Glass off':'Glass on'}</button>`:''}`:'')}
+ setHtml($('nav'),mode==='room'?(sel?'':`<button class="go" data-a="pc">Office PC${newO()?`<em>${newO()}</em>`:''}</button><button data-a="bench">Workbench</button><button data-a="home">Whole room</button>${S.srv.length?`<button class="${st.heat?'go':''}" data-a="heatv">Heat view</button>`:''}`):mode==='bench'?`<button data-a="leave">Leave</button><button class="go" data-a="asm">Assembly bench</button>${S.bench.case?`<button data-a="turn front">Open side</button><button data-a="turn back">Back</button><button data-a="turn face">Front</button><button data-a="glass">${closed?'Glass off':'Glass on'}</button>`:''}`:'')}
 function insp(){const s=get(sel),el=$('insp');if(!s||mode!=='room'||trip){el.hidden=true;return}el.hidden=false;if(s.rack){setHtml(el,rackPanel(s));return}const c=cap(s),l=left(s);setHtml(el,`<div class="row"><h3 class="sp">${esc(s.b.look?.name||'Server '+s.id)}</h3><button data-a="desel" aria-label="Close">✕</button></div><b class="${live(s)?'okt':'badt'}">${stateOf(s)}</b><br><small>${Math.round(s.temp)}°C, ${Math.round(s.dw||0)} W, ${Math.round(c.db)} dB, dust ${Math.round(s.dust*100)}%</small><br><small>Free: ${num(Math.max(0,l.cpu))}/${num(c.cpu)} compute, ${c.gpu?num(Math.max(0,l.gpu))+'/'+num(c.gpu)+' graphics, ':''}${Math.max(0,l.ram)}/${c.ram} GB, ${num(Math.max(0,l.tb))}/${num(c.tb)} TB</small>${s.jobs.map(j=>`<div><small>${j.n}: ${fmt(jp(s,j))}/s</small><div class="bar"><u style="width:${Math.round((1-j.left/j.len)*100)}%"></u></div></div>`).join('')}<div class="row" style="margin-top:10px">${s.down?`<button class="go" data-a="boot ${s.id}">Reboot</button>`:''}${s.dust>.05?`<button data-a="dust ${s.id}">Clean dust</button>`:''}<button data-a="take ${s.id}">Move to bench</button>${S.bp&&S.staff.asm?`<button data-a="swap ${s.id}">Swap for blueprint</button>`:''}<button data-a="scrap ${s.id}">Take apart</button></div>`)}
 function ui(){hud();insp();bench();os()}
 
@@ -6115,7 +6117,7 @@ function rtreeUI(g){const ns=RTREE.filter(r=>r.grp===g),inG=new Set(ns.map(r=>r.
 
 /* ---------- the AI era ---------- */
 const AINEWS={2017:'A research paper on attention makes AI labs very excited.',2019:'AI labs start buying every GPU they can find.',2020:'Graphics cards sell out in minutes. Scalpers everywhere.',2021:'A chat bot goes viral. Every company wants one.',2022:'Memory makers sell out a year ahead to AI labs.',2023:'GPU prices double. Power grids strain under new data centers.',2024:'Electricity prices climb as AI data centers spread.',2025:'AI agents book flights and write code. GPU demand never stops.',2026:'Memory shortage hits gamers hard. RAM costs more than ever.'};
-const AIM=[{v:1,n:'Model v1',gpu:400,ram:256,pay:220,res:'aiserve'},{v:2,n:'Model v2',gpu:1400,ram:768,pay:900,res:'aiv2'},{v:3,n:'Model v3',gpu:4200,ram:2048,pay:3400,res:'aiv3'}];
+const AIM=[{v:1,n:'Model v1',gpu:150000,ram:2000,pay:20000,res:'aiserve'},{v:2,n:'Model v2',gpu:600000,ram:6000,pay:90000,res:'aiv2'},{v:3,n:'Model v3',gpu:2000000,ram:16000,pay:320000,res:'aiv3'}];
 const aiNeed=m=>({gpu:Math.round(m.gpu*(has('aiopt')?.7:1)),ram:m.ram});
 const aiPay=m=>m.pay*(.8+aiHeat()*.5)*(has('aiagent')?1.5:1);
 const aiRun=()=>S.srv.flatMap(s=>s.jobs.filter(j=>j.ai).map(j=>[s,j]));
@@ -6124,7 +6126,7 @@ A.ailaunch=v=>{const m=AIM.find(m=>m.v==v);if(!m||!has(m.res))return;if(aiRun().
  s.jobs.push({id:S.nextId++,ty:'ai',n:`Your AI: ${m.n}`,r:o.r,pay:aiPay(m),len:1e9,left:1e9,mad:1e9,ai:m.v});beep('cash');toast(`${m.n} is live on rack ${s.id}. People are signing up.`,'good');xp(60);ui()};
 A.aistop=v=>{for(const s of S.srv)s.jobs=s.jobs.filter(j=>j.ai!=v);toast('Model shut down.');ui()};
 function aiUI(){const h=aiHeat();if(!has('aiserve'))return`<p>Research <b>AI hosting platform</b> (AI tab in Research) to run your own AI model. The AI boom starts around 2019 and makes RAM, GPUs and power much more expensive, so plan ahead.</p>${h>.02?aiBanner():''}`;
- return aiBanner()+AIM.map(m=>{const run=aiRun().find(([s,j])=>j.ai===m.v),n=aiNeed(m);return`<div class="li"><div><b>${m.n}</b><small>Needs ${num(n.gpu)} graphics and ${n.ram} GB on one rack. Earns about ${fmt(Math.round(aiPay(m)*mult()))}/s</small></div>${!has(m.res)?`<small>Research ${RTI[m.res].n}</small>`:run?`<span class="okt">Running on rack ${run[0].id}</span><button data-a="aistop ${m.v}">Shut down</button>`:`<button class="go" data-a="ailaunch ${m.v}">Launch</button>`}</div>`}).join('')}
+ return aiBanner()+AIM.map(m=>{const run=aiRun().find(([s,j])=>j.ai===m.v),n=aiNeed(m);return`<div class="crow"><div><b>${m.n}</b><small>Needs ${num(n.gpu)} graphics and ${n.ram} GB on one rack. Earns about ${fmt(Math.round(aiPay(m)*mult()))}/s</small></div>${!has(m.res)?`<small>Research ${RTI[m.res].n}</small>`:run?`<span class="okt">Running on rack ${run[0].id}</span><button data-a="aistop ${m.v}">Shut down</button>`:`<button class="go" data-a="ailaunch ${m.v}">Launch</button>`}</div>`}).join('')}
 function aiBanner(){const h=aiHeat();if(h<.02)return'';const pc=k=>Math.round((aiMul(k)-1)*100);return`<div class="aib"><b>${S.aiShock>.15?'Shortage! ':''}AI boom</b><span>RAM +${pc('ram')}%</span><span>GPUs +${pc('gpu')}%</span><span>GPU nodes +${pc('gn')}%</span><span>Power +${Math.round((powMul()-1)*100)}%</span></div>`}
 let aiT=200;
 {const yt=yearTick;yearTick=dt=>{yt(dt);S.aiShock=(S.aiShock||0)*Math.exp(-dt/400);if(AI_ON&&(S.year||0)>=2020&&(aiT-=dt)<=0){aiT=rnd(300,700);const k=pick(['RAM','GPU','memory chip','HBM']);S.aiShock=Math.min(.9,(S.aiShock||0)+rnd(.2,.5));toast(`${k} shortage! AI labs bought up the supply. Prices jump.`,'bad');(S.news||=[]).unshift({y:yearNow(),n:`${k} shortage: AI labs buy everything. Prices jump again.`})}}}
@@ -6302,7 +6304,7 @@ function cdCheck(){const m=[];if(!cdFull()){const miss=CKO.filter(k=>!cdP(k)).ma
  const wt=CKO.reduce((a,q)=>a+(cdP(q).w||0),0);if(wt>w.cap)m.push(`It draws ${wt} W but the supply feeds ${w.cap} W.`);return m}
 const conQ=d=>{const g=k=>CP[d.parts[k]];return g('cc').p+g('cm').p+g('cs').p};
 const conStyle=d=>CP[d.parts.ch].st+CP[d.parts.cp].q*.6;
-const conUnit=d=>CKO.reduce((a,k)=>a+CP[d.parts[k]].$,0)+15;
+const conUnit=d=>CKO.reduce((a,k)=>a+CP[d.parts[k]].$*aiMul(k),0)+15;
 const conFair=d=>{const k=CP[d.parts.ck],c=CP[d.parts.cc];return Math.round(110+conQ(d)*62+conStyle(d)*9+Math.min(1,k.tdp/c.w-1)*25-Math.max(0,k.db-30)*2)};
 const conDev=d=>Math.round(6000*conQ(d)**1.55*(1+S.con.cons.length*.12));
 const lineCost=()=>Math.round(30000*3.2**(S.con.lines-1));
@@ -6528,7 +6530,7 @@ function saneSave(){const n=(o,k,d)=>{if(o&&(typeof o[k]!=='number'||!isFinite(o
 setInterval(()=>{try{if(S)saneSave()}catch(e){}},5000);
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.4.0';
+const NAT=window.rackNative||null,VERSION='1.5.0';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
@@ -6793,6 +6795,13 @@ function phShot(p){const b=new Bld();
 async function phAll(){try{if(!phR)phInit();const l=[...SPL,...CPL];for(let i=0;i<l.length;i++){phShot(l[i]);if(i%6===5){await new Promise(r=>setTimeout(r,16));const w=wins.find(w=>w.id==='store'&&!w.min);if(w&&(w.tab==='srv'||w.tab==='cpt')&&i%30===29)ui()}}ui()}catch(e){console.warn('part photos',e)}}
 setTimeout(phAll,4000);
 window.rackup.modAll=(b,id)=>{const p=SP[id],h=p.u*RUH-.003;for(const k of MORD)MSTEP[k][1](b,p,h)};
+
+/* ---------- heat view: temperature and power over every server in the room ---------- */
+A.heatv=()=>{st.heat=!st.heat;heatDraw();ui()};
+function heatDraw(){let e=$('heatv');if(!e){e=document.createElement('div');e.id='heatv';$('tags').parentElement.appendChild(e)}if(!st.heat||mode!=='room'){e.innerHTML='';return}
+ const cv=document.querySelector('#view canvas').getBoundingClientRect();
+ e.innerHTML=S.srv.map(s=>{const[x,y]=scr(slotP(s.i).clone().add(s.rack?ROFF:V(0,0,0)).add(V(0,s.rack?rackH(rackU(s))+.2:1.0,0))),t=Math.round(s.temp),hot=t>=75?'hot':t>=60?'warm':'cool';return`<div class="hv ${hot}" style="left:${Math.round(x-cv.left+cv.left)}px;top:${Math.round(y)}px"><b>${t}°C</b><small>${num(Math.round(s.dw||0))} W</small></div>`}).join('')+`<div class="hvl">Room ${Math.round(now.amb)}°C · ${num(Math.round(now.w))}/${num(powCap())} W · cooling ${num(acCap())} W</div>`}
+setInterval(heatDraw,400);
 
 }
 </script></body></html>
