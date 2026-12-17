@@ -5937,7 +5937,7 @@ const isOnAny=p=>p.s?p.s[p.k]!==null:isOn(p)||p.t&&p.end===0&&!conns(S.bench).so
 function rebuild(){for(const g of vs.values()){dropFans(g.userData.f);kill(g)}vs.clear();STC.clear();for(const r of ropes.values())r.end();ropes.clear();for(const b of bugs)kill(b.m);bugs.length=0;for(const b of boxes.values())kill(b);boxes.clear();atk=null;sel=null;if(room)dropFans(room.userData.f);lookK='';rck=bck='';buildRoom();placeBench();syncSrv();syncBench()}
 /* bring older saves up to date */
 function fix(){const f=(b,on)=>{const old=b.w===undefined;b=Object.assign(emptyB(),b);if(parts(b).length&&!b.case)b.case=mk('x0');if(old&&(on||b.wm))wireAll(b);delete b.wm;delete b.wg;return b};S.up={...UP0,...S.up};S.list??=[];S.rep??=4;S.revs??=[];S.ach??={};S.os??={wall:0,acc:0};S.ext??={wall:0,usb:0};S.gear??={pw:Math.max(1,...S.srv.map(s=>(s.pw??0)/4+1|0)),nw:Math.max(1,...S.srv.map(s=>(s.nw??0)/4+1|0))};S.bps??=[];S.con??={lines:1,cons:[],hype:0,fans:0,tot:0,rev:0,riv:1,rivT:420};rackFix();
- const nw=S.bench.w===undefined;S.bench=f(S.bench);if(nw&&!S.bench.case&&!S.inv.some(p=>P[p.t].cat==='case'))S.inv.push(mk('x0'));S.srv.forEach(s=>s.b=f(s.b,1));const g=k=>({fan:[],toy:[],nic:null,rgb:null,cab:null,look:{},...k,case:k.case||'x0'});if(S.bp&&!S.bps.length){S.bps=[S.bp];S.bpi=0}S.bps=S.bps.map(g);S.bpi??=S.bps.length-1;S.bp=S.bps[S.bpi]||null;S.orders=S.orders.filter(o=>o.st!==undefined&&o.say)}
+ const nw=S.bench.w===undefined;S.bench=f(S.bench);if(nw&&!S.bench.case&&!S.inv.some(p=>P[p.t].cat==='case'))S.inv.push(mk('x0'));S.srv.forEach(s=>{if(s.b)s.b=f(s.b,1)});const g=k=>({fan:[],toy:[],nic:null,rgb:null,cab:null,look:{},...k,case:k.case||'x0'});if(S.bp&&!S.bps.length){S.bps=[S.bp];S.bpi=0}S.bps=S.bps.map(g);S.bpi??=S.bps.length-1;S.bp=S.bps[S.bpi]||null;S.orders=S.orders.filter(o=>o.st!==undefined&&o.say)}
 /* ---------- part photos, taken with the real models ---------- */
 async function photos(){const s=new T.Scene(),c=new T.PerspectiveCamera(28,1.42,.05,60),pr=ren.getPixelRatio();s.background=new T.Color('#e9f1ef');s.environment=scene.environment;s.add(new T.HemisphereLight('#ffffff','#9aa5a7',1.3));const d=new T.DirectionalLight('#ffffff',2.4);d.position.set(-2,4,3);s.add(d);const VA={case:[.15,.34,1.25],gpu:[.5,.62,1.2],psu:[.8,1,.9],fan:[1,.35,.5],ram:[1,.55,.35],cooler:[.9,.75,1.1],toy:[.4,.45,1.2],rgb:[.2,1.5,.9],drive:[-.35,1.3,.8]};
  for(let i=0;i<ALL.length;i++){if(i%7===0){$('lb').style.width=i/ALL.length*100+'%';$('lt').textContent=`Unpacking part ${i} of ${ALL.length}`;await new Promise(r=>setTimeout(r));ren.setPixelRatio(1);ren.setSize(196,138,false)}
@@ -6343,7 +6343,7 @@ function padStep(dt){if(gpI===null||!navigator.getGamepads)return;const g=naviga
 tipHud();
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.3.0';
+const NAT=window.rackNative||null,VERSION='1.3.1';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
