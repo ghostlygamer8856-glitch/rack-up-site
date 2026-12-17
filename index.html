@@ -1,103 +1,150 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rack Up: build PCs, fill racks, run a data center</title>
-<meta name="description" content="Rack Up is a 3D PC building and data center tycoon game for Windows. Build detailed PCs part by part, wire every cable, and grow from your bedroom to a moon base.">
+<meta name="description" content="Rack Up is a 3D PC building and data center tycoon game for Windows. Build PCs part by part, assemble server racks and game consoles, research new tech through the years, and grow from your bedroom to a moon base.">
 <link rel="icon" href="img/icon.png">
 <style>
-:root{--ink:#e9f4f2;--soft:#9fb9b8;--bg:#071416;--card:#0f2427;--line:#1f3d40;--hot:#d9480f;--gold:#f2a33a}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--gold)}img{max-width:100%;display:block}
-.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
-header{position:sticky;top:0;z-index:5;background:#071416e6;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;gap:14px;height:64px}header img{width:36px;height:36px;border-radius:9px}
-.logo{font-weight:900;font-size:22px;letter-spacing:-.5px;text-decoration:none;color:var(--ink)}.logo span{color:var(--gold)}
-nav{margin-left:auto;display:flex;gap:22px}nav a{color:var(--soft);text-decoration:none;font-weight:600}nav a:hover{color:var(--ink)}
-.hero{position:relative;overflow:hidden;padding:88px 0 64px}
-.hero:before{content:"";position:absolute;inset:0;background:url(img/garage.jpg) center/cover;opacity:.28;filter:blur(2px);transform:scale(1.05)}
-.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07141600,#071416 92%)}
-.hero .wrap{position:relative;z-index:1}
-h1{font-size:clamp(44px,7vw,84px);line-height:.95;margin:0 0 18px;letter-spacing:-2px;font-weight:900}h1 span{color:var(--gold)}
-.lead{font-size:21px;color:#cfe2e0;max-width:640px;margin:0 0 30px}
-.cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:12px;font-weight:800;font-size:18px;text-decoration:none;border:1px solid transparent}
-.btn.dl{background:var(--hot);color:#fff;box-shadow:0 10px 30px #d9480f55}.btn.dl:hover{background:#ec5a1d}
-.btn.alt{background:#ffffff12;color:var(--ink);border-color:#ffffff26}.btn.alt:hover{background:#ffffff22}
-.btn svg{width:22px;height:22px}
+:root{--ink:#eef6f5;--soft:#9db6b5;--bg:#060f11;--bg2:#0b1a1d;--card:#0f2327;--line:#1d3a3e;--hot:#e2541a;--gold:#f2a33a;--teal:#2fb8a6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}img{max-width:100%;display:block}h1,h2,h3{line-height:1.1;letter-spacing:-.02em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+/* header with tabs */
+header{position:sticky;top:0;z-index:20;background:#060f11e8;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;height:66px}.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;letter-spacing:-.5px;text-decoration:none;color:var(--ink)}.logo img{width:34px;height:34px;border-radius:9px}.logo span{color:var(--gold)}
+.tabs{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs a{padding:8px 14px;border-radius:10px;color:var(--soft);text-decoration:none;font-weight:650;font-size:15px;white-space:nowrap;transition:background .15s,color .15s}.tabs a:hover{color:var(--ink);background:#ffffff0d}.tabs a.on{color:#fff;background:#ffffff17;box-shadow:inset 0 -2px 0 var(--gold)}
+.hdl{padding:9px 16px;border-radius:10px;background:var(--hot);color:#fff;font-weight:800;text-decoration:none;font-size:15px;white-space:nowrap}.hdl:hover{background:#f0661f}
+@media(max-width:860px){.bar{flex-wrap:wrap;height:auto;padding:10px 0;gap:8px}.tabs{order:3;width:100%;margin:0}.hdl{margin-left:auto}}
+/* panes */
+.pane{display:none;animation:fade .35s ease}.pane.on{display:block}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+section{padding:64px 0}.kick{color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:13px;margin-bottom:10px}
+h2{font-size:clamp(30px,4vw,44px);font-weight:850;margin-bottom:14px}.sub{color:var(--soft);font-size:18px;max-width:700px;margin:0 0 34px}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:84px 0 70px;border-bottom:1px solid var(--line)}
+.hero .bgimg{position:absolute;inset:0;background:url(img/garage.jpg) center/cover;opacity:.3;transform:scale(1.04)}.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 30%,#06101200,#060f11 75%),linear-gradient(180deg,#060f1100 50%,#060f11)}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}}
+h1{font-size:clamp(44px,6.4vw,80px);line-height:.95;letter-spacing:-.04em;font-weight:900;margin-bottom:18px}h1 span{color:var(--gold)}
+.lead{font-size:20px;color:#d2e3e1;margin:0 0 28px;max-width:600px}.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:12px;font-weight:800;font-size:17px;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn.dl{background:var(--hot);color:#fff;box-shadow:0 12px 32px #e2541a50}.btn.dl:hover{background:#f0661f}.btn.alt{background:#ffffff10;color:var(--ink);border-color:#ffffff24}.btn.alt:hover{background:#ffffff1c}.btn svg{width:21px;height:21px}
 .meta{color:var(--soft);font-size:14px;margin-top:12px}
-.shot{margin-top:46px;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff14}
-section{padding:72px 0}h2{font-size:38px;letter-spacing:-1px;margin:0 0 10px}.sub{color:var(--soft);margin:0 0 34px;max-width:700px}
-.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
-.feat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}.feat b{display:block;font-size:19px;margin-bottom:6px}.feat p{margin:0;color:var(--soft)}
-.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}.gal figure{margin:0;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}.gal figcaption{padding:12px 16px;color:var(--soft);font-size:15px}
-.dlbox{background:linear-gradient(135deg,#13383c,#0f2427);border:1px solid var(--line);border-radius:18px;padding:36px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
-.req{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin-top:22px;color:var(--soft);font-size:15px}.req b{color:var(--ink);display:block}
-.notes{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 22px}.notes article{padding:16px 0;border-bottom:1px solid var(--line)}.notes article:last-child{border:0}.notes h3{margin:0 0 6px;font-size:18px}.notes small{color:var(--soft)}.notes pre{white-space:pre-wrap;font:inherit;color:var(--soft);margin:8px 0 0}
-footer{border-top:1px solid var(--line);padding:30px 0;color:var(--soft);font-size:14px}
-@media(max-width:720px){nav{display:none}.dlbox{grid-template-columns:1fr}.hero{padding-top:56px}}
-</style></head><body>
-<header><div class="wrap"><img src="img/icon.png" alt=""><a class="logo" href="#">RACK <span>UP</span></a><nav><a href="#features">Features</a><a href="#screens">Screenshots</a><a href="#download">Download</a><a href="#news">Updates</a></nav></div></header>
+.heroshot{border-radius:16px;overflow:hidden;border:1px solid #ffffff1c;box-shadow:0 30px 80px #000a;transform:perspective(1200px) rotateY(-6deg)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:42px}.stats div{background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:14px 16px}.stats b{display:block;font-size:26px;font-weight:900;color:#fff}.stats span{color:var(--soft);font-size:14px}@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:linear-gradient(180deg,var(--card),#0b1c1f);border:1px solid var(--line);border-radius:16px;padding:22px;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-3px);border-color:#2b5559}
+.card .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;margin-bottom:14px;font-size:22px;background:#ffffff0d}
+.card h3{font-size:19px;margin-bottom:6px}.card p{margin:0;color:var(--soft);font-size:15.5px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin:0 0 70px}.split.rev .txt{order:2}@media(max-width:860px){.split{grid-template-columns:1fr}.split.rev .txt{order:0}}
+.split img{border-radius:14px;border:1px solid var(--line);box-shadow:0 20px 50px #0008}.split ul{padding-left:20px;color:#c8dbd9}.split li{margin:6px 0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}.gal figure{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);cursor:zoom-in}.gal img{aspect-ratio:16/9;object-fit:cover;width:100%;transition:transform .3s}.gal figure:hover img{transform:scale(1.03)}.gal figcaption{padding:10px 14px;color:var(--soft);font-size:14px}
+#lb{position:fixed;inset:0;background:#000d;z-index:50;display:none;place-items:center;padding:30px;cursor:zoom-out}#lb.on{display:grid}#lb img{max-height:90vh;border-radius:12px}
+/* download */
+.dlbox{display:grid;grid-template-columns:1.2fr .8fr;gap:24px}@media(max-width:860px){.dlbox{grid-template-columns:1fr}}
+.dlcard{background:linear-gradient(135deg,#1a2f33,#0e1f22);border:1px solid #2b5559;border-radius:18px;padding:30px}.dlcard h3{font-size:24px;margin-bottom:8px}.req{list-style:none;padding:0;margin:18px 0 0;color:var(--soft);font-size:15px}.req li{padding:7px 0;border-top:1px solid var(--line)}.req b{color:var(--ink);display:inline-block;min-width:110px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px;color:#c8dbd9}.steps li:before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:#ffffff12;display:grid;place-items:center;font-weight:800;color:var(--gold)}
+/* updates */
+.notes article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:12px}.notes h3{font-size:20px}.notes small{color:var(--soft)}.notes pre{white-space:pre-wrap;font:inherit;color:#c8dbd9;margin:10px 0 0;font-size:15.5px}
+.notes article:first-child{border-color:#2b5559;box-shadow:0 0 0 1px #2b555955}.new{display:inline-block;background:var(--teal);color:#062;font-weight:800;font-size:12px;border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle;color:#03211d}
+/* guide */
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.keys div{display:flex;justify-content:space-between;gap:10px;background:#ffffff07;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:15px}.keys kbd{font:700 13px/1 ui-monospace,monospace;background:#ffffff14;border:1px solid #ffffff22;border-bottom-width:2px;border-radius:6px;padding:5px 8px;white-space:nowrap}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}summary{cursor:pointer;font-weight:700;font-size:17px}details p{color:#c8dbd9;margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--soft);font-size:14px}footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+</style></head>
+<body>
+<header><div class="wrap bar"><a class="logo" href="#home" data-t="home"><img src="img/icon.png" alt="">RACK <span>UP</span></a>
+<nav class="tabs"><a href="#home" data-t="home">Home</a><a href="#features" data-t="features">Features</a><a href="#racks" data-t="racks">Racks and consoles</a><a href="#screens" data-t="screens">Screenshots</a><a href="#guide" data-t="guide">Guide</a><a href="#updates" data-t="updates">Updates</a><a href="#download" data-t="download">Download</a></nav>
+<a class="hdl dlLink" href="#download">Download</a></div></header>
 
-<div class="hero"><div class="wrap">
- <h1>Build PCs.<br><span>Fill racks.</span></h1>
- <p class="lead">A 3D PC building and data center tycoon. Put every part in by hand, run every cable from its real port, and grow from a desk in your bedroom to a server farm on the moon.</p>
- <div class="cta">
-  <a class="btn dl" id="dlBtn" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg><span>Download for Windows</span></a>
-  <a class="btn alt" href="play/">Play in your browser</a>
- </div>
- <p class="meta" id="dlMeta">Free · Windows 10 and 11 · updates itself</p>
- <div class="shot"><img src="img/garage.jpg" alt="A garage full of custom PCs on server racks"></div>
-</div></div>
+<main>
+<div class="pane" id="p-home">
+ <div class="hero"><div class="bgimg"></div><div class="wrap">
+  <div><div class="kick">PC building and data center tycoon</div><h1>Build PCs.<br><span>Fill racks.</span><br>Own the cloud.</h1>
+   <p class="lead">Put every part in by hand and run every cable. Then assemble server racks, design your own game console, research new tech as the years go by, and grow from a bedroom desk to a moon base.</p>
+   <div class="cta"><a class="btn dl dlLink" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg><span>Download for Windows</span></a><a class="btn alt" href="play/">Play in your browser</a></div>
+   <p class="meta dlMeta">Free · Windows 10 and 11 · updates itself</p></div>
+  <div class="heroshot"><img src="img/rack.jpg" alt="A server rack full of modules in the garage"></div>
+ </div><div class="wrap"><div class="stats"><div><b>600+</b><span>parts to collect</span></div><div><b>88</b><span>research nodes</span></div><div><b>7</b><span>locations to grow into</span></div><div><b>2005 → 2040</b><span>in-game years</span></div></div></div></div>
+ <section><div class="wrap"><div class="kick">How it plays</div><h2>From one PC to a data center</h2><p class="sub">Every stage adds something new to manage, so there's always a next goal.</p>
+  <div class="grid">
+   <div class="card"><div class="ic">🛠️</div><h3>1. Build for customers</h3><p>Read the order, buy parts, fit them on the workbench, plug in every cable and power it on. Good builds earn tips and five-star reviews.</p></div>
+   <div class="card"><div class="ic">🌐</div><h3>2. Host clients</h3><p>Put tested PCs on your shelves, wire power and network, and sign game servers, websites, AI and streaming clients for income every second.</p></div>
+   <div class="card"><div class="ic">🗄️</div><h3>3. Assemble racks</h3><p>Install a cabinet, add a control module, then slide in compute, GPU and storage nodes, cooling and battery backup.</p></div>
+   <div class="card"><div class="ic">🎮</div><h3>4. Make consoles</h3><p>Pick a chip, memory, storage, cooler, power, shell and controller. Launch it, build it in your factory and fight rival consoles.</p></div>
+  </div></div></section>
+</div>
 
-<section id="features"><div class="wrap">
- <h2>From one PC to a data center</h2><p class="sub">Every server you run is a PC you built. Pick the parts, wire it up, test it, then rack it and rent it out.</p>
- <div class="feat">
-  <div><b>Build it by hand</b><p>Over 200 parts. Stand the case on the bench, spin it around, drop in the board, CPU, RAM, GPUs and drives.</p></div>
-  <div><b>Real cables, real ports</b><p>Every cable runs from its own numbered port. Plug the power into the wall and a USB into the test screen to boot it.</p></div>
-  <div><b>Your office PC runs the business</b><p>A full in-game desktop with apps for orders, the parts store, hosting contracts, servers, staff and the bank.</p></div>
-  <div><b>Seven offices</b><p>Start in your bedroom, then a garage, a warehouse, a data hall and beyond. Each one looks completely different.</p></div>
-  <div><b>Heat, power and hackers</b><p>Watch the temperature, don't trip the breaker, and fend off attacks on your network.</p></div>
-  <div><b>Made for PC</b><p>Rebindable keys, three save slots, graphics presets, full screen, and automatic updates.</p></div>
- </div>
-</div></section>
+<div class="pane" id="p-features"><section><div class="wrap"><div class="kick">Features</div><h2>What's in the game</h2><p class="sub">A real building sim at the bench, and a long tycoon game around it.</p>
+ <div class="grid">
+  <div class="card"><div class="ic">🔩</div><h3>Hands-on building</h3><p>Cases, boards, CPUs, coolers, memory, graphics cards, drives, power supplies, fans and lighting, each with its own model and ports.</p></div>
+  <div class="card"><div class="ic">🔌</div><h3>Real cable runs</h3><p>Drag each cable from its port on the power supply or board to the part it feeds. Miss one and it won't boot.</p></div>
+  <div class="card"><div class="ic">📅</div><h3>Years and research</h3><p>The calendar moves forward while you play. Each year brings new tech to research, so progress feels like an era, not a click.</p></div>
+  <div class="card"><div class="ic">🏢</div><h3>Seven locations</h3><p>Bedroom, garage, warehouse, data hall, bunker, orbital station and moon base. Each one is a full 3D room.</p></div>
+  <div class="card"><div class="ic">❄️</div><h3>Heat and power</h3><p>Watch your breaker and room temperature. Research hot and cold aisles, liquid loops and immersion tanks.</p></div>
+  <div class="card"><div class="ic">🧑‍💼</div><h3>Staff</h3><p>Hire cable runners, repair techs, sales reps, researchers, a factory crew and an operations manager. They all draw a wage.</p></div>
+  <div class="card"><div class="ic">📈</div><h3>Enterprise contracts</h3><p>Big companies rent whole racks for a long time and pay a large bonus at the end, if you keep the rack running.</p></div>
+  <div class="card"><div class="ic">🏆</div><h3>Events and trophies</h3><p>Heat waves, parts sales, viral moments, VIP customers and dozens of trophies that each boost your income for good.</p></div>
+  <div class="card"><div class="ic">🎮</div><h3>Controller, tooltips, tutorial</h3><p>Play with a gamepad, hover anything for details, and take the guided tour on your first game.</p></div>
+ </div></div></section></div>
 
-<section id="screens"><div class="wrap">
- <h2>Screenshots</h2><p class="sub">Captured in the game.</p>
+<div class="pane" id="p-racks"><section><div class="wrap">
+ <div class="split"><div class="txt"><div class="kick">Server racks</div><h2>Build racks module by module</h2><p class="sub">A rack takes one server spot but holds a whole cluster.</p><ul><li>Cabinets from a 12U wall mount to a 52U hyperscale frame</li><li>A <b>control module</b> is required. It has the power and network ports and runs a set number of nodes</li><li>Compute, GPU and storage nodes in 1U, 2U and 4U sizes</li><li>Cooling modules keep dense racks from cooking</li><li>Battery backups keep it running when the breaker trips</li><li>200 server parts that unlock with research over the years</li></ul></div><img src="img/rack.jpg" alt="Rack with modules"></div>
+ <div class="split rev"><div class="txt"><div class="kick">Consoles</div><h2>Design and sell your own console</h2><p class="sub">Assemble a prototype, see it in 3D, then mass-produce it.</p><ul><li>Board, chip, memory, storage, cooler, power supply, shell and controller: 200 console parts</li><li>Parts have to fit: the board limits the chip, the cooler must handle the heat and fit the shell</li><li>Set the price and watch demand, fans and rival launches</li><li>Assemble batches by hand, or hire a factory crew once you own a warehouse</li></ul></div><img src="img/console.jpg" alt="Console design screen"></div>
+ <div class="split"><div class="txt"><div class="kick">Research</div><h2>Tech moves with time</h2><p class="sub">Earn research points from orders, hosting and console sales. New nodes open up as each year arrives, so you can't rush to the end.</p><ul><li>Servers, consoles, cooling, business and lab branches</li><li>News headlines every year</li></ul></div><img src="img/research.jpg" alt="Research tree"></div>
+</div></section></div>
+
+<div class="pane" id="p-screens"><section><div class="wrap"><div class="kick">Screenshots</div><h2>Take a look</h2><p class="sub">Click any picture to see it bigger.</p>
  <div class="gal">
-  <figure><img src="img/bench.jpg" alt="A high end PC on the workbench" loading="lazy"><figcaption>Every part, cable and fan, modeled in 3D.</figcaption></figure>
-  <figure><img src="img/office-pc.jpg" alt="The in-game office PC desktop" loading="lazy"><figcaption>Run orders, the store and hosting from your office PC.</figcaption></figure>
-  <figure><img src="img/menu.jpg" alt="Main menu" loading="lazy"><figcaption>Three save slots. Pick up where you left off.</figcaption></figure>
-  <figure><img src="img/garage.jpg" alt="Garage with racks" loading="lazy"><figcaption>Fill the racks and watch the money roll in.</figcaption></figure>
- </div>
-</div></section>
+  <figure><img src="img/rack.jpg" alt=""><figcaption>A rack with its control module plugged in</figcaption></figure>
+  <figure><img src="img/console.jpg" alt=""><figcaption>Assembling a console prototype</figcaption></figure>
+  <figure><img src="img/research.jpg" alt=""><figcaption>The research tree</figcaption></figure>
+  <figure><img src="img/bench.jpg" alt=""><figcaption>Every cable plugs into a real port</figcaption></figure>
+  <figure><img src="img/garage.jpg" alt=""><figcaption>The garage, full of servers</figcaption></figure>
+  <figure><img src="img/office-pc.jpg" alt=""><figcaption>The office PC runs your business</figcaption></figure>
+  <figure><img src="img/locations.jpg" alt=""><figcaption>Seven places to grow into</figcaption></figure>
+  <figure><img src="img/menu.jpg" alt=""><figcaption>Main menu with three save slots</figcaption></figure>
+ </div></div></section></div>
 
-<section id="download"><div class="wrap">
- <div class="dlbox">
-  <div><h2>Download Rack Up</h2><p class="sub" style="margin:0" id="dlText">Get the Windows installer. The game checks for new versions and asks before updating.</p>
-   <div class="req"><span><b>System</b>Windows 10 or 11, 64-bit</span><span><b>Graphics</b>Any GPU from the last 10 years</span><span><b>Space</b>About 400 MB</span><span><b>Saves</b>Kept on your PC, with export and import</span></div></div>
-  <div><a class="btn dl" id="dlBtn2" href="https://github.com/ghostlygamer8856-glitch/rack-up-site/releases/latest">Download</a></div>
- </div>
- <p class="meta">Windows may show a "Windows protected your PC" box the first time, because the game isn't code-signed yet. Click <b>More info</b>, then <b>Run anyway</b>.</p>
-</div></section>
+<div class="pane" id="p-guide"><section><div class="wrap"><div class="kick">Guide</div><h2>Getting started</h2><p class="sub">The in-game tutorial covers the basics. Here's the short version, plus the controls.</p>
+ <ol class="steps"><li><b>Take an order.</b> Open the office PC (C), then Orders. Accept one.</li><li><b>Buy the parts</b> in the Store. Orange highlights show what fits.</li><li><b>Build it</b> on the workbench (B). Drag parts in, then plug every cable.</li><li><b>Power it on</b> to test, then ship it. Get paid, earn XP and research points.</li><li><b>Start hosting.</b> Send a PC to a shelf spot, plug in power and network, and sign clients.</li><li><b>Research Rack basics</b> and build your first rack. Then consoles, cooling and contracts.</li></ol>
+ <h3 style="margin:30px 0 12px">Keyboard and mouse</h3><div class="keys"><div>Move camera<kbd>W A S D</kbd></div><div>Rotate<kbd>Q E</kbd></div><div>Zoom<kbd>R F</kbd></div><div>Faster<kbd>Shift</kbd></div><div>Office PC<kbd>C</kbd></div><div>Workbench<kbd>B</kbd></div><div>Apps<kbd>1 to 0</kbd></div><div>Photo mode<kbd>P</kbd></div><div>Screenshot<kbd>F12</kbd></div><div>Menu<kbd>Esc</kbd></div><div>Spin PC on bench<kbd>Right drag</kbd></div><div>Pan<kbd>Middle drag</kbd></div></div>
+ <h3 style="margin:30px 0 12px">Controller</h3><div class="keys"><div>Cursor<kbd>Left stick</kbd></div><div>Click<kbd>A</kbd></div><div>Back<kbd>B</kbd></div><div>Turn camera<kbd>Right stick</kbd></div><div>Zoom<kbd>LT RT</kbd></div><div>Rotate<kbd>LB RB</kbd></div><div>Move camera<kbd>D-pad</kbd></div><div>Office PC<kbd>Y</kbd></div><div>Workbench<kbd>X</kbd></div><div>Menu<kbd>Start</kbd></div></div>
+ <h3 style="margin:30px 0 12px">Questions</h3>
+ <details><summary>My PC won't boot. Why?</summary><p>The panel on the right lists what's missing. Usually it's an unplugged cable, a cooler, or a power supply that's too small.</p></details>
+ <details><summary>How do I level up?</summary><p>Finish customer orders, hosting jobs, enterprise contracts and goals. Each level needs about 50% more XP than the last.</p></details>
+ <details><summary>My rack says it needs a control module.</summary><p>Every rack needs at least one. It has the power and network ports, and each one can run a set number of nodes. Add more for big racks.</p></details>
+ <details><summary>Where are my saves?</summary><p>On your PC. Use Menu, Settings, Saves to export a save file or import one.</p></details>
+ <details><summary>Windows says the app is from an unknown publisher.</summary><p>Click More info, then Run anyway. The game isn't code-signed yet.</p></details>
+</div></section></div>
 
-<section id="news"><div class="wrap">
- <h2>Updates</h2><p class="sub">What changed in each version.</p>
- <div class="notes" id="notes"><article><small>Loading release notes…</small></article></div>
-</div></section>
+<div class="pane" id="p-updates"><section><div class="wrap"><div class="kick">Updates</div><h2>Patch notes</h2><p class="sub">The game checks for new versions by itself and asks before it updates.</p><div class="notes" id="notes"><article><small>Loading…</small></article></div></div></section></div>
 
-<footer><div class="wrap">© <span id="yr"></span> Rack Up. An original game.</div></footer>
+<div class="pane" id="p-download"><section><div class="wrap"><div class="kick">Download</div><h2>Get Rack Up</h2><p class="sub" id="dlText">Free for Windows. It keeps itself up to date.</p>
+ <div class="dlbox"><div class="dlcard"><h3>Windows installer</h3><p style="color:var(--soft);margin:0 0 20px" class="dlMeta">Windows 10 and 11</p><a class="btn dl dlLink" href="https://github.com/ghostlygamer8856-glitch/rack-up-site/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg><span>Download</span></a>
+  <ul class="req"><li><b>System</b>Windows 10 or 11, 64-bit</li><li><b>Graphics</b>Anything from the last 8 years. Integrated works on Low or Medium</li><li><b>Disk</b>About 300 MB</li><li><b>Controller</b>Optional, any Xbox-style gamepad</li></ul></div>
+  <div class="dlcard"><h3>No install</h3><p style="color:var(--soft)">Play the same game in your browser. Saves stay in that browser.</p><a class="btn alt" href="play/">Play in the browser</a>
+  <h3 style="margin-top:26px">Installing</h3><ol class="steps" style="margin-top:12px"><li>Run the installer.</li><li>If Windows warns you, click More info, then Run anyway.</li><li>Start Rack Up from the Start menu.</li></ol></div></div>
+</div></section></div>
+</main>
+<div id="lb"><img alt=""></div>
+<footer><div class="wrap"><span>© <span id="yr"></span> Rack Up. Made with three.js.</span><span>Music and sounds are CC0. See the credits in the game.</span></div></footer>
 <script>
-const REPO='ghostlygamer8856-glitch/rack-up-site';
-document.getElementById('yr').textContent=new Date().getFullYear();
+const REPO='ghostlygamer8856-glitch/rack-up-site',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$('#yr').textContent=new Date().getFullYear();
+/* tabs: one page per hash, no reloads */
+const show=()=>{const t=(location.hash||'#home').slice(1),ok=$('#p-'+t)?t:'home';$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+ok));$$('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===ok));window.scrollTo({top:0})};
+addEventListener('hashchange',show);show();
+/* screenshot lightbox */
+$$('.gal figure').forEach(f=>f.onclick=()=>{$('#lb img').src=f.querySelector('img').src;$('#lb').classList.add('on')});$('#lb').onclick=()=>$('#lb').classList.remove('on');
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-fetch(`https://api.github.com/repos/${REPO}/releases?per_page=8`).then(r=>r.ok?r.json():Promise.reject()).then(rs=>{
- rs=rs.filter(r=>!r.draft&&!r.prerelease);
- const n=document.getElementById('notes');
+fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`).then(r=>r.ok?r.json():Promise.reject()).then(rs=>{
+ rs=rs.filter(r=>!r.draft&&!r.prerelease);const n=$('#notes');
  if(!rs.length){n.innerHTML='<article><small>The first release is on its way.</small></article>';return}
- const L=rs[0],exe=L.assets.find(a=>/\.exe$/i.test(a.name)&&!/blockmap/i.test(a.name));
- if(exe){for(const id of['dlBtn','dlBtn2'])document.getElementById(id).href=exe.browser_download_url;
-  document.getElementById('dlMeta').textContent=`Version ${L.tag_name.replace(/^v/,'')} · ${(exe.size/1048576).toFixed(0)} MB · Windows 10 and 11 · updates itself`;
-  document.getElementById('dlText').textContent=`Version ${L.tag_name.replace(/^v/,'')}, released ${new Date(L.published_at).toLocaleDateString()}. The game checks for new versions and asks before updating.`}
- n.innerHTML=rs.map(r=>`<article><h3>${esc(r.name||r.tag_name)}</h3><small>${new Date(r.published_at).toLocaleDateString()}</small>${r.body?`<pre>${esc(r.body)}</pre>`:''}</article>`).join('');
-}).catch(()=>{document.getElementById('notes').innerHTML=`<article><small>See all versions on <a href="https://github.com/${REPO}/releases">GitHub</a>.</small></article>`});
+ const L=rs[0],exe=L.assets.find(a=>/\.exe$/i.test(a.name)&&!/blockmap/i.test(a.name)),v=L.tag_name.replace(/^v/,'');
+ if(exe){$$('.dlLink').forEach(a=>{if(!a.classList.contains('hdl')&&a.closest('#p-download,.hero'))a.href=exe.browser_download_url});
+  $$('.dlMeta').forEach(m=>m.textContent=`Version ${v} · ${(exe.size/1048576).toFixed(0)} MB · Windows 10 and 11 · updates itself`);
+  $('#dlText').textContent=`Version ${v}, released ${new Date(L.published_at).toLocaleDateString()}. Free, and it keeps itself up to date.`}
+ n.innerHTML=rs.map((r,i)=>`<article><h3>${esc(r.name||r.tag_name)}${i?'':'<span class="new">Latest</span>'}</h3><small>${new Date(r.published_at).toLocaleDateString()}</small>${r.body?`<pre>${esc(r.body)}</pre>`:''}</article>`).join('');
+}).catch(()=>{$('#notes').innerHTML=`<article><small>See all versions on <a href="https://github.com/${REPO}/releases">GitHub</a>.</small></article>`});
 </script>
 </body></html>
