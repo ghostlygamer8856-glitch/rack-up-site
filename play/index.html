@@ -30,6 +30,15 @@ b{font-weight:700}small{font-size:13px;color:var(--soft)}p{margin:0 0 10px}[hidd
 #pcur{position:fixed;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0008,0 2px 8px #0008;z-index:70;pointer-events:none}
 #hyr{font-size:11px;font-weight:800;letter-spacing:.06em;color:#7fd8c9;background:#ffffff14;border:1px solid #ffffff22;border-radius:6px;padding:1px 6px;align-self:center}
 .tyr{font-weight:700;opacity:.85;padding:0 4px}
+#pinn{position:fixed;right:14px;top:64px;z-index:500!important;width:270px;max-height:60vh;overflow:auto;z-index:8;color:#eef6f5;background:linear-gradient(160deg,#2a2610ee,#1a170aee);border:1px solid #f2d36b44;border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 10px 30px #0007}
+#pinn .ph{font-weight:800;color:#f2d36b;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+#pinn small,#pinn p{color:#d8d2b0}#pinn .need span{background:#ffffff18;color:#fff}
+.nt{padding:8px 0;border-bottom:1px solid var(--line,#0002)}.nt b,.nt small{display:block}
+.nh{align-items:center;gap:10px}.pinb{margin-left:auto}.pinb.on{background:#f2d36b;color:#222}
+#pinn .pinb{padding:2px 8px;font-size:12px}
+.m-pc #pinn{top:14px}
+.big.cs span{font-size:12px}.big.cs b{font-size:16px}
+.crow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line,#0002)}.crow>div{flex:1}.crow>div small{display:block}.crow button{flex:0 0 auto;width:auto;padding:6px 12px}
 </style></head><body class="m-room">
 <style>
 #app{height:100%;display:flex}#view{flex:1;position:relative;overflow:hidden}
@@ -5777,10 +5786,11 @@ const img=id=>`<img src="${TH[id]||''}" alt="">`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const newO=()=>S.orders.filter(o=>!o.st).length;
 /* ---------- desktop ---------- */
-const I={research:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/>',cons:'<path d="M3 9a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM7 12h4M9 10v4M15 11h.01M17 13h.01"/>',store:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',orders:'<path d="M3 7l9 6 9-6M3 6h18v13H3z"/>',hosting:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',servers:'<path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01"/>',prints:'<path d="M4 4h16v16H4zM4 10h16M10 10v10"/>',biz:'<path d="M4 21V5l8-2v18M12 9h8v12M8 8h.01M8 12h.01M8 16h.01M16 13h.01M16 17h.01"/>',bank:'<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
+const I={notes:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 15h7M9 19h4"/>',research:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/>',cons:'<path d="M3 9a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM7 12h4M9 10v4M15 11h.01M17 13h.01"/>',store:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/>',orders:'<path d="M3 7l9 6 9-6M3 6h18v13H3z"/>',hosting:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',servers:'<path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01"/>',prints:'<path d="M4 4h16v16H4zM4 10h16M10 10v10"/>',biz:'<path d="M4 21V5l8-2v18M12 9h8v12M8 8h.01M8 12h.01M8 16h.01M16 13h.01M16 17h.01"/>',bank:'<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
 const APP={
+ notes:{n:'Notes',c:'#c9a227',w:500,h:540,t:()=>[['n','My orders']]},
  orders:{n:'Orders',c:'#1c6fd1',w:820,h:560,t:()=>[['in','Inbox'+(newO()?` (${newO()})`:'')],['act',`Building (${acts().length}/${maxAct()})`],['ship','Shipping'],['rev','Reviews']]},
- store:{n:'Store',c:'#d9480f',w:880,h:600,t:()=>[['new','New parts'],['used','Used market'],['srv','Server parts'],['cpt','Console parts'],['own','My spares'],['gear','Room gear'],['sale',`For sale${S.list.length?` (${S.list.length})`:''}`]]},
+ store:{n:'Store',c:'#d9480f',w:880,h:600,t:()=>[['new','New parts'],['cart',`Cart${(st.cart||[]).length?` (${st.cart.length})`:''}`],['used','Used market'],['srv','Server parts'],['cpt','Console parts'],['own','My spares'],['gear','Room gear'],['sale',`For sale${S.list.length?` (${S.list.length})`:''}`]]},
  hosting:{n:'Hosting',c:'#12784f',w:720,h:540,t:()=>[['off',`Offers (${S.offers.length})`],['con','Contracts'],['ent',`Enterprise${(S.entO||[]).length?` (${S.entO.length})`:''}`]]},
  servers:{n:'Servers',c:'#394a6b',w:800,h:560,t:()=>[['ov','Performance'],['ma',`Machines (${S.srv.length}/${slots()})`],['rk','Racks']]},
  prints:{n:'Blueprints',c:'#2a7fa8',w:680,h:500,t:()=>[['b','My blueprints']]},
@@ -5807,9 +5817,9 @@ const owns=()=>{const m={};S.inv.forEach(p=>m[p.t]=(m[p.t]||0)+1);return m};
 const misfit=p=>{const b=S.bench.board&&P[S.bench.board.t];return b&&p.cat==='cpu'&&p.k!==b.k?`Needs an ${p.k} board, yours is ${b.k}`:p.cat==='board'&&S.bench.cpu&&P[S.bench.cpu.t].k!==p.k?`Won't fit your ${P[S.bench.cpu.t].k} CPU`:''};
 const prod=(p,btn,x='',o)=>`<div class="pc">${img(p.id)}<div><b>${p.n}</b><small>${spec(p)}</small>${x}${o?`<small class="okt">You have ${o}</small>`:''}${btn}</div></div>`;
 const tail=o=>Math.ceil(o.ttl/60)+' min left';
-const BODY={research:w=>resUI(w),cons:w=>consUI(w),
- store(w){if(w.tab==='srv')return spStoreUI();if(w.tab==='cpt')return cpStoreUI();let h='';const o=owns();if(w.tab==='new'){h=`<div class="cats">${CATS.map(c=>`<button data-a="cat ${c[0]}" class="${st.cat===c[0]&&!st.q?'on':''}">${c[1]}</button>`).join('')}</div>`;const q=st.q.trim().toLowerCase();let l=ALL.filter(p=>p.l<=S.lvl+2&&(q?p.n.toLowerCase().includes(q):p.cat===st.cat)&&!(st.fit&&misfit(p)));const key={price:p=>p.$,new:p=>-p.l,power:p=>-(p.s||p.c||p.g||p.t||p.w||p.st||p.air||0)}[st.sort];l.sort((a,b)=>(a.l>S.lvl)-(b.l>S.lvl)||key(a)-key(b));
-   const more=ALL.filter(p=>p.l>S.lvl+2&&p.cat===st.cat).length;return h+`<div class="grid">${l.map(p=>p.l>S.lvl||!pcOk(p)?`<div class="pc lock">${img(p.id)}<div><b>${p.n}</b><small>${p.l>S.lvl?`Unlocks at level ${p.l}`:(n=>n?(yearNow()<n.yr?`Needs ${n.n} (from ${n.yr})`:`Research ${n.n} first`):'Locked')(RTI[pcRes(p)])}</small><small>${fmt(p.$)}</small></div></div>`:prod(p,buyB('buy '+p.id,price(p)),misfit(p)?`<small class="badt">${misfit(p)}</small>`:'',o[p.id])).join('')||'<p>Nothing matches that.</p>'}</div>${more&&!q?`<p style="margin-top:14px">${more} more unlock at higher levels.</p>`:''}`}
+const BODY={research:w=>resUI(w),notes:w=>notesUI(true),cons:w=>consUI(w),
+ store(w){if(w.tab==='cart')return cartUI();if(w.tab==='srv')return spStoreUI();if(w.tab==='cpt')return cpStoreUI();let h='';const o=owns();if(w.tab==='new'){h=`<div class="cats">${CATS.map(c=>`<button data-a="cat ${c[0]}" class="${st.cat===c[0]&&!st.q?'on':''}">${c[1]}</button>`).join('')}</div>`;const q=st.q.trim().toLowerCase();let l=ALL.filter(p=>p.l<=S.lvl+2&&(q?p.n.toLowerCase().includes(q):p.cat===st.cat)&&!(st.fit&&misfit(p)));const key={price:p=>p.$,new:p=>-p.l,power:p=>-(p.s||p.c||p.g||p.t||p.w||p.st||p.air||0)}[st.sort];l.sort((a,b)=>(a.l>S.lvl)-(b.l>S.lvl)||key(a)-key(b));
+   const more=ALL.filter(p=>p.l>S.lvl+2&&p.cat===st.cat).length;return h+`<div class="grid">${l.map(p=>p.l>S.lvl||!pcOk(p)?`<div class="pc lock">${img(p.id)}<div><b>${p.n}</b><small>${p.l>S.lvl?`Unlocks at level ${p.l}`:(n=>n?(yearNow()<n.yr?`Needs ${n.n} (from ${n.yr})`:`Research ${n.n} first`):'Locked')(RTI[pcRes(p)])}</small><small>${fmt(p.$)}</small></div></div>`:prod(p,`<button class="go cadd" data-a="cadd ${p.id}">Add to cart · ${fmt(price(p))}</button>`,misfit(p)?`<small class="badt">${misfit(p)}</small>`:'',o[p.id])).join('')||'<p>Nothing matches that.</p>'}</div>${more&&!q?`<p style="margin-top:14px">${more} more unlock at higher levels.</p>`:''}`}
   if(w.tab==='used')return`<p>Cheap and untested. Some are dead, and you only find out on the test screen. New listings in ${Math.ceil(S.usedT||0)} seconds.</p><div class="grid">${S.used.map((u,i)=>prod(P[u.t],buyB('used '+i,u.$),`<small>${fmt(P[u.t].$)} new</small>`)).join('')}</div>`;
   if(w.tab==='gear')return`<p>Every server needs one outlet and one network port. Each of these adds four. This office has room for ${gearMax()} of each.</p><div class="grid">${[['pw','strip','Power strip','outlets'],['nw','switch','Network switch','ports']].map(([k,i,n,u])=>`<div class="pc">${img(i)}<div><b>${n}</b><small>4 ${u}</small><small class="okt">You have ${S.gear[k]}, using ${S.srv.filter(s=>s[k]!==null).length} of ${gearN(k)} ${u}</small>${S.gear[k]>=gearMax()?'<small>No more room here</small>':buyB('gear '+k,gearCost(k))}</div></div>`).join('')}</div>`;
   if(w.tab==='own'){const iv={};S.inv.forEach(p=>(iv[p.t+(p.known&&p.dead?'!':'')]??=[]).push(p));return(S.inv.length>1?`<p class="row"><span class="sp">${S.inv.length} spare parts</span><button data-a="lot">Sell everything for ${fmt(Math.round(S.inv.reduce((a,p)=>a+val(p),0)*.9))}</button></p>`:'')+(S.inv.length?`<div class="grid">${Object.entries(iv).map(([k,l])=>prod(P[l[0].t],`<button data-a="dump ${S.inv.indexOf(l[0])}">Sell one, ${fmt(val(l[0]))}</button>`,k.endsWith('!')?'<small class="badt">Dead</small>':'',l.length)).join('')}</div>`:'<p>No spares. Anything you buy waits here until you build with it.</p>')}
@@ -5820,7 +5830,7 @@ const BODY={research:w=>resUI(w),cons:w=>consUI(w),
   return`<div class="big"><span>Shop rating<b>${S.rep.toFixed(1)} ★</b></span><span>Orders done<b>${S.done.sold}</b></span><span>Perfect scores<b>${S.done.five||0}</b></span></div>${S.revs.map(r=>`<div class="li"><div><b>${r.n}</b><small>${r.s}</small></div><b>${'★'.repeat(r.r)}</b></div>`).join('')||'<p>No reviews yet.</p>'}<p style="margin-top:12px">Finish early, run cool, add style and beat the specs for better scores and tips.</p>`},
  hosting(w){if(w.tab==='ent')return entUI();if(w.tab==='off')return S.offers.length?S.offers.map(o=>`<div class="li"><div><b>${o.n}</b><small>${JOBS[o.ty][0]}. Needs ${req(o.r)}</small><small class="okt">${fmt(o.pay*mult())}/s for ${Math.round(o.len/6)/10} min</small></div><button data-a="sign ${o.id}" class="${bestFor(o)?'go':'no'}">Sign</button></div>`).join(''):'<p>New clients are on the way.</p>';
   const l=S.srv.flatMap(s=>s.jobs.map(j=>[s,j]));return l.length?l.map(([s,j])=>`<div class="li"><div><b>${j.n}</b><small>${JOBS[j.ty][0]} on server ${s.id}</small><div class="bar"><u style="width:${Math.round((1-j.left/j.len)*100)}%"></u></div></div><b>${fmt(jp(s,j))}/s</b></div>`).join(''):'<p>No contracts running. Sign one from Offers.</p>'},
- servers(w){if(w.tab==='rk')return rackListUI();if(w.tab==='ov')return`<div class="big"><span>Hosting income<b>${fmt(Math.max(0,S.rate))}/s</b></span><span>Power<b>${num(Math.round(now.w))} W</b></span><span>Room<b>${Math.round(now.amb)}°C</b></span></div><h2>Income</h2>${spark(hist.r,'#12784f')}<h2>Power draw, limit ${num(powCap())} W</h2>${spark(hist.w,'#d9480f',now.w>powCap()*.4?powCap():0)}<h2>Room temperature</h2>${spark(hist.t,'#1c6fd1')}`;
+ servers(w){if(w.tab==='rk')return rackListUI();if(w.tab==='ov')return`<div class="big"><span>Hosting income<b>${fmt(Math.max(0,S.rate))}/s</b></span><span>Power<b>${num(Math.round(now.w))} W</b></span><span>Room<b>${Math.round(now.amb)}°C</b></span></div><h2>Income</h2>${spark(hist.r,'#12784f')}<h2>Power draw, limit ${num(powCap())} W</h2>${spark(hist.w,'#d9480f',powCap())}<p>${num(Math.max(0,Math.round(powCap()-now.w)))} W left before the breaker trips.</p><h2>Room temperature</h2>${spark(hist.t,'#1c6fd1')}`;
   return S.srv.length?S.srv.map(s=>{const c=cap(s),l=left(s);return`<div class="li"><div><b>${s.rack?`Rack ${s.id}: ${SP[s.rack.cab].n}, ${c.nodes} nodes`:`Server ${s.id}: ${P[s.b.cpu.t].n}${s.b.gpu.length?`, ${s.b.gpu.length}x ${P[s.b.gpu[0].t].n}`:''}`}</b><small class="${live(s)?'okt':'badt'}">${stateOf(s)}, ${Math.round(s.temp)}°C, ${fmt(s.jobs.reduce((a,j)=>a+jp(s,j),0))}/s</small><small>Free: ${num(Math.max(0,l.cpu))} compute, ${c.gpu?num(Math.max(0,l.gpu))+' graphics, ':''}${Math.max(0,l.ram)} GB, ${num(Math.max(0,l.tb))} TB</small><div class="bar"><u style="width:${Math.round((s.u||0)*100)}%"></u></div></div><div class="row">${s.down?`<button class="go" data-a="boot ${s.id}">Reboot</button>`:''}<button data-a="sel ${s.id}">Show me</button></div></div>`}).join(''):'<p>No servers yet. Build a PC on the workbench and send it to the rack.</p>'},
  prints(){return`<p>Save a tested PC from the workbench. Your assembler can then build copies of the main one.</p>${S.bps.length?`<div class="cards">${S.bps.map((k,i)=>`<div class="of"><div><b>${esc(k.name||'Blueprint '+(i+1))}</b>${S.bpi===i?'<small class="okt">Main blueprint</small>':''}<small>${P[k.cpu].n}${k.gpu.length?`, ${k.gpu.length}x ${P[k.gpu[0]].n}`:''}, ${k.ram.reduce((a,t)=>a+P[t].g,0)} GB</small><small>${fmt(bpCost(k))} in parts</small><div class="row" style="padding:6px 0 0">${S.staff.asm?buyB('bpn '+i,bpCost(k),'Build one'):''}${S.bpi!==i?`<button data-a="main ${i}">Make main</button>`:''}<button data-a="bpdel ${i}">Delete</button></div></div></div>`).join('')}</div>`:'<p>Nothing saved yet.</p>'}${S.staff.asm?`<h2>Assembly line</h2><button data-a="auto">Fill empty slots with the main blueprint: ${S.auto?'on':'off'}</button>`:'<p style="margin-top:12px">Hire an assembler in Business to build copies.</p>'}`},
  biz(w){if(w.tab==='of')return`<div class="cards">${LOC.map((l,i)=>`<div class="of">${offArt(i)}<div><b>${l.n}</b><small>${l.d}</small><small>${l.rows*4} server slots${l.m?`, clients pay ${l.m}x`:''}</small>${i<S.loc?'<small>You moved out</small>':i===S.loc?'<small class="okt">You are here</small>':i===S.loc+1?buyB('loc',l.$,'Move in for '+fmt(l.$)):`<small>${fmt(l.$)}</small>`}</div></div>`).join('')}</div>`;
@@ -5993,11 +6003,17 @@ const has=id=>!id||!!(S.res&&S.res[id]);
 const rnState=r=>has(r.id)?'done':yearNow()<r.yr?'year':r.req.some(q=>!has(q))?'req':'open';
 const rpM=()=>(1+(has('grants')?.3:0))*(1+(has('labs2')?.5:0))*(has('quantum')?2:1);
 const rp=n=>{S.rp=(S.rp||0)+n*rpM()};
+const freeGen0=()=>{for(const b in BR){const g=BR[b][1];if(has(g==='Servers'?'racks':'conlab'))S.res[b+'0']=1}};
+const rCount=()=>(S.staff.lab?1:0)+(S.rx||0)+(S.staff.lab2?4:0);
+const rpBase=()=>(((S.staff.lab?1:0)+(S.rx||0))*.12+(S.staff.lab2?.4:0))*(1+S.lvl*.08);
+const rxCost=()=>Math.round(6000*1.45**((S.rx||0)+1));
+A.rxhire=()=>{if(!S.staff.lab){toast('Hire your first researcher in Business, Staff.','bad');return}if(pay(rxCost())){S.rx=(S.rx||0)+1;beep('cash');toast(`Hired researcher #${S.rx+1}.`,'good');ui()}};
+A.rxfire=()=>{if((S.rx||0)>0){S.rx--;toast('Let one researcher go.');ui()}};
 const coolM=()=>1+RTREE.filter(r=>r.ac&&has(r.id)).reduce((a,r)=>a+r.ac,0);
 const rackCool=()=>RTREE.filter(r=>r.rk&&has(r.id)).reduce((a,r)=>a+r.rk,0);
 const billM=()=>has('freecool')?.85:1;
 const wageM=()=>has('hr')?.75:1;
-A.research=id=>{const r=RTI[id];if(!r||rnState(r)!=='open')return;if((S.rp||0)<r.rp){toast('Not enough research points yet.','bad');return}S.rp-=r.rp;S.res[id]=1;beep('level');toast(`Researched ${r.n}.`,'good');xp(10);S.gen=S.gen;STC.clear();if(r.ac)now.amb=now.amb;
+A.research=id=>{const r=RTI[id];if(!r||rnState(r)!=='open')return;if((S.rp||0)<r.rp){toast('Not enough research points yet.','bad');return}S.rp-=r.rp;S.res[id]=1;freeGen0();beep('level');toast(`Researched ${r.n}.`,'good');xp(10);S.gen=S.gen;STC.clear();if(r.ac)now.amb=now.amb;
  if(id==='conlab'){const w=wins.find(w=>w.id==='cons');if(w)w.tab='de'}};
 /* news headlines: one per year, made-up companies and events */
 const NEWS=['Dial-up is officially dead, says nobody who still uses it.','Phones with cameras are everywhere. Storage demand spikes.','Social networks explode. Everyone wants web hosting.','A new video site streams cats all day. Bandwidth bills soar.',
@@ -6009,8 +6025,8 @@ const NEWS=['Dial-up is officially dead, says nobody who still uses it.','Phones
  'Fusion power plants come online. Electricity gets cheaper.','Every home has its own tiny server. Somehow you still sell more.','Computers now design better computers.','The internet reaches Mars. Ping is terrible.'];
 function yearTick(dt){const y0=yearNow();S.year=(S.year||Y0)+dt/YLEN;const y=yearNow();if(y!==y0){const n=NEWS[(y-Y0-1)%NEWS.length];S.news=[{y,n},...(S.news||[])].slice(0,30);
   const fresh=RTREE.filter(r=>r.yr===y&&!has(r.id)).map(r=>r.n);toast(`It's ${y}. ${n}`,'good');if(fresh.length)setTimeout(()=>toast(`New research: ${fresh.slice(0,3).join(', ')}${fresh.length>3?` and ${fresh.length-3} more`:''}.`),2600);beep('level')}
- if(S.staff.lab)rp(dt*.12*(1+S.lvl*.08));if(S.staff.lab2)rp(dt*.4*(1+S.lvl*.08));
- /* wages */const wg=Object.keys(S.staff).reduce((a,k)=>a+(STAFF[k]?STAFF[k][2]*.0006:0),0)*wageM();if(wg){S.cash=Math.max(0,S.cash-wg*dt);now.wage=wg}else now.wage=0;
+ rp(dt*rpBase());
+ /* wages */const wg=(Object.keys(S.staff).reduce((a,k)=>a+(STAFF[k]?STAFF[k][2]*.0006:0),0)+(S.rx||0)*3.6)*wageM();if(wg){S.cash=Math.max(0,S.cash-wg*dt);now.wage=wg}else now.wage=0;
  entTick(dt)}
 /* ---------- enterprise contracts: long, big jobs that run on one rack ---------- */
 const ENTN=['Northwind Freight','Bluepeak Bank','Halcyon Health','Kestrel Air','Ironleaf Foods','Orbitline Media','Quillstone Insurance','Redwater Energy','Silverlake Retail','Tidewell Shipping','Vantor Robotics','Zephyr Games','Maplecrest Schools','Lumen City Council','Crowfoot Labs','Brightway Telecom'];
@@ -6028,7 +6044,7 @@ A.esign=id=>{const o=(S.entO||[]).find(o=>o.id==id);if(!o)return;if(entN()>=entM
 /* ---------- research app ---------- */
 const GRPS=['PC','Servers','Consoles','Cooling','Business','Lab'];
 function resUI(w){const y=yearNow(),frac=(S.year||Y0)-y;
- const head=`<div class="big"><span>Year<b>${y}</b><i class="ybar"><u style="width:${Math.round(frac*100)}%"></u></i></span><span>Research points<b>${num(Math.floor(S.rp||0))}</b></span><span>Researched<b>${Object.keys(S.res||{}).length}/${RTREE.length}</b></span></div>`;
+ const head=`<div class="big"><span>Year<b>${y}</b><i class="ybar"><u style="width:${Math.round(frac*100)}%"></u></i></span><span>Research points<b>${num(Math.floor(S.rp||0))}</b></span><span>Researched<b>${Object.keys(S.res||{}).length}/${RTREE.length}</b></span><span>Research speed<b>${(rpBase()*rpM()).toFixed(2)} RP/s</b></span><span>Researchers<b>${rCount()}</b></span></div><div class="row">${S.staff.lab?`${buyB('rxhire',rxCost(),'Hire another researcher')}${S.rx?'<button data-a="rxfire">Let one go</button>':''}<small>Each extra researcher adds ${(.12*(1+S.lvl*.08)*rpM()).toFixed(2)} RP/s and costs $3.60/s in wages.</small>`:'<small>Hire a Researcher in Business, Staff to start earning research points over time.</small>'}</div>`;
  if(w.tab==='news')return head+((S.news||[]).length?(S.news||[]).map(n=>`<div class="li"><div><b>${n.y}</b><small>${n.n}</small></div></div>`).join(''):'<p>Headlines show up here as the years go by.</p>');
  const g=w.tab==='tr'?GRPS[st.rg||0]:GRPS[0];
  return head+`<div class="cats">${GRPS.map((q,i)=>`<button data-a="rg ${i}" class="${(st.rg||0)===i?'on':''}">${q}</button>`).join('')}</div><div class="rtree">${RTREE.filter(r=>r.grp===g).map(r=>{const s=rnState(r);
@@ -6144,7 +6160,7 @@ A.rkfill=(sid,k)=>{const s=get(+sid);if(!s?.rack)return;const l=SPL.filter(p=>p.
 A.rkapart=sid=>{const s=get(+sid);if(!s?.rack)return;for(const t of s.rack.mods)S.sp[t]=spOwn(t)+1;S.sp[s.rack.cab]=spOwn(s.rack.cab)+1;if(s.jobs.length)toast(`${s.jobs.length} hosting job(s) were cancelled.`,'bad');moveOut(s);beep('off');toast('The cabinet and its modules are back in your spares.')};
 A.spk=k=>{st.spk=k};
 /* 1.2 racks were PCs times N; turn them into real cabinets and give their PC parts back */
-function rackFix(){S.sp??={};S.res??={};if(!S.pcres){for(const b of ['pcc','pcg','pcm','pcx'])for(let g=1;g<=5;g++)if(g*4+1<=S.lvl)S.res[b+g]=1;S.pcres=1}S.year??=2005;S.rp??=0;
+function rackFix(){S.sp??={};S.res??={};if(!S.pcres){for(const b of ['pcc','pcg','pcm','pcx'])for(let g=1;g<=5;g++)if(g*4+1<=S.lvl)S.res[b+g]=1;S.pcres=1}if(S.res.racks)'cab ctl cn gn sn cl ups'.split(' ').forEach(b=>S.res[b+'0']=1);if(S.res.conlab)'cchip cmem csto cshell ccool cpsu cpad cboard'.split(' ').forEach(b=>S.res[b+'0']=1);S.year??=2005;S.rp??=0;
  for(const s of S.srv){if(s.rk>1&&s.b&&!s.rack){S.inv.push(...parts(s.b));const n=s.rk;s.b=null;delete s.rk;s.rack={cab:'sc6',mods:['ct0',...Array(n).fill('cn2d')]};S.res.racks=1;S.res.cab0=S.res.cab1=S.res.ctl0=S.res.cn0=1}delete s.rk}
  if(S.con?.cons?.length&&!S.res.conlab){S.res.conlab=1;for(const b of['cboard','cchip','cmem','csto','ccool','cpsu','cshell','cpad'])S.res[b+'0']=1}}
 /* ---------- UI pieces ---------- */
@@ -6351,13 +6367,42 @@ function padStep(dt){if(gpI===null||!navigator.getGamepads)return;const g=naviga
  gpPrev=g.buttons.map(b=>b.pressed)}
 tipHud();
 
+/* ---------- notes app: your active orders, can be pinned to the top right ---------- */
+function notesUI(inApp){const l=S.orders.filter(o=>o.st===1),inb=S.orders.filter(o=>!o.st).length;
+ const pin=`<button class="pinb ${PREF.pin?'on':''}" data-a="pin" data-tip="${PREF.pin?'Unpin':'Pin to the top right of the screen'}">${PREF.pin?'Unpin':'Pin'}</button>`;
+ const body=l.length?l.map(o=>`<div class="nt"><b>${esc(o.what)}</b><small>${esc(o.n)} · pays ${fmt(opay(o))}</small>${needs(o)}</div>`).join(''):'<p>No orders being built. Accept one in Orders and it shows up here.</p>';
+ return`<div class="row nh"><b>Building ${l.length}/${maxAct()}</b>${inb?`<small>${inb} new in inbox</small>`:''}${pin}</div>${body}`}
+A.pin=()=>{PREF.pin=!PREF.pin;savePref&&savePref();pinDraw();ui()};
+function pinDraw(){let e=$('pinn');if(!e){e=document.createElement('div');e.id='pinn';document.body.appendChild(e)}
+ const show=PREF.pin&&!document.body.classList.contains('menu-on');e.hidden=!show;if(show)setHtml(e,`<div class="ph">Notes</div>`+notesUI(false))}
+setInterval(pinDraw,1000);
+/* pressing an open app's button or key again minimizes it */
+{const ap=A.app;A.app=k=>{const w=wins.find(w=>w.id===k),top=wins.filter(w=>!w.min).sort((a,b)=>b.z-a.z)[0];if(w&&!w.min&&w===top&&mode==='pc'){w.min=true;lay();return}ap(k)}}
+
+/* ---------- shopping cart for PC parts ---------- */
+A.cadd=t=>{(st.cart||=[]).push(t);beep('off');toast(`Added ${P[t].n} to cart. ${st.cart.length} item${st.cart.length>1?'s':''}, ${fmt(cartTot())}.`);ui()};
+A.crem=i=>{st.cart.splice(+i,1);ui()};
+A.cclear=()=>{st.cart=[];ui()};
+const cartTot=()=>(st.cart||[]).reduce((a,t)=>a+price(P[t]),0);
+A.cbuy=()=>{const c=st.cart||[];if(!c.length)return;if(!pay(cartTot())){toast('Not enough cash for the whole cart.','bad');return}c.forEach(t=>S.inv.push(mk(t)));beep('cash');toast(`Bought ${c.length} part${c.length>1?'s':''}.`,'good');st.cart=[];ui()};
+function cartUI(){const c=st.cart||[];if(!c.length)return'<p>Your cart is empty. Add parts from New parts.</p>';
+ const ps=c.map(t=>P[t]),g=k=>ps.filter(p=>p.cat===k),cpu=g('cpu')[0],bd=g('board')[0],psu=g('psu')[0];
+ const W=ps.reduce((a,p)=>a+(p.cat!=='psu'&&p.w?p.w:0),0),warn=[];
+ if(cpu&&bd&&cpu.k!==bd.k)warn.push(`${cpu.n} needs a ${cpu.k} board, but ${bd.n} is ${bd.k}.`);
+ if(psu&&W&&psu.w<W+60)warn.push(`${psu.n} gives ${psu.w} W, the parts here need about ${W+60} W.`);
+ const cats=CATS.filter(k=>g(k[0]).length).map(k=>`<span>${k[1]}<b>${g(k[0]).length}</b></span>`).join('');
+ return`<div class="big"><span>Items<b>${c.length}</b></span><span>Total<b>${fmt(cartTot())}</b></span>${W?`<span>Power use<b>${num(W)} W</b></span>`:''}</div>
+ <div class="big cs">${cats}</div>${warn.map(x=>`<p class="badt">${x}</p>`).join('')}
+ ${ps.map((p,i)=>`<div class="crow"><div><b>${p.n}</b><small>${spec(p)}</small></div><b>${fmt(price(p))}</b><button data-a="crem ${i}">Remove</button></div>`).join('')}
+ <div class="row"><button class="go" data-a="cbuy">Check out · ${fmt(cartTot())}</button><button data-a="cclear">Empty cart</button></div>`}
+
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.3.2';
+const NAT=window.rackNative||null,VERSION='1.3.3';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
 const APPK=['orders','store','hosting','servers','prints','biz','bank','set','cons','research'];
-const KA=[['bench','Workbench','b'],['pc','Office PC','c'],...APPK.map((k,i)=>['app_'+k,APP[k].n,String((i+1)%10)]),['fwd','Move camera forward','w',1],['back','Move camera back','s',1],['lt','Move camera left','a',1],['rt','Move camera right','d',1],['rotL','Rotate left (camera, or PC on bench)','q',1],['rotR','Rotate right (camera, or PC on bench)','e',1],['zin','Zoom in','r',1],['zout','Zoom out','f',1],['home','Reset camera','h'],['photo','Photo mode','p'],['shot','Save screenshot','F12'],['mute','Sound on or off','m'],['full','Full screen','F11'],['save','Save now','F5']];
+const KA=[['bench','Workbench','b'],['pc','Office PC','c'],...APPK.map((k,i)=>['app_'+k,APP[k].n,String((i+1)%10)]),['app_notes','Notes','n'],['fwd','Move camera forward','w',1],['back','Move camera back','s',1],['lt','Move camera left','a',1],['rt','Move camera right','d',1],['rotL','Rotate left (camera, or PC on bench)','q',1],['rotR','Rotate right (camera, or PC on bench)','e',1],['zin','Zoom in','r',1],['zout','Zoom out','f',1],['home','Reset camera','h'],['photo','Photo mode','p'],['shot','Save screenshot','F12'],['mute','Sound on or off','m'],['full','Full screen','F11'],['save','Save now','F5']];
 const held=new Set();
 const keyOf=id=>id==='back'?'Escape':PREF.keys[id]??KA.find(a=>a[0]===id)?.[2]??'';
 const normK=e=>e.key.length===1?e.key.toLowerCase():e.key;
@@ -6366,7 +6411,7 @@ const kname=k=>k?KN[k]||(k.length===1?k.toUpperCase():k):'None';
 const kb=(id,c='')=>{const k=keyOf(id);return k?`<kbd class="${c}">${kname(k)}</kbd>`:''};
 const KEYACT={bench:()=>setMode(mode==='bench'?'room':'bench'),pc:()=>setMode(mode==='pc'?'room':'pc'),home:()=>{if(mode==='room')home();else if(mode==='bench')benchCam()},
  mute:()=>A.mute(),full:()=>$('full').onclick(),save:()=>{save();toast('Game saved.','good')},photo:()=>setPhoto(!photo),shot:()=>shoot()};
-APPK.forEach(k=>KEYACT['app_'+k]=()=>{if(mode!=='pc')setMode('pc');A.app(k)});
+[...APPK,'notes'].forEach(k=>KEYACT['app_'+k]=()=>{if(mode!=='pc')setMode('pc');A.app(k)});
 addEventListener('keydown',e=>{
  if(listening){e.preventDefault();const id=listening;listening=null;if(e.key!=='Escape'){const k=e.key==='Backspace'||e.key==='Delete'?'':normK(e);const old=keyOf(id);if(k)for(const a of KA)if(a[0]!==id&&keyOf(a[0])===k)PREF.keys[a[0]]=old;PREF.keys[id]=k;savePref()}redraw();return}
  if(e.target.matches?.('input,select,textarea')){if(e.key==='Enter')e.target.blur();return}
