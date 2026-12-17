@@ -68,6 +68,9 @@ b{font-weight:700}small{font-size:13px;color:var(--soft)}p{margin:0 0 10px}[hidd
 .asmf button.big{font-size:15px;padding:11px 18px}
 .ashint{color:#7f9a99}
 body.asm-on #dock{display:none!important}
+.drgh{position:fixed;z-index:500;pointer-events:none;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px #0008;opacity:.9}
+.drgh img,.drgh svg{width:100%;height:100%}
+[data-drag]{cursor:grab}
 #asdots{position:fixed;inset:0;pointer-events:none;z-index:55}
 #asdots[hidden]{display:none}
 .asd{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;background:var(--c);pointer-events:auto;cursor:pointer;box-shadow:0 0 0 4px #ffffff40,0 0 18px var(--c);animation:asdp 1s ease-in-out infinite}
@@ -6595,7 +6598,7 @@ function spMine(){const l=SPL.filter(p=>spOwn(p.id));if(!l.length)return'<h2 sty
  return`<h2 style="margin-top:18px">Server parts</h2><div class="grid">${l.map(p=>`<div class="pc">${img(p.id)}<div><b>${p.n}</b><small>${spSpec(p)}</small><small class="okt">You have ${spOwn(p.id)}${p.k!=='cab'?`, ${asmN(p.id)} built`:''}</small><div class="row" style="gap:6px;padding-top:4px">${p.k==='cab'?`<button class="go" data-a="asm rk ${p.id}">Build a rack at the workbench</button>`:`<button class="go" data-a="asm ${p.k==='sl'||['scpu','sram','sdrv','sgpu','sfan','sbat'].includes(p.k)?'sl':'rk'} ${p.id}">${p.sled?'Put in a rack':'Use at workbench'}</button>`}<button data-a="spsell ${p.id}">Sell one</button></div></div></div>`).join('')}</div>`}
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.7.0';
+const NAT=window.rackNative||null,VERSION='1.7.1';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
@@ -7173,7 +7176,7 @@ function slbUI(){const own=SPL.filter(p=>SLK.includes(p.k)&&spOwn(p.id)),ch=SPL.
  else if(clip>=0)h+=`<div class="asmf"><span class="asl"><b>Memory:</b> click each orange clip to lock the stick in.</span><button data-a="slbclipall">Clip them all</button></div>`;
  else h+=`<div class="asmf">${wl.length&&w<wl.length?'<button class="go big" data-a="slbwire">Plug in the cables</button>':''}${wl.length&&w>=wl.length?'<button class="go big" data-a="slbdone">Finish sled</button>':''}<button data-a="slbapart">Take apart</button></div>`;
  h+=`<p class="asl"><b>Slots</b></p><div class="slg">${SLK.filter(k=>slbSlots(k)).map(k=>`<div><b>${SLN[k]}</b> ${slbN(k)}/${slbSlots(k)}${[...new Set((S.slb.p[k]||[]).filter(Boolean))].map(id=>{const a=S.slb.p[k],n=a.filter(x=>x===id).length,i=a.lastIndexOf(id);return`<button class="slp" data-a="slbrem ${k} ${i}" title="Take one out">${SP[id].n}${n>1?' x'+n:''} ✕</button>`}).join('')}</div>`).join('')}</div>`;
- h+=`<p class="asl"><b>Parts you own</b> (click to put in)</p><div class="asms">${own.length?own.map(p=>`<button class="asi" data-a="slbadd ${p.id}" ${slbSlots(p.k)?'':'disabled'}>${img(p.id)}<span><b>${p.n}</b><small>${SLN[p.k]} · x${spOwn(p.id)} · ${esc(spSpec(p))}</small></span></button>`).join(''):'<p>No sled parts. Buy CPUs, memory, drives and fans in Store, Servers.</p>'}</div>`;return h}
+ h+=`<p class="asl"><b>Parts you own</b> (click to put in)</p><div class="asms">${own.length?own.map(p=>`<button class="asi" data-drag="slbadd ${p.id}" ${slbSlots(p.k)?'':'disabled'}>${img(p.id)}<span><b>${p.n}</b><small>${SLN[p.k]} · x${spOwn(p.id)} · ${esc(spSpec(p))}</small></span></button>`).join(''):'<p>No sled parts. Buy CPUs, memory, drives and fans in Store, Servers.</p>'}</div>`;return h}
 {const au=asmUI;asmUI=function(){const e=$('asm');if(!e||e.hidden)return;if(AS.mode!=='sl')return au();
  const tabs=`<div class="asmt"><button class="on" data-a="asmode sl">Build a sled</button><button data-a="asmode rk">Build a rack</button><button data-a="asmode con">Console</button></div>`;
  setHtml(e,`<div class="asmh"><b>Workbench</b><span class="sp"></span><button data-a="asx">Done</button></div>${tabs}${slbUI()}<small class="ashint">Drag the bench to turn it, scroll to zoom.</small>`)}}
@@ -7197,6 +7200,82 @@ function partDraw(b,p){const k=p.k;
 /* sled photos for newly built sleds */
 setInterval(()=>{try{if(!phR)return;for(const p of SPL)if(p.sled&&!TH[p.id])phShot(p)}catch(e){}},1500);
 window.rackup.sledDraw=sledDraw;window.rackup.partDraw=partDraw;
+/* ---------- hands-on assembly: drag real cables between real ports, click the real clip or slot, camera moves in ---------- */
+function asTask(){if(!AS.on||AS.anim.length)return null;const W=(c,go)=>({t:'wire',a:c.a,b:c.b,c:c.c,go,key:AS.mode+'w'+AS.wi+c.n});
+ if(AS.mode==='rk'){if(AS.wires&&AS.wi<AS.wires.length)return W(AS.wires[AS.wi],()=>{A.aswire('a');A.aswire('b')});const i=rkbFanNext();if(i<0)return null;const p=SP[S.rkb.mods[i]],h=p.u*RUH-.003;
+  return{t:'click',v:V([-.18,-.06,.06,.18][S.rkb.fan[i]],rkbY(i)+h/2,RD*.43+.045),c:'#57d0ff',go:A.rkbfan,key:'f'+i+S.rkb.fan[i],tip:'Click to slide the fan in'}}
+ if(AS.mode==='sl'&&S.slb){if(AS.wires&&AS.wi<AS.wires.length)return W(AS.wires[AS.wi],()=>{A.aswire('a');A.aswire('b')});const i=slbClipNext();if(i<0)return null;const {P,h}=sledPos(SP[S.slb.c].u);
+  return{t:'click',v:P.sram[i].clone().add(V(0,.01,.064)),c:'#f2a33a',go:A.slbclip,key:'c'+i,tip:'Click to push the clip down'}}
+ if(AS.mode==='con'&&AS.clk){const c=AS.clk;if(c.wire)return{t:'wire',a:c.pts[0],b:c.pts[1],c:c.c,go:()=>{A.asclk();A.asclk()},key:'cw'+AS.step};return{t:'click',v:c.pts[c.i],c:c.c,go:A.asclk,key:'cc'+AS.step+'.'+c.i,tip:c.n}}
+ return null}
+const mkG=new T.TorusGeometry(.03,.007,8,28),mkM=c=>new T.MeshBasicMaterial({color:c,toneMapped:false,transparent:true,opacity:.95,depthTest:false,depthWrite:false});
+const AK={a:new T.Mesh(mkG,mkM('#fff')),b:new T.Mesh(mkG,mkM('#fff')),rope:null,drag:null,key:'',zoomed:0};for(const m of[AK.a,AK.b]){m.renderOrder=999;m.visible=false;scene.add(m)}
+const akW=v=>{asRoot.updateMatrixWorld(true);return asRoot.localToWorld(v.clone())};
+function akRope(a,b,c){if(AK.rope){scene.remove(AK.rope);AK.rope.geometry.dispose()}const m=a.clone().lerp(b,.5);m.y=Math.max(a.y,b.y)+.05;
+ AK.rope=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([a,m,b]),24,.006,6),new T.MeshStandardMaterial({color:c,roughness:.5}));scene.add(AK.rope)}
+function akClear(){AK.a.visible=AK.b.visible=false;if(AK.rope){scene.remove(AK.rope);AK.rope.geometry.dispose();AK.rope=null}AK.drag=null}
+asDots=function(){const box=$('asdots');if(box)box.hidden=true;const k=asTask();
+ if(!k){if(AK.key){AK.key='';akClear();if(AK.zoomed&&AS.on){AK.zoomed=0;benchCam();if(AS.mode==='rk'){CT.t.y=BY+1.25;CT.d=Math.max(CT.d,5.2)}else if(AS.mode==='sl'||AS.mode==='con'){CT.t.copy(bt.position).add(V(0,.08,0));CT.d=AS.mode==='sl'?2.3:2.6;CT.p=.95}}}else akClear();return}
+ const t=performance.now(),q=1+.25*Math.sin(t*.008),pa=akW(k.t==='wire'?k.a:k.v);
+ if(k.key!==AK.key){AK.key=k.key;AK.drag=null;if(AK.rope){scene.remove(AK.rope);AK.rope=null}AK.a.material.color.set(k.c);AK.b.material.color.set('#ffffff');CT.d=Math.min(CT.d,1.5);AK.zoomed=1}
+ /* camera follows the job, so turning the bench keeps it in view */const tg=k.t==='wire'?pa.clone().lerp(akW(k.b),.5):pa;if(!AK.drag)CT.t.lerp(tg,.15);
+ AK.a.position.copy(pa);AK.a.lookAt(cam.position);AK.a.scale.setScalar(AK.drag?.8:q);AK.a.visible=true;
+ if(k.t==='wire'){const pb=akW(k.b);AK.b.position.copy(pb);AK.b.lookAt(cam.position);AK.b.visible=!!AK.drag;AK.b.scale.setScalar(q*1.1);if(AK.drag)akRope(pa,AK.drag.p,k.c)}else AK.b.visible=false};
+const akScr=v=>{const p=scr(v);return[p[0],p[1]]},akNear=(x,y,v,r=26)=>{const p=akScr(v);return Math.hypot(p[0]-x,p[1]-y)<r};
+function akXY(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+function akAt(x,y,through){cast(x,y);const n=cam.getWorldDirection(V(0,0,0)).negate(),pl=new T.Plane().setFromNormalAndCoplanarPoint(n,through),o=V(0,0,0);return ray.ray.intersectPlane(pl,o)||through.clone()}
+cv.addEventListener('pointerdown',e=>{const k=asTask();if(!k||e.button!==0)return;const[x,y]=akXY(e),pa=akW(k.t==='wire'?k.a:k.v);if(!akNear(x,y,pa))return;
+ e.stopImmediatePropagation();e.preventDefault();if(k.t==='click'){k.go();beep('snap');setTimeout(asmUI,60);return}AK.drag={p:pa.clone(),key:k.key};beep('click');try{cv.setPointerCapture(e.pointerId)}catch(_){}},{capture:true});
+cv.addEventListener('pointermove',e=>{if(!AK.drag)return;const k=asTask();if(!k||k.key!==AK.drag.key){AK.drag=null;return}e.stopImmediatePropagation();const[x,y]=akXY(e),pb=akW(k.b);AK.drag.p=akNear(x,y,pb,30)?pb.clone():akAt(x,y,akW(k.a))},{capture:true});
+cv.addEventListener('pointerup',e=>{if(!AK.drag)return;e.stopImmediatePropagation();const k=asTask(),[x,y]=akXY(e);const ok=k&&k.key===AK.drag.key&&akNear(x,y,akW(k.b),30);AK.drag=null;if(AK.rope){scene.remove(AK.rope);AK.rope=null}
+ if(ok){k.go();setTimeout(asmUI,60)}else{beep('bad');toast('Drag the cable onto the white ring to plug it in.')}},{capture:true});
+/* the panel explains the drag */
+{const au=asmUI;asmUI=function(){au();const e=$('asm');if(!e||e.hidden)return;e.querySelectorAll('.asl').forEach(s=>{s.innerHTML=s.innerHTML.replace('Click the glowing port on the back of the module.','Drag from the glowing ring on the module to the ring on the control module.').replace('Click the glowing plug to pick it up.','Drag the cable from the glowing ring to where it plugs in.').replace('Click the glowing end to pick up the cable.','Drag the cable from the glowing ring to where it plugs in.').replace('Click the glowing spot','Click the glowing ring')})}}
+window.rackup.akPos=()=>{const k=asTask();if(!k)return null;const r=cv.getBoundingClientRect(),f=v=>{const p=akScr(akW(v));return[p[0]+r.left,p[1]+r.top]};return{t:k.t,a:f(k.t==='wire'?k.a:k.v),b:k.b?f(k.b):null}};
+
+/* ---------- drag parts in like PC building, then plug in and power test ---------- */
+const BSUP=()=>AS.mode==='sl'?V(SLW/2+.2,0,-SLD/2+.05):V(-conGeo().W/2-.25,0,-conGeo().D/2+.05);
+function slTarget(id){const p=SP[id];if(!p||!S.slb)return null;const arr=S.slb.p[p.k]||[],n=slbSlots(p.k);for(let j=0;j<n;j++)if(!arr[j])return sledPos(SP[S.slb.c].u).P[p.k][j].clone().add(V(0,.02,0));return null}
+const CTG={ch:V(0,.12,0),cb:V(0,.06,0),cc:V(-.05,.07,0),cm:V(.2,.07,-.07),cs:V(.2,.07,.15),ck:V(-.05,.12,0)};
+function conTarget(){const k=CSTEP[AS.step]?.[0];if(!k)return null;const g=conGeo();return k==='cw'?V(-g.W/2+.14,.1,g.D/2-.14):k==='cp'?V(.05,.04,g.D/2+.3):CTG[k]?.clone()}
+/* power test tasks */
+{const at=asTask;asTask=function(){const k=at();if(k)return k;if(!AS.on||AS.anim.length)return null;
+ const sup=BSUP(),W=(a,go,key)=>({t:'wire',a,b:sup.clone().add(V(0,.05,0)),c:'#15181d',go,key});
+ if(AS.mode==='sl'&&S.slb){const o=S.slb,wl=sledWires(o);if(!(slbN('scpu')&&slbN('sram')&&slbN('sfan'))||(o.w||0)<wl.length||slbClipNext()>=0||o.pt>=2||AS.testing)return null;const h=SP[o.c].u*RUH-.003;
+  return o.pt?{t:'click',v:V(SLW/2-.05,h*.5,SLD/2+.012),c:'#3ce08f',go:slTest,key:'spw',tip:'Press the power button'}:W(V(SLW/2-.07,.02,-SLD/2-.01),()=>{o.pt=1;slbDraw();asmUI()},'spc')}
+ if(AS.mode==='con'&&AS.step>=CSTEP.length&&!AS.clk&&!AS.testing&&(AS.pt||0)<2&&cd.proto!==JSON.stringify(cd.parts)){const g=conGeo();
+  return AS.pt?{t:'click',v:V(g.W/2-.08,.06,g.D/2+.01),c:'#3ce08f',go:conTest,key:'cpw',tip:'Press the power button'}:W(V(-g.W/2+.05,.05,-g.D/2-.01),()=>{AS.pt=1;conPwDraw();asmUI()},'cpc')}
+ return null}}
+function supDraw(b,plug,from){const s=BSUP();b.box(.12,.07,.09,'#2a2f34',s.x,s.y,s.z,'m').box(.05,.012,.004,AS.testing?'#3ce08f':'#f2a33a',s.x,s.y+.05,s.z+.046,'g');if(plug)b.tube([from,from.clone().lerp(s,.5).add(V(0,.08,0)),s.clone().add(V(0,.05,0))],.005,'#15181d')}
+{const sd=slbDraw;slbDraw=function(up){sd(up);if(!S.slb)return;const b=new Bld();supDraw(b,S.slb.pt>=1,V(SLW/2-.07,.02,-SLD/2-.01));if(S.slb.pt>=2||AS.testing){const h=SP[S.slb.c].u*RUH-.003;b.box(.012,.012,.004,'#3ce08f',SLW/2-.05,h*.5-.006,SLD/2+.004,'g')}asRoot.add(b.mesh())}}
+let conPw=null;function conPwDraw(){if(conPw){asRoot.remove(conPw);kill(conPw)}const g=conGeo(),b=new Bld();supDraw(b,(AS.pt||0)>=1,V(-g.W/2+.05,.05,-g.D/2-.01));if(AS.pt>=2||AS.testing)b.box(.02,.012,.004,'#3ce08f',g.W/2-.08,.054,g.D/2+.004,'g');conPw=b.mesh();asRoot.add(conPw)}
+function slTest(){const o=S.slb;AS.testing=1;beep('snap');slbDraw();asmUI();toast('Power test running…');setTimeout(()=>{AS.testing=0;if(S.slb!==o)return;o.pt=2;beep('cash');toast('Power test passed. Every part checks out.','good');slbDraw();asmUI()},1600)}
+function conTest(){AS.testing=1;beep('snap');conPwDraw();asmUI();toast('Power test running…');setTimeout(()=>{AS.testing=0;AS.pt=2;cd.proto=JSON.stringify(cd.parts);AS.used=[];conPwDraw();beep('cash');toast('Power test passed. You can launch this console now.','good');xp(3);asmUI()},1600)}
+/* prototype only counts after the power test */
+asConEnd=function(){if(AS.step>=CSTEP.length&&!AS.clk){AS.pt=AS.pt||0;conPwDraw()}};
+{const fin=A.slbdone;A.slbdone=()=>{if(S.slb&&(S.slb.pt||0)<2){toast('Plug it into the bench supply and power test it first.','bad');return}fin()}}
+for(const n of['slbadd','slbrem','slbapart']){const f=A[n];A[n]=(...a)=>{if(S.slb)S.slb.pt=0;f(...a)}}
+{const ar=asReset;asReset=function(){AS.pt=0;AS.testing=0;if(conPw){asRoot?.remove(conPw);conPw=null}ar()}}
+/* panel text for the test step */
+{const ru=slbUI;slbUI=function(){let h=ru();const o=S.slb;if(o&&slbN('scpu')&&slbN('sram')&&slbN('sfan')&&(o.w||0)>=sledWires(o).length&&slbClipNext()<0&&(o.pt||0)<2)h=h.replace('<button class="go big" data-a="slbdone">Finish sled</button>',`<span class="asl"><b>Power test:</b> ${AS.testing?'running…':o.pt?'press the glowing power button on the front.':'drag the power cable from the back of the sled to the bench supply.'}</span>`);return h}}
+{const au=asmUI;asmUI=function(){au();const e=$('asm');if(!e||e.hidden||AS.mode!=='con')return;if(AS.step>=CSTEP.length&&cd.proto!==JSON.stringify(cd.parts)){const f=e.querySelector('.asmf');if(f)f.innerHTML=`<span class="asl"><b>Power test:</b> ${AS.testing?'running…':AS.pt?'press the glowing power button on the front.':'drag the power cable from the back to the bench supply.'}</span>`}
+ /* the next console part can be dragged in too */const b=e.querySelector('[data-a="asnext"]');if(b){b.dataset.drag='asnext';delete b.dataset.a}e.querySelectorAll('[data-drag]').forEach(x=>x.title='Drag it onto the glowing spot, or click')}}
+/* camera: look down into sleds and consoles */
+{const am=A.asmode;A.asmode=m=>{am(m);if(m==='sl'||m==='con'){CT.t.copy(bt.position).add(V(0,.08,0));CT.d=m==='sl'?2.3:2.6;CT.p=.95;CT.y=0;byawT=-.22}}}
+/* dragging from the panel */
+const DRG={on:null};
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-drag]');if(!el||el.disabled||!AS.on||e.button!==0)return;e.preventDefault();
+ const act=el.dataset.drag,[a,id]=act.split(' '),img=el.querySelector('img,svg');DRG.on={act,a,id,x0:e.clientX,y0:e.clientY,el,g:null,img:img?.outerHTML||''}},true);
+document.addEventListener('pointermove',e=>{const d=DRG.on;if(!d)return;if(!d.g&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>6){d.g=document.createElement('div');d.g.className='drgh';d.g.innerHTML=d.img||'•';document.body.appendChild(d.g)}
+ if(d.g){d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px';const t=d.a==='slbadd'?slTarget(d.id):conTarget();if(t){const w=akW(t);AK.b.position.copy(w);AK.b.lookAt(cam.position);AK.b.scale.setScalar(1.6+.3*Math.sin(performance.now()*.01));AK.b.material.color.set('#7be0a6');AK.b.visible=true}}},true);
+document.addEventListener('pointerup',e=>{const d=DRG.on;if(!d)return;DRG.on=null;const dragged=!!d.g;if(d.g)d.g.remove();AK.b.visible=false;
+ const run=()=>{if(d.a==='slbadd')A.slbadd(d.id);else A.asnext()};if(!dragged){run();return}
+ const t=d.a==='slbadd'?slTarget(d.id):conTarget(),r=cv.getBoundingClientRect();if(!t)return run();const q=scr(akW(t));
+ if(Math.hypot(r.left+q[0]-e.clientX,r.top+q[1]-e.clientY)<110)run();else{beep('bad');toast('Drop it on the glowing spot.')}},true);
+window.rackup.akTarget=()=>{const t=AS.mode==='sl'?null:conTarget();return t};
+window.rackup.asmUI=()=>asmUI();
+/* the panel gets touched up after rendering, so never let the cache skip the next render */
+{const au=asmUI;asmUI=function(){au();const e=$('asm');if(e)e._h=null}}
 
 }
 </script></body></html>
