@@ -6611,7 +6611,7 @@ function spMine(){const l=SPL.filter(p=>spOwn(p.id));if(!l.length)return'<h2 sty
  return`<h2 style="margin-top:18px">Server parts</h2><div class="grid">${l.map(p=>`<div class="pc">${img(p.id)}<div><b>${p.n}</b><small>${spSpec(p)}</small><small class="okt">You have ${spOwn(p.id)}${p.k!=='cab'?`, ${asmN(p.id)} built`:''}</small><div class="row" style="gap:6px;padding-top:4px">${p.k==='cab'?`<button class="go" data-a="asm rk ${p.id}">Build a rack at the workbench</button>`:`<button class="go" data-a="asm ${p.k==='sl'||['scpu','sram','sdrv','sgpu','sfan','sbat'].includes(p.k)?'sl':'rk'} ${p.id}">${p.sled?'Put in a rack':'Use at workbench'}</button>`}<button data-a="spsell ${p.id}">Sell one</button></div></div></div>`).join('')}</div>`}
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.7.2';
+const NAT=window.rackNative||null,VERSION='1.8.0';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
@@ -7336,6 +7336,219 @@ A.rkout=(sid,i)=>{const s=get(+sid);if(!s?.rack)return;const t=s.rack.mods[+i];i
 {const rp=rackPanel;rackPanel=s=>{const own=SPL.filter(p=>(p.sled||p.k==='ctl'||['cn','gn','sn','cl','ups'].includes(p.k))&&spOwn(p.id)),free=rackU(s)-rackUsed(s);
  return rp(s)+`<h4 style="margin:10px 0 4px">Hot-swap</h4><div class="rkadd">${own.length?own.map(p=>`<button data-a="rkhot ${s.id} ${p.id}" class="${p.u<=free?'':'no'}" data-tip="${esc(spSpec(p))}">Slide in ${p.n}${spOwn(p.id)>1?` <i>x${spOwn(p.id)}</i>`:''}</button>`).join(''):'<small>No sleds ready. Build one on the workbench.</small>'}</div>`+
  `<div class="rkadd">${s.rack.mods.map((t,i)=>SP[t]&&SP[t].k!=='ctl'?`<button data-a="rkout ${s.id} ${i}">Pull out ${SP[t].n}</button>`:'').join('')}</div>`}}
+
+/* ---------- 1.8: Games (play-money casino), Browser with pop-ups, viruses and the Shield antivirus ---------- */
+{const st=document.createElement('style');st.textContent=`
+#view #rlcv{position:static;inset:auto;width:300px;height:300px;cursor:default}
+.gmw{display:grid;gap:12px}.gmbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;border-radius:12px;background:#0002}
+.gmbar b{font-size:20px;min-width:110px}.gmbar button{padding:6px 10px}.gmnote{font-size:13px;opacity:.7}
+.gmtab{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.gmbets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gmbets button{padding:9px 6px}
+.gmbets button.on{outline:3px solid var(--hot);outline-offset:-3px}
+.gmnum{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:6px}.gmnum button{padding:5px 0;font-size:12px;color:#fff;border:0}
+.gmres{font-size:18px;font-weight:700;min-height:26px}.gmres.gwin{color:#3ccf7a}.gmres.glose{color:#ff6b5b}
+.gmwarn{position:absolute;inset:0;background:#000a;display:grid;place-items:center;z-index:5;border-radius:inherit}
+.gmwarn>div{background:#20262c;color:#fff;border:2px solid #f0b429;border-radius:14px;padding:18px;max-width:380px;display:grid;gap:10px}
+.gmwarn>div p{color:#ddd!important;margin:0}.gmwarn h3{margin:0;color:#f0b429}
+.pcards{display:flex;gap:8px;min-height:96px;flex-wrap:wrap}
+.pcard{width:64px;height:92px;border-radius:9px;background:#fff;color:#111;display:grid;place-items:center;font-size:26px;font-weight:800;box-shadow:0 3px 8px #0006;position:relative;animation:cdin .25s ease-out}
+.pcard small{position:absolute;left:6px;top:4px;font-size:14px}.pcard.red{color:#c8102e}.pcard.back{background:repeating-linear-gradient(45deg,#1c4e9e,#1c4e9e 6px,#2a63c2 6px,#2a63c2 12px)}
+.pcard.hold{outline:4px solid #f0b429;transform:translateY(-6px)}button.cardb{padding:0;border:0;background:none;width:auto;display:inline-block}
+@keyframes cdin{from{transform:translateY(-16px) rotate(-6deg);opacity:0}}
+.slm{display:flex;gap:10px;justify-content:center;padding:16px;border-radius:16px;background:linear-gradient(#3a0d0d,#1a0505);border:4px solid #d4a017}
+.slm span{width:84px;height:96px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:52px;box-shadow:inset 0 6px 12px #0005}
+.vpt{font-size:12px;border-collapse:collapse}.vpt td{padding:2px 8px;border-bottom:1px solid #fff2}.vpt tr.hit td{background:#f0b42955;font-weight:700}
+.web{display:grid;grid-template-rows:auto 1fr;gap:0;height:100%;margin:-4px}
+.wtb{display:flex;gap:6px;align-items:center;padding:6px;background:#0003;border-radius:10px}.wtb .url{flex:1;padding:6px 10px;border-radius:20px;background:#fff1;font-family:monospace;font-size:13px;overflow:hidden;white-space:nowrap}
+.wpg{padding:14px 6px;display:grid;gap:12px;align-content:start}.wpg h2{margin:0}.wlinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.wlinks button{text-align:left;padding:12px;display:grid;gap:3px}.wlinks small{opacity:.7}
+.sketch{background:repeating-linear-gradient(-45deg,#ff0,#ff0 18px,#f0f 18px,#f0f 36px);color:#000;padding:14px;border-radius:8px;font-family:'Comic Sans MS',cursive;text-align:center;animation:blink .6s steps(2) infinite}
+@keyframes blink{50%{filter:hue-rotate(180deg)}}
+.popad{position:absolute;z-index:40;width:250px;background:#fff;color:#111;border:2px solid #333;border-radius:6px;box-shadow:0 8px 24px #000a;font-family:Tahoma,sans-serif;animation:popin .18s ease-out}
+.popad header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#0a246a,#3a6ea5);color:#fff;padding:3px 4px 3px 8px;font-size:12px;font-weight:700}
+.popad header button{width:22px;height:20px;padding:0;background:#c0c0c0;color:#000;border:1px solid #fff;border-radius:2px;font-weight:700}
+.popad .pb{padding:12px;display:grid;gap:8px;text-align:center;font-size:14px}.popad .pb b{font-size:17px;color:#c00}.popad .pb button{background:#2eaa3e;color:#fff;font-weight:700;padding:8px}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
+#os.infected #desk{animation:glitch 3s infinite}@keyframes glitch{0%,92%,100%{filter:none}94%{filter:hue-rotate(90deg) saturate(3)}96%{filter:invert(.15)}}
+.avg{display:grid;grid-template-columns:repeat(6,58px);gap:6px;justify-content:center;padding:10px;background:#04140c;border-radius:12px;border:2px solid #1f8a4c}
+.avg button{width:58px;height:58px;border-radius:8px;background:#0c2a1a;border:1px solid #1f8a4c55;font-size:30px;padding:0}
+.avg button.bug{background:#3a0b0b;border-color:#ff4d4d;animation:wig .3s infinite alternate}@keyframes wig{to{transform:rotate(12deg) scale(1.08)}}
+.avbar{height:10px;border-radius:5px;background:#0004;overflow:hidden}.avbar i{display:block;height:100%;background:#3ccf7a;transition:width .2s}
+.avbar.bad i{background:#ff4d4d}.avst{display:flex;gap:14px;align-items:center;padding:14px;border-radius:12px;background:#0002}.avst .big{font-size:44px}
+`;document.head.appendChild(st)}
+
+Object.assign(I,{games:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 3v4M12 17v4M3 12h4M17 12h4"/>',
+ web:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ av:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/>'});
+Object.assign(APP,{games:{n:'Games',c:'#7b2cbf',w:820,h:620,t:()=>[['rl','Roulette'],['bj','Blackjack'],['sl','Slots'],['vp','Poker'],['st','Stats']]},
+ web:{n:'Browser',c:'#1d8fd8',w:820,h:600,t:()=>[['w','Web']]},
+ av:{n:'Shield',c:'#2e8b57',w:640,h:600,t:()=>[['s',S_VIR()?'Threats (1)':'Protection']]}});
+function S_VIR(){try{return!!(S&&S.vir)}catch(e){return false}}
+Object.assign(BODY,{games:w=>gmUI(w),web:w=>webUI(w),av:w=>avUI(w)});
+
+/* ---------- shared betting ---------- */
+const GM={bet:100,pend:null,nowarn:false,rl:{pick:'red',num:7,spin:0,res:null,msg:'',cls:''},bj:null,sl:{spin:0,r:['7','💎','⭐'],msg:'',cls:''},vp:null};
+const gCas=()=>S.cas||(S.cas={w:0,l:0,n:0,big:0,free:0});
+const gmMsg=(o,won,bet)=>{const c=gCas();c.n++;if(won>bet){c.w+=won-bet;c.big=Math.max(c.big,won-bet);o.msg=`You won ${fmt(won-bet)}!`;o.cls='gwin';beep('good')}else if(won===bet){o.msg='Push. You get your bet back.';o.cls=''}else{c.l+=bet-won;o.msg=`You lost ${fmt(bet-won)}.`;o.cls='glose';beep('bad')}if(won)S.cash+=won};
+/* place a bet: warns if it's a big share of your cash or would leave you with almost nothing */
+function gmPlace(go){const b=Math.floor(GM.bet);if(b<1){toast('Pick a bet first.','bad');return}if(b>S.cash){toast(`You only have ${fmt(S.cash)}.`,'bad');beep('bad');return}
+ const left=S.cash-b,big=b>=S.cash*.25,low=left<Math.max(1000,S.cash*.1);
+ if(!GM.nowarn&&(big||low)){GM.pend={go,b,big,low,left};beep('bad');return}S.cash-=b;go(b)}
+A.gmok=()=>{const p=GM.pend;GM.pend=null;if(!p)return;if(p.b>S.cash){toast('Not enough cash.','bad');return}S.cash-=p.b;p.go(p.b)};
+A.gmno=()=>{GM.pend=null};A.gmnw=()=>{GM.nowarn=!GM.nowarn};
+A.gmb=k=>{const c=Math.floor(S.cash);if(k==='c')GM.bet=0;else if(k==='h')GM.bet=Math.floor(GM.bet/2);else if(k==='d')GM.bet=GM.bet*2;else if(k==='m')GM.bet=c;else GM.bet+=+k;GM.bet=Math.max(0,Math.min(GM.bet,Math.max(0,c)))};
+const gBusy=()=>GM.rl.spin||GM.sl.spin||(GM.bj&&!GM.bj.done)||(GM.vp&&GM.vp.st===1);
+function betBar(){const d=gBusy()?'disabled':'';return`<div class="gmbar"><span>Bet</span><b>${fmt(GM.bet)}</b>${[['10','+10'],['100','+100'],['1000','+1k'],['10000','+10k'],['100000','+100k'],['h','½'],['d','×2'],['m','Max'],['c','Clear']].map(([k,l])=>`<button data-a="gmb ${k}" ${d}>${l}</button>`).join('')}<span class="gmnote" style="margin-left:auto">Cash ${fmt(S.cash)}</span></div>`}
+function warnBox(){const p=GM.pend;if(!p)return'';return`<div class="gmwarn"><div><h3>${p.low?'You\'re almost out of money':'That\'s a big bet'}</h3>
+ <p>${p.big?`This bet is <b>${Math.round(p.b/S.cash*100)}%</b> of your cash. `:''}${p.low?`If you lose, you'll have only <b>${fmt(p.left)}</b> left to run your business.`:''}</p>
+ <p class="gmnote">The house always has the edge. Bills, rent and staff still need paying.</p>
+ <div style="display:flex;gap:8px"><button data-a="gmno" class="go">Cancel</button><button data-a="gmok">Bet ${fmt(p.b)} anyway</button></div>
+ <label class="gmnote"><input type="checkbox" data-a="gmnw" ${GM.nowarn?'checked':''}> Don't warn me again this session</label></div></div>`}
+function gmUI(w){const t=w.tab,body=t==='rl'?rlUI():t==='bj'?bjUI():t==='sl'?slUI():t==='vp'?vpUI():stUI();return`<div class="gmw" style="position:relative">${t!=='st'?betBar():''}${body}${warnBox()}</div>`}
+
+/* ---------- roulette ---------- */
+const RLO=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],RLR=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const rlCol=n=>n===0?'#14833b':RLR.has(n)?'#c8102e':'#151515';
+const RLB={red:['Red',2,n=>RLR.has(n)],black:['Black',2,n=>n&&!RLR.has(n)],odd:['Odd',2,n=>n%2===1],even:['Even',2,n=>n&&n%2===0],low:['1 to 18',2,n=>n>=1&&n<=18],high:['19 to 36',2,n=>n>=19],d1:['1st 12',3,n=>n>=1&&n<=12],d2:['2nd 12',3,n=>n>=13&&n<=24],d3:['3rd 12',3,n=>n>=25],zero:['Green 0',36,n=>n===0],num:['Number',36,n=>n===GM.rl.num]};
+const RLW={wa:0,ba:0,t0:0,dur:0,w0:0,w1:0,b0:0,b1:0,node:null,last:-1};
+function rlUI(){const r=GM.rl,d=r.spin?'disabled':'';return`<div class="gmtab"><canvas id="rlcv" width="300" height="300" style="width:300px;height:300px"></canvas><div style="display:grid;gap:10px">
+ <div class="gmbets">${Object.entries(RLB).filter(([k])=>k!=='num').map(([k,[n,m]])=>`<button data-a="rlp ${k}" class="${r.pick===k?'on':''}" ${d}>${n}<br><small>pays ${m}×</small></button>`).join('')}</div>
+ <div><small>Or bet on one number (pays 36×): <b>${r.pick==='num'?r.num:'none'}</b></small><div class="gmnum">${Array.from({length:36},(_,i)=>i+1).map(n=>`<button data-a="rln ${n}" style="background:${rlCol(n)};${r.pick==='num'&&r.num===n?'outline:3px solid #f0b429':''}" ${d}>${n}</button>`).join('')}</div></div>
+ <button class="go" data-a="rlgo" ${d} style="padding:12px;font-size:17px">${r.spin?'Spinning…':'Spin the wheel'}</button>
+ <div class="gmres ${r.cls}">${r.res!=null&&!r.spin?`<span style="display:inline-block;min-width:34px;text-align:center;border-radius:6px;background:${rlCol(r.res)};color:#fff">${r.res}</span> `:''}${r.spin?'':r.msg}</div></div></div>`}
+A.rlp=k=>{GM.rl.pick=k};A.rln=n=>{GM.rl.pick='num';GM.rl.num=+n};
+A.rlgo=()=>{if(GM.rl.spin)return;gmPlace(b=>{const r=GM.rl,i=Math.floor(Math.random()*37),seg=Math.PI*2/37,now=performance.now();r.spin=1;r.bet=b;r.target=RLO[i];
+ Object.assign(RLW,{t0:now,dur:4800,w0:RLW.wa,w1:RLW.wa+Math.PI*2*(2+Math.random()),b0:RLW.ba});const fin=RLW.w1+i*seg+seg/2;RLW.b1=fin-Math.PI*2*(5+Math.ceil((RLW.b0-fin)/(Math.PI*2)));beep('click')})};
+function rlDraw(cv){const g=cv.getContext('2d'),R=145,seg=Math.PI*2/37;g.clearRect(0,0,300,300);g.save();g.translate(150,150);
+ g.fillStyle='#5a3414';g.beginPath();g.arc(0,0,R+4,0,7);g.fill();g.fillStyle='#d4a017';g.beginPath();g.arc(0,0,R-2,0,7);g.fill();
+ for(let i=0;i<37;i++){const a=RLW.wa+i*seg-Math.PI/2;g.fillStyle=rlCol(RLO[i]);g.beginPath();g.moveTo(0,0);g.arc(0,0,R-6,a,a+seg);g.closePath();g.fill();
+  g.save();g.rotate(a+seg/2);g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText(RLO[i],R-18,4);g.restore()}
+ g.fillStyle='#3b2410';g.beginPath();g.arc(0,0,R-34,0,7);g.fill();g.fillStyle='#d4a017';g.beginPath();g.arc(0,0,22,0,7);g.fill();
+ for(let k=0;k<4;k++){g.save();g.rotate(RLW.wa+k*Math.PI/2);g.fillRect(-3,-60,6,60);g.restore()}
+ const ba=RLW.ba-Math.PI/2,br=RLW.t0&&performance.now()-RLW.t0<RLW.dur*.7?R-8:R-26;g.fillStyle='#fff';g.shadowColor='#0008';g.shadowBlur=4;g.beginPath();g.arc(Math.cos(ba)*br,Math.sin(ba)*br,6,0,7);g.fill();g.restore();
+ g.fillStyle='#f0b429';g.beginPath();g.moveTo(150,2);g.lineTo(143,-8);g.lineTo(157,-8);g.fill()}
+const gEase=t=>1-Math.pow(1-t,3);
+function gmLoop(t){requestAnimationFrame(gmLoop);const cv=document.getElementById('rlcv');const r=GM.rl;
+ if(r.spin){const k=Math.min(1,(t-RLW.t0)/RLW.dur);RLW.wa=RLW.w0+(RLW.w1-RLW.w0)*gEase(k);RLW.ba=RLW.b0+(RLW.b1-RLW.b0)*gEase(k);if(cv)rlDraw(cv);
+  if(k>=1){r.spin=0;RLW.t0=0;r.res=r.target;const p=GM.rl.pick,[,m,f]=RLB[p];gmMsg(r,f(r.res)?r.bet*m:0,r.bet);ui()}}
+ else if(cv&&(cv!==RLW.node)){RLW.node=cv;rlDraw(cv)}
+ const sm=document.getElementById('slm');if(GM.sl.spin&&sm){const sp=sm.children;for(let i=0;i<3;i++)if(t<GM.sl.stop[i])sp[i].textContent=SLSYM[Math.floor(Math.random()*SLSYM.length)][0];else sp[i].textContent=GM.sl.r[i];
+  if(t>=GM.sl.stop[2]){GM.sl.spin=0;slPay();ui()}}
+ avTick(t)}
+requestAnimationFrame(gmLoop);
+
+/* ---------- blackjack ---------- */
+const GSU=['♠','♥','♦','♣'],GRK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const gDeck=()=>{const d=[];for(const s of GSU)for(const r of GRK)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d};
+const gCard=(c,h,x='')=>h?`<div class="pcard back"></div>`:`<div class="pcard ${c.s==='♥'||c.s==='♦'?'red':''} ${x}"><small>${c.r}</small>${c.s}</div>`;
+const bjv=h=>{let v=0,a=0;for(const c of h){v+=c.r==='A'?11:'JQK'.includes(c.r)?10:+c.r;if(c.r==='A')a++}while(v>21&&a){v-=10;a--}return v};
+function bjUI(){const g=GM.bj;if(!g)return`<div style="display:grid;gap:12px"><p>Beat the dealer to 21 without going over. Blackjack pays 3 to 2. The dealer stands on 17.</p><button class="go" data-a="bjdeal" style="padding:12px;font-size:17px">Deal</button></div>`;
+ return`<div style="display:grid;gap:10px"><div><b>Dealer</b> ${g.done?`(${bjv(g.d)})`:''}<div class="pcards">${g.d.map((c,i)=>gCard(c,i===1&&!g.done)).join('')}</div></div>
+ <div><b>You</b> (${bjv(g.p)})${g.dbl?' doubled':''}<div class="pcards">${g.p.map(c=>gCard(c)).join('')}</div></div>
+ ${g.done?`<div class="gmres ${g.cls}">${g.msg}</div><button class="go" data-a="bjdeal" style="padding:10px">Deal again</button>`:`<div style="display:flex;gap:8px"><button class="go" data-a="bjh">Hit</button><button data-a="bjs">Stand</button>${g.p.length===2&&S.cash>=g.bet?`<button data-a="bjd">Double (${fmt(g.bet)})</button>`:''}</div>`}</div>`}
+A.bjdeal=()=>{if(GM.bj&&!GM.bj.done)return;gmPlace(b=>{const d=gDeck(),g=GM.bj={dk:d,p:[d.pop(),d.pop()],d:[d.pop(),d.pop()],bet:b,done:0};beep('click');
+ if(bjv(g.p)===21||bjv(g.d)===21)bjEnd()})};
+A.bjh=()=>{const g=GM.bj;if(!g||g.done)return;g.p.push(g.dk.pop());beep('click');if(bjv(g.p)>=21)bjEnd()};
+A.bjs=()=>{if(GM.bj&&!GM.bj.done)bjEnd()};
+A.bjd=()=>{const g=GM.bj;if(!g||g.done||g.p.length!==2||S.cash<g.bet)return;S.cash-=g.bet;g.bet*=2;g.dbl=1;g.p.push(g.dk.pop());bjEnd()};
+function bjEnd(){const g=GM.bj,pv=bjv(g.p),bj=pv===21&&g.p.length===2;g.done=1;
+ if(pv<=21&&!bj)while(bjv(g.d)<17)g.d.push(g.dk.pop());const dv=bjv(g.d),dbj=dv===21&&g.d.length===2;
+ let won=0;if(pv>21)won=0;else if(bj&&!dbj)won=g.bet*2.5;else if(dbj&&!bj)won=0;else if(dv>21||pv>dv)won=g.bet*2;else if(pv===dv)won=g.bet;
+ gmMsg(g,Math.floor(won),g.bet);if(bj&&!dbj)g.msg='Blackjack! '+g.msg;else if(pv>21)g.msg='Bust. '+g.msg;else if(dv>21)g.msg='Dealer busts. '+g.msg}
+
+/* ---------- slots ---------- */
+const SLSYM=[['🍒',30,3],['🍋',24,5],['🔔',18,8],['⭐',12,15],['💎',7,30],['7',4,77]];
+const slRoll=()=>{let x=Math.random()*SLSYM.reduce((a,s)=>a+s[1],0);for(const s of SLSYM)if((x-=s[1])<0)return s[0];return'🍒'};
+function slUI(){const s=GM.sl,d=s.spin?'disabled':'',fr=freeReady();return`<div style="display:grid;gap:12px;justify-items:center"><div class="slm" id="slm">${s.r.map(x=>`<span>${x}</span>`).join('')}</div>
+ <div style="display:flex;gap:8px"><button class="go" data-a="slgo" ${d} style="padding:12px 28px;font-size:18px">${s.spin?'Spinning…':'Pull the lever'}</button><button data-a="slfree" ${fr&&!s.spin?'':'disabled'}>${fr?'🎁 Free spin':'Free spin in '+Math.ceil((gCas().free+FREECD-Date.now())/60000)+' min'}</button></div>
+ <div class="gmres ${s.cls}">${s.spin?'':s.msg}</div>
+ <div class="gmnote">Three of a kind: ${SLSYM.map(x=>`${x[0]} ${x[2]}×`).join(' · ')} · Two cherries: 2×</div></div>`}
+function slStart(b,free){const s=GM.sl,t=performance.now();s.spin=1;s.bet=b;s.free=free;s.r=[slRoll(),slRoll(),slRoll()];s.stop=[t+900,t+1400,t+1900];beep('click')}
+A.slgo=()=>{if(!GM.sl.spin)gmPlace(b=>slStart(b,0))};
+const FREECD=20*60000,freeReady=()=>Date.now()-(gCas().free||0)>=FREECD;
+A.slfree=()=>{if(GM.sl.spin||!freeReady())return;gCas().free=Date.now();slStart(Math.max(100,Math.min(5000,Math.round(S.cash*.01/10)*10)),1)};
+function slPay(){const s=GM.sl,[a,b,c]=s.r;let m=0;if(a===b&&b===c)m=SLSYM.find(x=>x[0]===a)[2];else if([a,b,c].filter(x=>x==='🍒').length===2)m=2;
+ if(s.free){if(m){S.cash+=s.bet*m;s.msg=`Free spin won ${fmt(s.bet*m)}!`;s.cls='gwin';beep('good')}else{s.msg='No luck on the free spin. Try again in 20 minutes.';s.cls=''}return}
+ gmMsg(s,s.bet*m,s.bet);if(m>=30)toast(`JACKPOT! ${a}${a}${a}`,'good')}
+
+/* ---------- video poker (jacks or better) ---------- */
+const VPPAY=[['Royal flush',250],['Straight flush',50],['Four of a kind',25],['Full house',9],['Flush',6],['Straight',4],['Three of a kind',3],['Two pair',2],['Jacks or better',1]];
+function vpRank(h){const v=h.map(c=>GRK.indexOf(c.r)+1).map(x=>x===1?14:x).sort((a,b)=>a-b),fl=h.every(c=>c.s===h[0].s),cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+ const cs=Object.values(cnt).sort((a,b)=>b-a),u=[...new Set(v)],st=u.length===5&&(v[4]-v[0]===4||v.join()==='2,3,4,5,14');
+ if(st&&fl)return v[0]===10?0:1;if(cs[0]===4)return 2;if(cs[0]===3&&cs[1]===2)return 3;if(fl)return 4;if(st)return 5;if(cs[0]===3)return 6;if(cs[0]===2&&cs[1]===2)return 7;
+ if(cs[0]===2&&Object.entries(cnt).some(([k,n])=>n===2&&+k>=11))return 8;return-1}
+function vpUI(){const g=GM.vp;const tbl=`<table class="vpt">${VPPAY.map(([n,m],i)=>`<tr class="${g&&g.st===2&&g.rank===i?'hit':''}"><td>${n}</td><td>${m}×</td></tr>`).join('')}</table>`;
+ if(!g)return`<div class="gmtab"><div style="display:grid;gap:10px"><p>Five pcard draw. Deal, click cards to hold them, then draw once. A pair of jacks or better wins.</p><button class="go" data-a="vpdeal" style="padding:12px;font-size:17px">Deal</button></div>${tbl}</div>`;
+ return`<div class="gmtab"><div style="display:grid;gap:10px"><div class="pcards">${g.h.map((c,i)=>`<button class="cardb" data-a="vph ${i}" ${g.st===1?'':'disabled'}>${gCard(c,0,g.hold[i]?'hold':'')}</button>`).join('')}</div>
+ ${g.st===1?`<p class="gmnote">Click the cards you want to keep, then draw.</p><button class="go" data-a="vpdraw" style="padding:10px">Draw</button>`:`<div class="gmres ${g.cls}">${g.rank>=0?VPPAY[g.rank][0]+'! ':''}${g.msg}</div><button class="go" data-a="vpdeal" style="padding:10px">Deal again</button>`}</div>${tbl}</div>`}
+A.vpdeal=()=>{if(GM.vp&&GM.vp.st===1)return;gmPlace(b=>{const d=gDeck();GM.vp={dk:d,h:[d.pop(),d.pop(),d.pop(),d.pop(),d.pop()],hold:[0,0,0,0,0],bet:b,st:1};beep('click')})};
+A.vph=i=>{const g=GM.vp;if(g&&g.st===1){g.hold[i]=!g.hold[i];beep('click')}};
+A.vpdraw=()=>{const g=GM.vp;if(!g||g.st!==1)return;g.h=g.h.map((c,i)=>g.hold[i]?c:g.dk.pop());g.st=2;g.rank=vpRank(g.h);gmMsg(g,g.rank>=0?g.bet*(VPPAY[g.rank][1]+1):0,g.bet);if(g.rank>=0&&g.rank<=2)toast(VPPAY[g.rank][0]+'!','good')};
+
+function stUI(){const c=gCas(),net=c.w-c.l;return`<div style="display:grid;gap:12px"><h3 style="margin:0">Your casino record</h3>
+ <div class="li"><div>Games played</div><b>${c.n}</b></div><div class="li"><div>Total won</div><b style="color:#3ccf7a">${fmt(c.w)}</b></div><div class="li"><div>Total lost</div><b style="color:#ff6b5b">${fmt(c.l)}</b></div>
+ <div class="li"><div>Net</div><b style="color:${net>=0?'#3ccf7a':'#ff6b5b'}">${net>=0?'+':'-'}${fmt(Math.abs(net))}</b></div><div class="li"><div>Biggest win</div><b>${fmt(c.big)}</b></div>
+ <label><input type="checkbox" data-a="gmnw" ${GM.nowarn?'':'checked'}> Warn me about big bets and low cash</label>
+ <p class="gmnote">This is play money inside the game. Every game here has a house edge, so over time the casino wins.</p></div>`}
+
+/* ---------- browser ---------- */
+const WEBS={pg:'home',hist:[]};
+const SITES={home:['searchly.net','Searchly'],news:['technews.io','Tech News'],forum:['rackforums.net','Rack Forums'],deals:['partdeals.shop','Part Deals'],weather:['skycast.app','SkyCast'],free:['FREE-RAM-DOWNLOAD.biz','Free RAM!!'],prize:['you-won-a-prize.click','Claim your prize'],casino:['lucky-rack-casino.games','Lucky Rack Casino']};
+const WFORT=['A clean rack is a happy rack.','Label your cables today. Thank yourself tomorrow.','The house always wins. Be the house: run servers.','Your next big client is one good review away.','Never trust a website that offers free RAM.','Heat is the enemy. Fans are your friends.','Backups are love letters to your future self.'];
+const WHEAD=y=>[`${y}: Data centers now use more power than some small countries`,`New CPU line promises ${Math.round(20+Math.random()*30)}% more speed, same price`,`Experts warn: "download more RAM" sites are spreading viruses`,`Local startup builds a server rack in a garage, now worth millions`,`RAM prices ${Math.random()<.5?'climb':'fall'} again as demand shifts`,`Study finds cable management lowers stress by 40%`];
+const WPOSTS=[['xX_RackLord_Xx','Pro tip: hold Shift while moving the camera to go faster.'],['cablequeen','You can drag pinned notes anywhere on screen. Game changer.'],['n00bserver','How do I stop my servers overheating?? 😭','fanboy99: more fans, better cooler, and don\'t stack GPUs in a 1U sled lol'],['bigbiz','Hot-swap sleds straight into a running rack. No downtime needed.'],['lucky7','Hit three 7s on the slots once. Lost it all on roulette 5 min later. 10/10'],['secguy','If you got a virus, open Shield and squash the bugs. Buy real-time protection after.']];
+function webUI(){const p=WEBS.pg,[url]=SITES[p];let b='';const ln=(k,d)=>`<button data-a="web ${k}"><b>${SITES[k][1]}</b><small>${SITES[k][0]}</small>${d?`<small>${d}</small>`:''}</button>`;
+ if(p==='home')b=`<h2>Searchly</h2><p>🥠 Fortune of the day: <i>${WFORT[Math.floor(Date.now()/864e5)%WFORT.length]}</i></p><div class="wlinks">${ln('news','Latest headlines')}${ln('forum','Tips from other owners')}${ln('deals','Shop parts')}${ln('weather','Will it be hot?')}${ln('casino','Feeling lucky?')}${ln('free','Sponsored ad')}${ln('prize','Sponsored ad')}</div>`;
+ else if(p==='news')b=`<h2>Tech News</h2>${WHEAD(S.year||2010).map(h=>`<div class="li"><div>${h}</div><small>just now</small></div>`).join('')}`;
+ else if(p==='forum')b=`<h2>Rack Forums</h2>${WPOSTS.map(([u,t,r])=>`<div class="li"><div><b>${u}</b><br>${t}${r?`<br><small>↳ ${r}</small>`:''}</div></div>`).join('')}`;
+ else if(p==='deals')b=`<h2>Part Deals</h2><p>Today's prices are in the Store app.</p><button class="go" data-a="app store">Open the Store</button>`;
+ else if(p==='weather'){const tmp=Math.round(14+Math.random()*16);b=`<h2>SkyCast</h2><p style="font-size:40px;margin:0">${tmp>24?'☀️':'⛅'} ${tmp}°C</p><p>${tmp>24?'Hot day. Keep an eye on server temperatures.':'Nice and cool. Your fans will thank you.'}</p>`}
+ else if(p==='casino')b=`<h2>Lucky Rack Casino</h2><p>Roulette, blackjack, slots and poker, all in one place.</p><button class="go" data-a="app games">Open Games</button>`;
+ else if(p==='free')b=`<div class="sketch"><h2>DOWNLOAD MORE RAM FREE!!!</h2><p>100% SAFE • NO VIRUS • 1,000,000 GB</p></div><button class="go" data-a="webrisk ram" style="padding:16px;font-size:20px">⬇ DOWNLOAD NOW</button><button data-a="web home">No thanks, go back</button>`;
+ else if(p==='prize')b=`<div class="sketch"><h2>🎉 CONGRATULATIONS 🎉</h2><p>You are our 1,000,000th visitor! Claim your FREE gaming PC!</p></div><button class="go" data-a="webrisk prize" style="padding:16px;font-size:20px">CLAIM PRIZE</button><button data-a="web home">Leave this site</button>`;
+ return`<div class="web"><div class="wtb"><button data-a="webback" ${WEBS.hist.length?'':'disabled'} aria-label="Back">←</button><button data-a="web home" aria-label="Home">⌂</button><div class="url">${p==='free'||p==='prize'?'⚠ ':'🔒 '}https://${url}</div></div><div class="wpg">${b}</div></div>`}
+A.web=k=>{if(!SITES[k])return;if(WEBS.pg!==k)WEBS.hist.push(WEBS.pg);WEBS.pg=k;if(k==='free'||k==='prize'||k==='casino')popBurst(k==='casino'?1:2+Math.floor(Math.random()*3))};
+A.webback=()=>{if(WEBS.hist.length)WEBS.pg=WEBS.hist.pop()};
+A.webrisk=k=>{if(Math.random()<(S.avPro?.35:.85))infect(k==='ram'?'RAMeater.exe':'PrizeGrabber.exe');else toast('The download failed. Lucky you.','');popBurst(3);WEBS.pg='home'};
+
+/* ---------- pop-up ads ---------- */
+const WADS=[['HOT SINGLE CPUs IN YOUR AREA','They want to overclock with you!','Meet now'],['Your PC is SLOW!!!','Click here to speed it up 900%','Fix my PC'],['You won an iPad!','Only 3 left. Claim in 00:59','Claim'],['Doctors hate him','Local man cools servers with one weird trick','Learn more'],['FREE V-BUCKS... er, FREE CASH','Enter your bank PIN to receive $1,000,000','Get cash'],['Lucky Rack Casino','Spin now for a 500% bonus!','Play']];
+let popN=0;
+function popAd(){const d=$('desk');if(!d||mode!=='pc')return;const a=WADS[Math.floor(Math.random()*WADS.length)],id='pop'+(++popN),W=d.clientWidth||900,H=d.clientHeight||600,e=document.createElement('div');
+ e.className='popad';e.id=id;e.style.left=Math.round(40+Math.random()*Math.max(10,W-300))+'px';e.style.top=Math.round(20+Math.random()*Math.max(10,H-220))+'px';
+ e.innerHTML=`<header><span>${a[0].length>26?'Message':'Alert'}</span><button data-a="popx ${id}" aria-label="Close">✕</button></header><div class="pb"><b>${a[0]}</b><span>${a[1]}</span><button data-a="popc ${id}">${a[2]}</button></div>`;
+ e.dataset.dodge=Math.random()<.3?1:0;d.appendChild(e);beep('click')}
+function popBurst(n){for(let i=0;i<n;i++)setTimeout(popAd,200+i*350)}
+A.popx=id=>{const e=document.getElementById(id);if(!e)return;if(e.dataset.dodge==='1'){e.dataset.dodge=0;const d=$('desk');e.style.left=Math.round(Math.random()*Math.max(10,(d.clientWidth||900)-260))+'px';e.style.top=Math.round(Math.random()*Math.max(10,(d.clientHeight||600)-200))+'px';toast('Nice try. The pop-up ran away.','');return}e.remove()};
+A.popc=id=>{document.getElementById(id)?.remove();if(Math.random()<(S.avPro?.2:.5))infect('AdWare.exe');else popBurst(2)};
+A.popall=()=>document.querySelectorAll('.popad').forEach(e=>e.remove());
+
+/* ---------- viruses ---------- */
+function infect(n){if(!S.vir){S.vir={n,t:Date.now(),lv:1};toast(`⚠ Your PC caught a virus: ${n}. Open Shield to clean it.`,'bad');beep('bad')}else{S.vir.lv=Math.min(3,S.vir.lv+1);toast('The virus is getting worse. Open Shield!','bad')}}
+let virT=0,virS=0;
+setInterval(()=>{try{if(!S)return;$('os').classList.toggle('infected',!!S.vir);if(!S.vir)return;const lv=S.vir.lv||1;
+ if(mode==='pc'&&++virT>=Math.max(8,22-lv*5)){virT=0;popBurst(lv)}
+ if(++virS>=60){virS=0;const st=Math.min(Math.round(S.cash*.004*lv),2000*lv);if(st>0&&S.cash>st){S.cash-=st;toast(`A virus is mining crypto on your PC. You lost ${fmt(st)}.`,'bad')}}}catch(e){}},1000);
+
+/* ---------- Shield antivirus with a squash-the-bugs cleanup ---------- */
+const AVG={on:0,cells:[],kills:0,need:0,next:0,msg:'',scan:0};
+function avUI(){const v=S.vir;if(AVG.on)return`<div style="display:grid;gap:10px"><b>Squash the bugs before they take over!</b><div class="avbar"><i id="avk" style="width:${AVG.kills/AVG.need*100}%"></i></div>
+ <div class="avg" id="avg">${AVG.cells.map((c,i)=>`<button data-a="avk ${i}" class="${c?'bug':''}">${c?'🐛':''}</button>`).join('')}</div><div class="avbar bad"><i id="avb" style="width:0%"></i></div><small class="gmnote">Green: bugs squashed. Red: how close the virus is to winning (8 bugs at once).</small></div>`;
+ return`<div style="display:grid;gap:12px">${v?`<div class="avst" style="background:#5a141455"><span class="big">🦠</span><div><b>Threat found: ${v.n}</b><br><small>Level ${v.lv}. It shows pop-ups and steals a little cash every minute.</small></div></div>
+ ${AVG.msg?`<div class="gmres glose">${AVG.msg}</div>`:''}<button class="go" data-a="avgo" style="padding:12px;font-size:17px">Start cleanup</button>`:`<div class="avst"><span class="big">🛡️</span><div><b>${AVG.scan?'Scanning…':'Your PC is protected'}</b><br><small>${AVG.msg||'No threats found.'}</small></div></div><button data-a="avscan" ${AVG.scan?'disabled':''}>Quick scan</button>`}
+ <div class="li"><div><b>Real-time protection</b><br><small>Blocks most viruses from shady sites and pop-ups.</small></div>${S.avPro?'<b style="color:#3ccf7a">Active</b>':`<button class="go" data-a="avpro">Buy ${fmt(5000)}</button>`}</div>
+ <div class="li"><div><b>Close all pop-ups</b></div><button data-a="popall">Close all</button></div></div>`}
+A.avgo=()=>{if(!S.vir)return;AVG.on=1;AVG.cells=Array(36).fill(0);AVG.kills=0;AVG.need=10+S.vir.lv*5;AVG.next=0;AVG.msg='';AVG.rate=Math.max(320,800-S.vir.lv*120)};
+A.avk=i=>{if(!AVG.on||!AVG.cells[i])return;AVG.cells[i]=0;AVG.kills++;beep('click');const e=document.querySelectorAll('#avg button')[i];if(e){e.className='';e.textContent='💥';setTimeout(()=>{if(!AVG.cells[i]&&e.textContent==='💥')e.textContent=''},200)}
+ const k=document.getElementById('avk');if(k)k.style.width=Math.min(100,AVG.kills/AVG.need*100)+'%';
+ if(AVG.kills>=AVG.need){AVG.on=0;S.vir=null;AVG.msg='Virus removed. Your PC is clean.';A.popall();toast('Virus removed!','good');beep('good');ui()}};
+function avTick(t){if(!AVG.on)return;if(t<AVG.next)return;AVG.next=t+AVG.rate;const free=AVG.cells.map((c,i)=>c?-1:i).filter(i=>i>=0);
+ if(free.length){const i=free[Math.floor(Math.random()*free.length)];AVG.cells[i]=1;const e=document.querySelectorAll('#avg button')[i];if(e){e.className='bug';e.textContent='🐛'}}
+ const n=AVG.cells.filter(Boolean).length,b=document.getElementById('avb');if(b)b.style.width=Math.min(100,n/8*100)+'%';
+ if(n>=8){AVG.on=0;AVG.msg='The bugs got away. Try again!';if(S.vir)S.vir.lv=Math.min(3,S.vir.lv);beep('bad');ui()}}
+A.avscan=()=>{AVG.scan=1;AVG.msg='';setTimeout(()=>{AVG.scan=0;AVG.msg=S.vir?'':'Scan finished. No threats found.';ui()},1800)};
+A.avpro=()=>{if(S.avPro)return;if(pay(5000)){S.avPro=1;toast('Real-time protection is on.','good');beep('good')}};
+window.FUN_=()=>({S,GM,AVG,A,ui,setMode,wins,infect,RLW});
 
 }
 </script></body></html>
