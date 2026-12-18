@@ -6611,7 +6611,7 @@ function spMine(){const l=SPL.filter(p=>spOwn(p.id));if(!l.length)return'<h2 sty
  return`<h2 style="margin-top:18px">Server parts</h2><div class="grid">${l.map(p=>`<div class="pc">${img(p.id)}<div><b>${p.n}</b><small>${spSpec(p)}</small><small class="okt">You have ${spOwn(p.id)}${p.k!=='cab'?`, ${asmN(p.id)} built`:''}</small><div class="row" style="gap:6px;padding-top:4px">${p.k==='cab'?`<button class="go" data-a="asm rk ${p.id}">Build a rack at the workbench</button>`:`<button class="go" data-a="asm ${p.k==='sl'||['scpu','sram','sdrv','sgpu','sfan','sbat'].includes(p.k)?'sl':'rk'} ${p.id}">${p.sled?'Put in a rack':'Use at workbench'}</button>`}<button data-a="spsell ${p.id}">Sell one</button></div></div></div>`).join('')}</div>`}
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.8.0';
+const NAT=window.rackNative||null,VERSION='1.8.1';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
@@ -7492,22 +7492,23 @@ function stUI(){const c=gCas(),net=c.w-c.l;return`<div style="display:grid;gap:1
  <p class="gmnote">This is play money inside the game. Every game here has a house edge, so over time the casino wins.</p></div>`}
 
 /* ---------- browser ---------- */
-const WEBS={pg:'home',hist:[]};
+const WEBS={pg:'home',hist:[],c:{}};
 const SITES={home:['searchly.net','Searchly'],news:['technews.io','Tech News'],forum:['rackforums.net','Rack Forums'],deals:['partdeals.shop','Part Deals'],weather:['skycast.app','SkyCast'],free:['FREE-RAM-DOWNLOAD.biz','Free RAM!!'],prize:['you-won-a-prize.click','Claim your prize'],casino:['lucky-rack-casino.games','Lucky Rack Casino']};
 const WFORT=['A clean rack is a happy rack.','Label your cables today. Thank yourself tomorrow.','The house always wins. Be the house: run servers.','Your next big client is one good review away.','Never trust a website that offers free RAM.','Heat is the enemy. Fans are your friends.','Backups are love letters to your future self.'];
-const WHEAD=y=>[`${y}: Data centers now use more power than some small countries`,`New CPU line promises ${Math.round(20+Math.random()*30)}% more speed, same price`,`Experts warn: "download more RAM" sites are spreading viruses`,`Local startup builds a server rack in a garage, now worth millions`,`RAM prices ${Math.random()<.5?'climb':'fall'} again as demand shifts`,`Study finds cable management lowers stress by 40%`];
+const WHEAD0=y=>[`${y}: Data centers now use more power than some small countries`,`New CPU line promises ${Math.round(20+Math.random()*30)}% more speed, same price`,`Experts warn: "download more RAM" sites are spreading viruses`,`Local startup builds a server rack in a garage, now worth millions`,`RAM prices ${Math.random()<.5?'climb':'fall'} again as demand shifts`,`Study finds cable management lowers stress by 40%`];
 const WPOSTS=[['xX_RackLord_Xx','Pro tip: hold Shift while moving the camera to go faster.'],['cablequeen','You can drag pinned notes anywhere on screen. Game changer.'],['n00bserver','How do I stop my servers overheating?? 😭','fanboy99: more fans, better cooler, and don\'t stack GPUs in a 1U sled lol'],['bigbiz','Hot-swap sleds straight into a running rack. No downtime needed.'],['lucky7','Hit three 7s on the slots once. Lost it all on roulette 5 min later. 10/10'],['secguy','If you got a virus, open Shield and squash the bugs. Buy real-time protection after.']];
+const WHEAD=y=>WEBS.c.news||(WEBS.c.news=WHEAD0(y));
 function webUI(){const p=WEBS.pg,[url]=SITES[p];let b='';const ln=(k,d)=>`<button data-a="web ${k}"><b>${SITES[k][1]}</b><small>${SITES[k][0]}</small>${d?`<small>${d}</small>`:''}</button>`;
  if(p==='home')b=`<h2>Searchly</h2><p>🥠 Fortune of the day: <i>${WFORT[Math.floor(Date.now()/864e5)%WFORT.length]}</i></p><div class="wlinks">${ln('news','Latest headlines')}${ln('forum','Tips from other owners')}${ln('deals','Shop parts')}${ln('weather','Will it be hot?')}${ln('casino','Feeling lucky?')}${ln('free','Sponsored ad')}${ln('prize','Sponsored ad')}</div>`;
  else if(p==='news')b=`<h2>Tech News</h2>${WHEAD(S.year||2010).map(h=>`<div class="li"><div>${h}</div><small>just now</small></div>`).join('')}`;
  else if(p==='forum')b=`<h2>Rack Forums</h2>${WPOSTS.map(([u,t,r])=>`<div class="li"><div><b>${u}</b><br>${t}${r?`<br><small>↳ ${r}</small>`:''}</div></div>`).join('')}`;
  else if(p==='deals')b=`<h2>Part Deals</h2><p>Today's prices are in the Store app.</p><button class="go" data-a="app store">Open the Store</button>`;
- else if(p==='weather'){const tmp=Math.round(14+Math.random()*16);b=`<h2>SkyCast</h2><p style="font-size:40px;margin:0">${tmp>24?'☀️':'⛅'} ${tmp}°C</p><p>${tmp>24?'Hot day. Keep an eye on server temperatures.':'Nice and cool. Your fans will thank you.'}</p>`}
+ else if(p==='weather'){const tmp=WEBS.c.tmp??(WEBS.c.tmp=Math.round(14+Math.random()*16));b=`<h2>SkyCast</h2><p style="font-size:40px;margin:0">${tmp>24?'☀️':'⛅'} ${tmp}°C</p><p>${tmp>24?'Hot day. Keep an eye on server temperatures.':'Nice and cool. Your fans will thank you.'}</p>`}
  else if(p==='casino')b=`<h2>Lucky Rack Casino</h2><p>Roulette, blackjack, slots and poker, all in one place.</p><button class="go" data-a="app games">Open Games</button>`;
  else if(p==='free')b=`<div class="sketch"><h2>DOWNLOAD MORE RAM FREE!!!</h2><p>100% SAFE • NO VIRUS • 1,000,000 GB</p></div><button class="go" data-a="webrisk ram" style="padding:16px;font-size:20px">⬇ DOWNLOAD NOW</button><button data-a="web home">No thanks, go back</button>`;
  else if(p==='prize')b=`<div class="sketch"><h2>🎉 CONGRATULATIONS 🎉</h2><p>You are our 1,000,000th visitor! Claim your FREE gaming PC!</p></div><button class="go" data-a="webrisk prize" style="padding:16px;font-size:20px">CLAIM PRIZE</button><button data-a="web home">Leave this site</button>`;
  return`<div class="web"><div class="wtb"><button data-a="webback" ${WEBS.hist.length?'':'disabled'} aria-label="Back">←</button><button data-a="web home" aria-label="Home">⌂</button><div class="url">${p==='free'||p==='prize'?'⚠ ':'🔒 '}https://${url}</div></div><div class="wpg">${b}</div></div>`}
-A.web=k=>{if(!SITES[k])return;if(WEBS.pg!==k)WEBS.hist.push(WEBS.pg);WEBS.pg=k;if(k==='free'||k==='prize'||k==='casino')popBurst(k==='casino'?1:2+Math.floor(Math.random()*3))};
+A.web=k=>{if(!SITES[k])return;if(WEBS.pg!==k)WEBS.hist.push(WEBS.pg);WEBS.pg=k;if(k==='news')delete WEBS.c.news;if(k==='weather')delete WEBS.c.tmp;if(k==='free'||k==='prize'||k==='casino')popBurst(k==='casino'?1:2+Math.floor(Math.random()*3))};
 A.webback=()=>{if(WEBS.hist.length)WEBS.pg=WEBS.hist.pop()};
 A.webrisk=k=>{if(Math.random()<(S.avPro?.35:.85))infect(k==='ram'?'RAMeater.exe':'PrizeGrabber.exe');else toast('The download failed. Lucky you.','');popBurst(3);WEBS.pg='home'};
 
