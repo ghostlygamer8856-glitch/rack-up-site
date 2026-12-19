@@ -5754,7 +5754,7 @@ function test(){if(testing)return;const t=[benchNo()].filter(Boolean);if(t.lengt
 const free=()=>{for(let i=0;i<slots();i++)if(!S.srv.some(s=>s.i===i))return i;return-1};
 function rack(b){const i=free();if(i<0)return null;const s={id:S.nextId++,i,b,pw:null,nw:null,down:0,dust:0,temp:22,jobs:[],boot:0};S.srv.push(s);if(S.staff.cable)plug(s);syncSrv();return s}
 function plug(s){for(const k of['pw','nw'])if(s[k]===null){const t=freeSock(k,s.i);if(t>=0){s[k]=t;s.boot=1.5}else toast(k==='pw'?'No free outlet. Buy a power strip in the Store.':'No free port. Buy a network switch in the Store.','bad')}}
-const reboot=s=>{s.down=0;s.boot=2;s.temp=Math.min(s.temp,60);beep('boot');toast('Rebooting the server.')};
+const reboot=s=>{if(s.fried)return fixSrv(s);s.down=0;s.boot=2;s.temp=Math.min(s.temp,60);beep('boot');toast('Rebooting the server.')};
 const skel=b=>({...Object.fromEntries([...ONE.map(c=>[c,b[c]?.t||null]),...MANY.map(c=>[c,b[c].map(p=>p.t)])]),look:{...b.look},fs:b.fs,xmp:b.xmp});
 const bpCost=k=>[...ONE.map(c=>k[c]),...MANY.flatMap(c=>k[c]||[])].filter(Boolean).reduce((a,t)=>a+price(P[t]),0);
 const fromBp=k=>{const b=({...emptyB(),...Object.fromEntries([...ONE.map(c=>[c,k[c]?mk(k[c]):null]),...MANY.map(c=>[c,(k[c]||[]).map(t=>mk(t))])]),look:{...(k.look||{})},fs:k.fs||1,xmp:k.xmp||0,ok:1});wireAll(b);return b};
@@ -5769,7 +5769,7 @@ const rkCost=s=>{const r=rkNext(s);return r?Math.round(cost(s.b)*(r[0]-(s.rk||1)
 const STC=new Map();const cap=s=>{if(s.rack){const k=rackSig(s)+S.gen+'|'+yearNow(),h=STC.get(s.id);if(h&&h.k===k)return h.st;const st=rackStat(s);STC.set(s.id,{k,st});return st}const h=STC.get(s.id);if(h&&h.b===s.b&&h.g===S.gen&&h.rk===s.rk)return h.st;const st=rkS(stat(s.b),s.rk||1);STC.set(s.id,{b:s.b,g:S.gen,rk:s.rk,st});return st};
 const left=s=>{const c=cap(s),o={cpu:c.cpu,gpu:c.gpu,ram:c.ram,tb:c.tb};for(const j of s.jobs)for(const k in j.r)o[k]-=j.r[k];return o};
 const fits=(s,j)=>{const l=left(s);return Object.keys(j.r).every(k=>l[k]+1e-6>=j.r[k])};
-const live=s=>s.pw!==null&&s.nw!==null&&(!s.rack||s.sw!=null)&&!s.down&&!(s.boot>0)&&(!s.rack||rackOk(s));
+const live=s=>s.pw!==null&&s.nw!==null&&(!s.rack||s.sw!=null)&&!s.down&&!s.fried&&!(s.boot>0)&&(!s.rack||rackOk(s));
 const bestFor=j=>S.srv.filter(s=>live(s)&&fits(s,j)).sort((a,b)=>cap(a).w-cap(b).w)[0];
 function offer(){const b={cpu:10,gpu:S.lvl>1?20:0,ram:8,tb:.25};for(const s of S.srv){const c=cap(s);for(const k in b)b[k]=Math.max(b[k],c[k])}
  const ty=pick(Object.keys(JOBS).filter(k=>JOBL[k]<=Math.max(1,S.lvl)&&(b.gpu>=8||!JOBS[k][1].gpu)).flatMap(k=>k==='game'?[k,k]:[k])),m=JOBS[ty][1],z=rnd(.2,.62),r={};let v=0;for(const k in m){let q=b[k]*m[k]*z;q=k==='tb'?Math.max(.05,Math.round(q*20)/20):Math.max(1,Math.round(q));r[k]=q;v+=q*VAL[k]}
@@ -5836,10 +5836,10 @@ let qH='';function quest(){while(S.q<Qs.length&&Qs[S.q][2]()){const r=Qs[S.q][3]
 /* ---------- simulation ---------- */
 const jp=(s,j)=>j.pay*mult()*(1+cap(s).nic)*(s.rack?(s.sw===3?1.75:s.sw===2?1.35:s.sw===1?1:.8):1);let tBuild=0,tOffer=2,tOrder=3,tStaff=0,trip=0;const now={w:0,amb:22};
 function tick(dt){let w=0,rate=0;const amb=now.amb;if(netDown>0)netDown-=dt;
- for(const s of S.srv){const c=cap(s);if(s.boot>0)s.boot-=dt;const bat=trip&&s.rack&&c.sec>0&&(s.ups=(s.ups??c.sec)-dt)>0;if(!trip)s.ups=c.sec;const on=(!trip||bat)&&s.pw!==null&&!s.down,up=live(s)&&(!trip||bat)&&!(netDown>0);let u=0;if(s.jobs.length){const l=left(s);u=clamp(Math.max(c.cpu?1-l.cpu/c.cpu:0,c.gpu?1-l.gpu/c.gpu:0,.15),0,1)}
+ for(const s of S.srv){const c=cap(s);if(s.boot>0)s.boot-=dt;const bat=trip&&s.rack&&c.sec>0&&(s.ups=(s.ups??c.sec)-dt)>0;if(!trip)s.ups=c.sec;const on=(!trip||bat)&&s.pw!==null&&!s.down&&!s.fried,up=live(s)&&(!trip||bat)&&!(netDown>0);let u=0;if(s.jobs.length){const l=left(s);u=clamp(Math.max(c.cpu?1-l.cpu/c.cpu:0,c.gpu?1-l.gpu/c.gpu:0,.15),0,1)}
   s.u=u;s.dw=on?c.w*(.35+.65*u):0;w+=s.dw;const tt=on?(s.rack?rackTemp(c,u,amb,s.dust):tempOf(c,u,amb,s.dust)):amb;s.temp+=(tt-s.temp)*Math.min(1,dt*.25);if(on)s.dust=Math.min(1,s.dust+dt/700);
   if(up&&(s.temp>96&&R()<dt*.08||s.b&&shaky(s.b,c)&&u>.3&&R()<dt/45)){s.down=1;toast(s.temp>96?'A server overheated and shut off. Click it to reboot.':'An overclocked server crashed. Click it to reboot.','bad');beep('bad')}
-  const thr=s.temp>86?.6:1;for(const j of[...s.jobs]){if(up){const p=jp(s,j)*thr;gain(p*dt);rate+=p;j.left-=dt;j.mad=Math.min(30,j.mad+dt);if(j.left<=0){s.jobs.splice(s.jobs.indexOf(j),1);const b=jp(s,j)*35;gain(b);rp(j.ent?40+S.lvl*4:2);if(j.ent){gain(b*3);S.rep=clamp(S.rep+.2,1,5);toast(`${j.n} contract complete: ${fmt(b*4)} bonus.`,'good');beep('level');xp(60+S.lvl*6)}else if(S.srv.length<9){toast(`${j.n} finished: ${fmt(b)} bonus.`,'good');beep('cash')}xp(8+S.lvl*2)}}else{j.mad-=dt;if(j.mad<=0){s.jobs.splice(s.jobs.indexOf(j),1);if(j.ent||j.sla){S.rep=clamp(S.rep-(j.ent?.6:.3),1,5);const f=Math.round(jp(s,j)*60);S.cash=Math.max(0,S.cash-f);toast(`${j.n} cancelled the contract over downtime and charged a ${fmt(f)} penalty.`,'bad')}else toast(`${j.n} left because the server was down.`,'bad')}}}}
+  const thr=s.temp>86?.6:1;for(const j of[...s.jobs]){if(up){const p=jp(s,j)*thr;gain(p*dt);rate+=p;j.left-=dt;j.mad=Math.min(30,j.mad+dt);if(j.left<=0){s.jobs.splice(s.jobs.indexOf(j),1);const b=jp(s,j)*35;gain(b);rp(j.ent?40+S.lvl*4:2);if(j.ent){gain(b*3);S.rep=clamp(S.rep+.2,1,5);toast(`${j.n} contract complete: ${fmt(b*4)} bonus.`,'good');beep('level');xp(60+S.lvl*6)}else if(S.srv.length<9){toast(`${j.n} finished: ${fmt(b)} bonus.`,'good');beep('cash')}xp(8+S.lvl*2)}}else if(!s.fried){j.mad-=dt;if(j.mad<=0){s.jobs.splice(s.jobs.indexOf(j),1);if(j.ent||j.sla){S.rep=clamp(S.rep-(j.ent?.6:.3),1,5);const f=Math.round(jp(s,j)*60);S.cash=Math.max(0,S.cash-f);toast(`${j.n} cancelled the contract over downtime and charged a ${fmt(f)} penalty.`,'bad')}else toast(`${j.n} left because the server was down.`,'bad')}}}}
  const bill=w*.0011*.88**S.up.green*billM()*powMul()*(EV()?.k==='cheap'?.5:1);S.cash=Math.max(0,S.cash-bill*dt);now.w=w;S.rate=rate-bill;const tgt=22+(EV()?.k==='heat'?6:0)+Math.max(0,w/acCap()-1)*32;now.amb+=(tgt-now.amb)*Math.min(1,dt*.1);
  if(w>powCap()&&!trip){trip=1;beep('bad')}$('trip').hidden=!trip;
  S.offers=S.offers.filter(o=>(o.ttl-=dt)>0);for(const o of[...S.orders]){if(o.st===2){if((o.tp-=dt)<=0)finish(o);continue}if((o.ttl-=dt)<=0){S.orders.splice(S.orders.indexOf(o),1);if(o.st===1){S.cash=Math.max(0,S.cash-o.dep);S.rep=clamp(S.rep-.4,1,5);toast(`${o.n} gave up waiting and took the deposit back.`,'bad')}}}
@@ -5848,7 +5848,7 @@ function tick(dt){let w=0,rate=0;const amb=now.amb;if(netDown>0)netDown-=dt;
  if(S.staff.build&&(tBuild-=dt)<=0){tBuild=10;for(const o of S.orders)if(!o.st&&acts().length<maxAct()){accept(o.id,1);break}const o=acts()[0],k=o&&cheapest(o.r);if(k&&S.cash>=k.c){S.cash-=k.c;deliver(o,fromBp(k.k))}}
  const ev=EV();if(S.ev&&S.ev.t>0&&(S.ev.t-=dt)<=0)toast(`${EVS[S.ev.k][0]} is over.`);if(S.lvl>=3&&(S.evT=(S.evT??200)-dt)<=0){S.evT=rnd(240,420);event()}
  if((tOffer-=dt)<=0){if(S.offers.length<6)offer();tOffer=(S.offers.length<3?2.5:9/(1+.2*S.up.mkt))*(ev?.k==='rush'?.35:1)}if((tOrder-=dt)<=0){if(S.orders.filter(o=>!o.st).length<6)order();tOrder=(26-2.5*S.rep)*(ev?.k==='viral'?.5:1)}if((S.usedT-=dt)<=0)used();
- if((tStaff-=dt)<=0){tStaff=2.5;if(S.staff.tech)for(const s of S.srv){if(s.down)reboot(s);if(s.dust>.4)s.dust=0}if(S.staff.sales)for(const o of S.offers)if(bestFor(o)){sign(o.id,1);break}if(S.auto&&S.bp&&S.staff.asm&&free()>=0&&S.cash>bpCost(S.bp)*1.5&&now.w+stat(fromBp(S.bp)).w<powCap())buildBp()}
+ if((tStaff-=dt)<=0){tStaff=2.5;if(S.staff.tech)for(const s of S.srv){if(s.down&&!s.fried)reboot(s);if(s.dust>.4)s.dust=0}if(S.staff.sales)for(const o of S.offers)if(bestFor(o)){sign(o.id,1);break}if(S.auto&&S.bp&&S.staff.asm&&free()>=0&&S.cash>bpCost(S.bp)*1.5&&now.w+stat(fromBp(S.bp)).w<powCap())buildBp()}
  if(S.lvl>2&&!S.staff.sec&&S.srv.some(live)&&!atk&&(nextAtk-=dt)<=0)attack();
  if(atk){atk.t-=dt;if(atk.t<=0&&atk.left){spawn();atk.left--;atk.t=.55}if(!atk.left&&!bugs.length){if(atk.hit>atk.n*.4){netDown=12;toast('The switch went down for 12 seconds.','bad')}else{toast('Attack blocked.','good');xp(20)}atk=null;nextAtk=rnd(150,260)}}
  conTick(dt);yearTick(dt);quest()}
@@ -5859,7 +5859,7 @@ const buyB=(a,c,l)=>`<button data-a="${a}" class="${S.cash>=c?'go':'no'}">${l||f
 const req=r=>Object.entries(r).map(([k,v])=>`${num(v)} ${UNIT[k]}`).join(', ');
 const stars=q=>'★'.repeat(1+Math.round(q*4));
 const val=p=>p.dead&&p.known?Math.max(1,Math.round(P[p.t].$*.05)):Math.round(P[p.t].$*(p.known&&P[p.t].cat==='cpu'?.6+.35*p.q:.6));
-const stateOf=s=>trip?'No power':s.rack&&s.sw==null?'Needs software':s.pw===null?'Needs power cable':s.nw===null?'Needs network cable':s.down?'Crashed':s.boot>0?'Booting':netDown>0?'Network down':s.temp>86?'Throttling':s.jobs.length?'Hosting':'Idle';
+const stateOf=s=>s.fried?'Fried by the explosion. Click to repair':trip?'No power':s.rack&&s.sw==null?'Needs software':s.pw===null?'Needs power cable':s.nw===null?'Needs network cable':s.down?'Crashed':s.boot>0?'Booting':netDown>0?'Network down':s.temp>86?'Throttling':s.jobs.length?'Hosting':'Idle';
 const img=id=>`<img src="${TH[id]||''}" alt="">`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const newO=()=>S.orders.filter(o=>!o.st).length;
@@ -6611,7 +6611,7 @@ function spMine(){const l=SPL.filter(p=>spOwn(p.id));if(!l.length)return'<h2 sty
  return`<h2 style="margin-top:18px">Server parts</h2><div class="grid">${l.map(p=>`<div class="pc">${img(p.id)}<div><b>${p.n}</b><small>${spSpec(p)}</small><small class="okt">You have ${spOwn(p.id)}${p.k!=='cab'?`, ${asmN(p.id)} built`:''}</small><div class="row" style="gap:6px;padding-top:4px">${p.k==='cab'?`<button class="go" data-a="asm rk ${p.id}">Build a rack at the workbench</button>`:`<button class="go" data-a="asm ${p.k==='sl'||['scpu','sram','sdrv','sgpu','sfan','sbat'].includes(p.k)?'sl':'rk'} ${p.id}">${p.sled?'Put in a rack':'Use at workbench'}</button>`}<button data-a="spsell ${p.id}">Sell one</button></div></div></div>`).join('')}</div>`}
 
 /* ---------- shell: main menu, save slots, keybinds, graphics, updates ---------- */
-const NAT=window.rackNative||null,VERSION='1.9.0';
+const NAT=window.rackNative||null,VERSION='1.9.1';
 let PAUSED=0,menuOpen=false,menuScr='main',setTab='ky',listening=null,updState=null;
 
 /* ---- keybinds ---- */
@@ -7369,7 +7369,7 @@ A.rkout=(sid,i)=>{const s=get(+sid);if(!s?.rack)return;const t=s.rack.mods[+i];i
 .popad header button{width:22px;height:20px;padding:0;background:#c0c0c0;color:#000;border:1px solid #fff;border-radius:2px;font-weight:700}
 .popad .pb{padding:12px;display:grid;gap:8px;text-align:center;font-size:14px}.popad .pb b{font-size:17px;color:#c00}.popad .pb button{background:#2eaa3e;color:#fff;font-weight:700;padding:8px}
 @keyframes popin{from{transform:scale(.6);opacity:0}}
-#os.infected #desk{animation:glitch 3s infinite}@keyframes glitch{0%,92%,100%{filter:none}94%{filter:hue-rotate(90deg) saturate(3)}96%{filter:invert(.15)}}
+#os.infected #desk{animation:glitch 3s infinite}#os.critical #desk{animation:glitch .5s infinite;box-shadow:inset 0 0 120px #f00a}#boom{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle,#ffdd66,#ff5a1e 30%,#300a 70%);animation:boomf 1s ease-out forwards}@keyframes boomf{0%{background-color:#fff}100%{background-color:#000c}}#boom .bx{background:#1a0f0f;border:2px solid #ff5a1e;border-radius:14px;padding:24px;max-width:460px;text-align:center;color:#fff}#boom .bi{font-size:80px}#boom button{padding:12px 18px;font-size:16px;margin-top:8px}body.shake{animation:shk .9s}@keyframes shk{0%,100%{transform:none}20%{transform:translate(-14px,8px)}40%{transform:translate(12px,-10px)}60%{transform:translate(-8px,6px)}80%{transform:translate(5px,-3px)}}@keyframes glitch{0%,92%,100%{filter:none}94%{filter:hue-rotate(90deg) saturate(3)}96%{filter:invert(.15)}}
 .avg{display:grid;grid-template-columns:repeat(6,58px);gap:6px;justify-content:center;padding:10px;background:#04140c;border-radius:12px;border:2px solid #1f8a4c}
 .avg button{width:58px;height:58px;border-radius:8px;background:#0c2a1a;border:1px solid #1f8a4c55;font-size:30px;padding:0}
 .avg button.bug{background:#3a0b0b;border-color:#ff4d4d;animation:wig .3s infinite alternate}@keyframes wig{to{transform:rotate(12deg) scale(1.08)}}
@@ -7525,20 +7525,37 @@ A.popc=id=>{document.getElementById(id)?.remove();if(Math.random()<(S.avPro?.2:.
 A.popall=()=>document.querySelectorAll('.popad').forEach(e=>e.remove());
 
 /* ---------- viruses ---------- */
-function infect(n){if(!S.vir){S.vir={n,t:Date.now(),lv:1};toast(`⚠ Your PC caught a virus: ${n}. Open Shield to clean it.`,'bad');beep('bad')}else{S.vir.lv=Math.min(3,S.vir.lv+1);toast('The virus is getting worse. Open Shield!','bad')}}
-let virT=0,virS=0;
-setInterval(()=>{try{if(!S)return;$('os').classList.toggle('infected',!!S.vir);if(!S.vir)return;const lv=S.vir.lv||1;
- if(mode==='pc'&&++virT>=Math.max(8,22-lv*5)){virT=0;popBurst(lv)}
- if(++virS>=60){virS=0;const st=Math.min(Math.round(S.cash*.004*lv),2000*lv);if(st>0&&S.cash>st){S.cash-=st;toast(`A virus is mining crypto on your PC. You lost ${fmt(st)}.`,'bad')}}}catch(e){}},1000);
+const VMAX=5,VNAME=['','Mild','Spreading','Dangerous','Severe','CRITICAL'];
+function infect(n){if(!S.vir){S.vir={n,t:Date.now(),lv:1,e:0};toast(`⚠ Your PC caught a virus: ${n}. Open Shield to clean it before it gets worse.`,'bad');beep('bad')}else virUp('Another virus joined in. It is getting worse. Open Shield!')}
+function virUp(m){const v=S.vir;if(!v||v.lv>=VMAX)return;v.lv++;v.e=0;if(v.lv===VMAX)v.cd=45;toast(m||(v.lv===VMAX?'☢ CRITICAL: the virus is overheating your PC. Clean it in Shield NOW or it will explode!':`The virus got worse (level ${v.lv}, ${VNAME[v.lv]}). Open Shield!`),'bad');beep('bad')}
+const fixCost=()=>Math.round(Math.max(400,260*1.45**(S.lvl||1))/50)*50,newPcCost=()=>Math.round(Math.max(1500,1100*1.4**(S.lvl||1))/100)*100;
+function explode(){const v=S.vir;S.vir=null;AVG.on=0;A.popall();if(mode==='pc')setMode('room');
+ const c=newPcCost();S.loan=(S.loan||0)+c;let n=0;for(const s of S.srv){s.fried=1;s.down=1;n++}const inv=S.inv.splice(0);S.boom={inv:[...(S.boom?.inv||[]),...inv],pc:c,t:Date.now()};
+ const d=document.createElement('div');d.id='boom';d.innerHTML=`<div class="bx"><div class="bi">💥</div><h2>Your office PC exploded!</h2><p>The virus (${v?.n||'unknown'}) cooked it. The blast fried ${n?`all ${n} of your servers`:'your gear'}${inv.length?` and ${inv.length} spare parts`:''}. Hosted clients are frozen until you repair.</p><p>The bank gave you a forced loan of <b>${fmt(c)}</b> to buy a replacement PC.</p><button class="go" data-a="boomok">Buy replacement PC (${fmt(c)} loan)</button></div>`;document.body.append(d);document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),900);
+ [60,45,30].forEach((f,i)=>tone(f,.9,'sawtooth',.12,i*.08));beep('bad');save()}
+A.boomok=()=>{$('boom')?.remove();toast(`New office PC installed. Repair your servers: click each one in the room (${fmt(fixCost())} each) or use Shield.`,'bad');ui()};
+function fixSrv(s){if(!s.fried)return;if(!pay(fixCost()))return;s.fried=0;s.down=0;s.boot=3;beep('boot');toast(`Server ${s.id} repaired.`,'good');ui()}
+A.fixsrv=id=>{const s=S.srv.find(s=>s.id==id);if(s)fixSrv(s)};
+A.fixall=()=>{const l=S.srv.filter(s=>s.fried),c=l.length*fixCost();if(!l.length||!pay(c))return;l.forEach(s=>{s.fried=0;s.down=0;s.boot=3});beep('boot');toast(`Repaired ${l.length} servers for ${fmt(c)}.`,'good');ui()};
+const partFix=()=>Math.round((S.boom?.inv||[]).reduce((a,p)=>a+(P[p.t]?.$||0),0)*.15);
+A.fixinv=()=>{const l=S.boom?.inv;if(!l?.length||!pay(partFix()))return;S.inv.push(...l);S.boom.inv=[];toast(`Recovered ${l.length} spare parts.`,'good');ui()};
+let virT=0,virS=0,virC=0;
+setInterval(()=>{try{if(!S||PAUSED)return;const os=$('os'),v=S.vir;os.classList.toggle('infected',!!v);os.classList.toggle('critical',v?.lv>=VMAX);if(!v)return;const lv=v.lv||1;
+ if(mode==='pc'&&++virT>=Math.max(4,20-lv*4)){virT=0;popBurst(lv+(lv>3?2:0))}
+ if(lv<VMAX){v.e=(v.e||0)+(AVG.on?.3:1);if(v.e>=Math.max(35,95-lv*12)*(S.avPro?1.6:1))virUp()}
+ else{v.cd=(v.cd??45)-(AVG.on?.4:1);if(v.cd<=0)return explode();if(Math.round(v.cd)%15===0)toast(`☢ Your PC hits ${Math.round(150-v.cd)}°C. It explodes in ${Math.round(v.cd)} seconds!`,'bad')}
+ if(++virS>=Math.max(12,45-lv*7)){virS=0;const st=Math.min(Math.round(S.cash*.005*lv*lv),2500*lv*lv);if(st>0&&S.cash>st){S.cash-=st;toast(`A virus is mining crypto on your PC. You lost ${fmt(st)}.`,'bad')}
+  if(lv>=3){const on=S.srv.filter(s=>!s.down&&!s.fried);if(on.length){const s=on[Math.floor(Math.random()*on.length)];s.down=1;toast(`The virus crashed server ${s.id}.`,'bad')}}
+  if(lv>=4){S.rep=Math.max(1,S.rep-.1);toast('The virus is spamming your clients. Reputation dropped.','bad')}}}catch(e){}},1000);
 
 /* ---------- Shield antivirus with a squash-the-bugs cleanup ---------- */
 const AVG={on:0,cells:[],kills:0,need:0,next:0,msg:'',scan:0};
 function avUI(){const v=S.vir;if(AVG.on)return`<div style="display:grid;gap:10px"><b>Squash the bugs before they take over!</b><div class="avbar"><i id="avk" style="width:${AVG.kills/AVG.need*100}%"></i></div>
  <div class="avg" id="avg">${AVG.cells.map((c,i)=>`<button data-a="avk ${i}" class="${c?'bug':''}">${c?'🐛':''}</button>`).join('')}</div><div class="avbar bad"><i id="avb" style="width:0%"></i></div><small class="gmnote">Green: bugs squashed. Red: how close the virus is to winning (8 bugs at once).</small></div>`;
- return`<div style="display:grid;gap:12px">${v?`<div class="avst" style="background:#5a141455"><span class="big">🦠</span><div><b>Threat found: ${v.n}</b><br><small>Level ${v.lv}. It shows pop-ups and steals a little cash every minute.</small></div></div>
+ return`<div style="display:grid;gap:12px">${v?`<div class="avst" style="background:#5a141455"><span class="big">🦠</span><div><b>Threat found: ${v.n}</b><br><small>Level ${v.lv} of ${VMAX} (${VNAME[v.lv]}). ${v.lv>=VMAX?`<b style="color:#ff5a5a">Explodes in ${Math.max(0,Math.round(v.cd))}s!</b>`:v.lv>=3?'Crashing servers and stealing cash. It keeps getting worse.':'Pop-ups and stolen cash. It gets worse over time.'}</small></div></div>
  ${AVG.msg?`<div class="gmres glose">${AVG.msg}</div>`:''}<button class="go" data-a="avgo" style="padding:12px;font-size:17px">Start cleanup</button>`:`<div class="avst"><span class="big">🛡️</span><div><b>${AVG.scan?'Scanning…':'Your PC is protected'}</b><br><small>${AVG.msg||'No threats found.'}</small></div></div><button data-a="avscan" ${AVG.scan?'disabled':''}>Quick scan</button>`}
  <div class="li"><div><b>Real-time protection</b><br><small>Blocks most viruses from shady sites and pop-ups.</small></div>${S.avPro?'<b style="color:#3ccf7a">Active</b>':`<button class="go" data-a="avpro">Buy ${fmt(5000)}</button>`}</div>
- <div class="li"><div><b>Close all pop-ups</b></div><button data-a="popall">Close all</button></div></div>`}
+ ${repUI()}<div class="li"><div><b>Close all pop-ups</b></div><button data-a="popall">Close all</button></div></div>`}
 A.avgo=()=>{if(!S.vir)return;AVG.on=1;AVG.cells=Array(36).fill(0);AVG.kills=0;AVG.need=10+S.vir.lv*5;AVG.next=0;AVG.msg='';AVG.rate=Math.max(320,800-S.vir.lv*120)};
 A.avk=i=>{if(!AVG.on||!AVG.cells[i])return;AVG.cells[i]=0;AVG.kills++;beep('click');const e=document.querySelectorAll('#avg button')[i];if(e){e.className='';e.textContent='💥';setTimeout(()=>{if(!AVG.cells[i]&&e.textContent==='💥')e.textContent=''},200)}
  const k=document.getElementById('avk');if(k)k.style.width=Math.min(100,AVG.kills/AVG.need*100)+'%';
@@ -7546,10 +7563,11 @@ A.avk=i=>{if(!AVG.on||!AVG.cells[i])return;AVG.cells[i]=0;AVG.kills++;beep('clic
 function avTick(t){if(!AVG.on)return;if(t<AVG.next)return;AVG.next=t+AVG.rate;const free=AVG.cells.map((c,i)=>c?-1:i).filter(i=>i>=0);
  if(free.length){const i=free[Math.floor(Math.random()*free.length)];AVG.cells[i]=1;const e=document.querySelectorAll('#avg button')[i];if(e){e.className='bug';e.textContent='🐛'}}
  const n=AVG.cells.filter(Boolean).length,b=document.getElementById('avb');if(b)b.style.width=Math.min(100,n/8*100)+'%';
- if(n>=8){AVG.on=0;AVG.msg='The bugs got away. Try again!';if(S.vir)S.vir.lv=Math.min(3,S.vir.lv);beep('bad');ui()}}
+ if(n>=8){AVG.on=0;AVG.msg='The bugs got away and the virus got stronger. Try again!';virUp('The bugs got away. The virus got worse!');beep('bad');ui()}}
 A.avscan=()=>{AVG.scan=1;AVG.msg='';setTimeout(()=>{AVG.scan=0;AVG.msg=S.vir?'':'Scan finished. No threats found.';ui()},1800)};
 A.avpro=()=>{if(S.avPro)return;if(pay(5000)){S.avPro=1;toast('Real-time protection is on.','good');beep('good')}};
-window.FUN_=()=>({S,GM,AVG,A,ui,setMode,wins,infect,RLW});
+function repUI(){const f=S.srv.filter(s=>s.fried),iv=S.boom?.inv?.length||0;if(!f.length&&!iv)return'';return`<div class="avst" style="background:#5a141455"><span class="big">🔧</span><div><b>Explosion damage</b><br><small>${f.length} servers fried, ${iv} spare parts locked. Fried servers earn nothing and their clients wait.</small></div></div>${f.length?`<div class="li"><div><b>Repair all servers</b><br><small>${fmt(fixCost())} each</small></div><button class="go" data-a="fixall">Repair ${fmt(f.length*fixCost())}</button></div>`:''}${iv?`<div class="li"><div><b>Recover spare parts</b></div><button class="go" data-a="fixinv">Recover ${fmt(partFix())}</button></div>`:''}`}
+window.FUN_=()=>({S,GM,AVG,A,ui,setMode,wins,infect,RLW,virUp,explode});
 
 }
 </script></body></html>
